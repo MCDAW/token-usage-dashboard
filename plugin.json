@@ -1,0 +1,30 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "token-usage-dashboard",
+  "displayName": "Token Usage Dashboard",
+  "description": "Real-time token usage, cache hit rate, latency, TTFT, and throughput dashboard for Antigravity sessions and swarm workers, with Chinese/English i18n and light/dark themes.",
+  "version": "1.1.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "mcdaw",
+    "url": "https://github.com/MCDAW"
+  },
+  "homepage": "https://github.com/MCDAW/token-usage-dashboard",
+  "repository": "https://github.com/MCDAW/token-usage-dashboard",
+  "license": "MIT",
+  "keywords": [
+    "token-usage",
+    "dashboard",
+    "analytics",
+    "observability",
+    "swarm",
+    "telemetry",
+    "latency",
+    "i18n"
+  ],
+  "suggestedPrompts": [
+    "Open the Token Usage dashboard panel for this session",
+    "Analyze token usage, cache hit rate, and model speed for the current session and its swarm workers",
+    "Compare throughput and latency across models used in this session"
+  ]
+}

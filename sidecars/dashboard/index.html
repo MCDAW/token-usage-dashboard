@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token Usage Dashboard</title>
+  <script src="/preload.js"></script>
+  <style>
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --tud-bg: #0b0f17;
+      --tud-surface: #121826;
+      --tud-surface-2: #182032;
+      --tud-surface-elev: #151c2c;
+      --tud-border: #253047;
+      --tud-border-soft: rgba(37, 48, 71, 0.55);
+      --tud-text: #e6edf7;
+      --tud-muted: #8b9bb4;
+      --tud-accent: #38bdf8;
+      --tud-green: #34d399;
+      --tud-amber: #f59e0b;
+      --tud-purple: #c084fc;
+      --tud-cyan: #22d3ee;
+      --tud-red: #f87171;
+      --tud-bar-bg: #1e293b;
+      --tud-hover-bg: rgba(56, 189, 248, 0.08);
+      --tud-selected-bg: rgba(56, 189, 248, 0.15);
+      --tud-tooltip-bg: rgba(11, 15, 23, 0.96);
+      --tud-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --tud-badge-opus-fg: #fbbf24;
+      --tud-badge-xhigh-fg: #d8b4fe;
+      --tud-badge-high-fg: #67e8f9;
+      --tud-badge-hydro-fg: #6ee7b7;
+      --tud-badge-other-fg: #cbd5e1;
+      --tud-insight-fg: #fbbf24;
+      --tud-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --tud-bg: #f6f8fb;
+      --tud-surface: #ffffff;
+      --tud-surface-2: #f1f5f9;
+      --tud-surface-elev: #ffffff;
+      --tud-border: #cbd5e1;
+      --tud-border-soft: rgba(148, 163, 184, 0.4);
+      --tud-text: #0f172a;
+      --tud-muted: #475569;
+      --tud-accent: #0284c7;
+      --tud-green: #059669;
+      --tud-amber: #d97706;
+      --tud-purple: #7c3aed;
+      --tud-cyan: #0891b2;
+      --tud-red: #dc2626;
+      --tud-bar-bg: #e2e8f0;
+      --tud-hover-bg: rgba(2, 132, 199, 0.07);
+      --tud-selected-bg: rgba(2, 132, 199, 0.14);
+      --tud-tooltip-bg: rgba(255, 255, 255, 0.98);
+      --tud-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      --tud-badge-opus-fg: #b45309;
+      --tud-badge-xhigh-fg: #6d28d9;
+      --tud-badge-high-fg: #0e7490;
+      --tud-badge-hydro-fg: #047857;
+      --tud-badge-other-fg: #334155;
+      --tud-insight-fg: #b45309;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: var(--tud-bg) !important;
+      color: var(--tud-text) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 16px 40px;
+    }
+
+    /* Minimal Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--tud-green);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .live-pill.paused {
+      background: rgba(139, 155, 180, 0.14);
+      color: var(--tud-muted);
+      border-color: rgba(139, 155, 180, 0.3);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--tud-green);
+      animation: pulse 1.6s infinite;
+    }
+
+    .paused .dot {
+      background: var(--tud-muted);
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .title-wrap { min-width: 0; }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--tud-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .title-wrap .subtitle {
+      font-size: 11.5px;
+      color: var(--tud-muted);
+      font-family: var(--tud-font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    select, input[type="text"], button {
+      background: var(--tud-surface-2);
+      color: var(--tud-text);
+      border: 1px solid var(--tud-border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    select option {
+      background: var(--tud-surface-2);
+      color: var(--tud-text);
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--tud-accent);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: var(--tud-hover-bg);
+      border-color: var(--tud-accent);
+    }
+
+    .btn-primary {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--tud-accent);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 30px;
+      padding: 0;
+    }
+
+    .icon-btn.active {
+      background: var(--tud-selected-bg);
+      border-color: var(--tud-accent);
+      color: var(--tud-accent);
+    }
+
+    .picker-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 280px;
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12.5px;
+    }
+
+    .picker-trigger .picker-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .picker-count {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: var(--tud-font-mono);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--tud-accent);
+      flex: none;
+    }
+
+    .picker-caret {
+      color: var(--tud-muted);
+      font-size: 11px;
+      flex: none;
+    }
+
+    /* Popover Shared */
+    .popover-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 500;
+      background: var(--tud-surface-elev);
+      border: 1px solid var(--tud-border);
+      border-radius: 12px;
+      box-shadow: var(--tud-shadow);
+      display: none;
+    }
+
+    .popover.open { display: block; }
+
+    /* Session Multi-Select Popover */
+    .session-popover {
+      width: min(440px, calc(100vw - 32px));
+      padding: 10px;
+    }
+
+    .pop-search-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pop-search-input {
+      flex: 1 1 auto;
+      width: 100%;
+      padding: 6px 9px;
+      font-size: 12.5px;
+    }
+
+    .pop-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pop-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-btn {
+      padding: 3px 7px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .sort-select {
+      padding: 3px 6px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .session-list {
+      max-height: 310px;
+      overflow-y: auto;
+      border: 1px solid var(--tud-border-soft);
+      border-radius: 8px;
+      background: var(--tud-surface);
+    }
+
+    .session-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--tud-border-soft);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .session-row:last-child { border-bottom: none; }
+    .session-row:hover { background: var(--tud-hover-bg); }
+    .session-row.is-selected { background: var(--tud-selected-bg); }
+
+    .session-row input[type="checkbox"] {
+      margin: 3px 0 0;
+      accent-color: var(--tud-accent);
+      cursor: pointer;
+      flex: none;
+    }
+
+    .session-row-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .session-row-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .session-row-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--tud-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1 1 auto;
+    }
+
+    .session-row-meta {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--tud-muted);
+      font-family: var(--tud-font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .only-btn {
+      opacity: 0;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      border-radius: 5px;
+      flex: none;
+    }
+
+    .session-row:hover .only-btn,
+    .only-btn:focus {
+      opacity: 1;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--tud-font-mono);
+      flex: none;
+    }
+
+    .tag-current {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--tud-accent);
+    }
+
+    .tag-live {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--tud-green);
+      flex: none;
+    }
+
+    .pop-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--tud-muted);
+    }
+
+    /* Settings Popover */
+    .settings-popover {
+      width: min(300px, calc(100vw - 32px));
+      padding: 12px 14px;
+    }
+
+    .settings-group {
+      margin-bottom: 12px;
+    }
+
+    .settings-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .settings-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--tud-muted);
+      margin-bottom: 6px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--tud-muted);
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .seg-btn:hover {
+      color: var(--tud-text);
+      background: var(--tud-hover-bg);
+      border-color: transparent;
+    }
+
+    .seg-btn.active {
+      background: var(--tud-selected-bg);
+      border-color: var(--tud-accent);
+      color: var(--tud-accent);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--tud-text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      accent-color: var(--tud-accent);
+      cursor: pointer;
+    }
+
+    /* KPIs & Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--tud-muted);
+      margin-bottom: 5px;
+    }
+
+    .kpi-value {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--tud-text);
+      font-family: var(--tud-font-mono);
+      letter-spacing: -0.4px;
+    }
+
+    .kpi-sub {
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--tud-muted);
+      font-family: var(--tud-font-mono);
+    }
+
+    .card {
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--tud-text);
+      margin: 0;
+    }
+
+    .card-note {
+      font-size: 11.5px;
+      color: var(--tud-muted);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      color: var(--tud-text);
+    }
+
+    th {
+      text-align: left;
+      color: var(--tud-muted);
+      font-weight: 600;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--tud-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--tud-border-soft);
+      white-space: nowrap;
+      font-family: var(--tud-font-mono);
+      color: var(--tud-text);
+    }
+
+    td.text-cell { font-family: inherit; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: var(--tud-hover-bg); }
+    tr.selected-row { background: var(--tud-selected-bg); }
+    .num { text-align: right; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--tud-font-mono);
+    }
+
+    .badge-opus { background: rgba(245, 158, 11, 0.14); color: var(--tud-badge-opus-fg); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-xhigh { background: rgba(192, 132, 252, 0.14); color: var(--tud-badge-xhigh-fg); border: 1px solid rgba(192, 132, 252, 0.35); }
+    .badge-high { background: rgba(34, 211, 238, 0.14); color: var(--tud-badge-high-fg); border: 1px solid rgba(34, 211, 238, 0.35); }
+    .badge-hydro { background: rgba(52, 211, 153, 0.14); color: var(--tud-badge-hydro-fg); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .badge-other { background: rgba(139, 155, 180, 0.14); color: var(--tud-badge-other-fg); border: 1px solid rgba(139, 155, 180, 0.35); }
+    .badge-sess {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--tud-accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    .st-running { background: rgba(52, 211, 153, 0.15); color: var(--tud-green); }
+    .st-idle { background: rgba(139, 155, 180, 0.15); color: var(--tud-muted); }
+    .st-killed { background: rgba(248, 113, 113, 0.15); color: var(--tud-red); }
+    .st-inflight {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--tud-accent);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      animation: pulse 1.3s infinite;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 220px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--tud-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--tud-tooltip-bg);
+      border: 1px solid var(--tud-border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-family: var(--tud-font-mono);
+      color: var(--tud-text);
+      z-index: 9999;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      max-width: 340px;
+    }
+
+    .insight-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .insight-strip strong { color: var(--tud-insight-fg); }
+
+    .speed-bar-bg {
+      width: 72px;
+      height: 7px;
+      background: var(--tud-bar-bg);
+      border-radius: 999px;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 5px;
+      overflow: hidden;
+    }
+
+    .speed-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .error-banner, .empty-banner {
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: none;
+      font-size: 12.5px;
+    }
+
+    .error-banner {
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: var(--tud-red);
+    }
+
+    .empty-banner {
+      background: var(--tud-surface);
+      border: 1px dashed var(--tud-border);
+      color: var(--tud-muted);
+      text-align: center;
+      padding: 24px;
+    }
+
+    .time-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .time-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-toolbar-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--tud-muted);
+      margin-right: 2px;
+    }
+
+    .chip-btn {
+      background: var(--tud-surface-2);
+      color: var(--tud-text);
+      border: 1px solid var(--tud-border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: var(--tud-font-mono);
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      background: var(--tud-hover-bg);
+      border-color: var(--tud-accent);
+    }
+
+    .chip-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--tud-accent);
+      color: var(--tud-accent);
+    }
+
+    .chip-btn.burst {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--tud-badge-opus-fg);
+    }
+
+    .chip-btn.burst.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--tud-amber);
+    }
+
+    .time-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="datetime-local"] {
+      background: var(--tud-surface-2);
+      color: var(--tud-text);
+      border: 1px solid var(--tud-border);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11.5px;
+      font-family: var(--tud-font-mono);
+      outline: none;
+    }
+
+    input[type="datetime-local"]:focus {
+      border-color: var(--tud-accent);
+    }
+
+    .range-summary {
+      font-size: 11.5px;
+      font-family: var(--tud-font-mono);
+      color: var(--tud-muted);
+    }
+
+    .chart-svg {
+      user-select: none;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .brush-rect {
+      fill: rgba(56, 189, 248, 0.18);
+      stroke: var(--tud-accent);
+      stroke-width: 1.2;
+      stroke-dasharray: 3 2;
+      pointer-events: none;
+    }
+
+    .brush-label {
+      fill: var(--tud-accent);
+      font-size: 10px;
+      font-family: var(--tud-font-mono);
+      font-weight: 600;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <span id="livePill" class="live-pill"><span class="dot"></span><span id="liveText">LIVE</span></span>
+        <div class="title-wrap">
+          <h1 id="sessionTitle">Token Usage Dashboard</h1>
+          <div class="subtitle" id="sessionSubtitle">Loading...</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <!-- Session Multi-Select Trigger + Popover -->
+        <div class="popover-wrap" id="sessionPickerWrap">
+          <button type="button" id="sessionPickerBtn" class="picker-trigger" aria-expanded="false">
+            <span class="picker-label" id="sessionPickerLabel">-</span>
+            <span class="picker-count" id="sessionPickerCount">0</span>
+            <span class="picker-caret">&#9662;</span>
+          </button>
+          <div id="sessionPopover" class="popover session-popover" role="dialog">
+            <div class="pop-search-row">
+              <input id="sessionSearchInput" class="pop-search-input" type="text" autocomplete="off" />
+              <button type="button" id="sessionSearchClearBtn" class="mini-btn" style="display:none;">&#10005;</button>
+            </div>
+            <div id="customIdAddRow" style="display:none; margin-bottom:8px;">
+              <button type="button" id="btnAddCustomId" class="mini-btn btn-primary" style="width:100%;"></button>
+            </div>
+            <div class="pop-action-row">
+              <div class="pop-btn-group">
+                <button type="button" id="btnPickAll" class="mini-btn"></button>
+                <button type="button" id="btnPickCurrent" class="mini-btn" style="display:none;"></button>
+                <button type="button" id="btnPickClear" class="mini-btn"></button>
+              </div>
+              <div class="pop-btn-group">
+                <select id="sessionSortBy" class="sort-select">
+                  <option value="updated"></option>
+                  <option value="created"></option>
+                  <option value="tokens"></option>
+                  <option value="size"></option>
+                  <option value="steps"></option>
+                  <option value="name"></option>
+                </select>
+                <button type="button" id="sessionSortDirBtn" class="mini-btn" title="Asc/Desc">&#8595;</button>
+              </div>
+            </div>
+            <div id="sessionListBody" class="session-list"></div>
+            <div class="pop-footer">
+              <span id="sessionPickSummary"></span>
+              <label class="checkbox-label" style="font-size:11.5px;">
+                <input type="checkbox" id="chkOnlySelected" />
+                <span id="lblOnlySelected"></span>
+              </label>
+              <button type="button" id="btnCloseSessionPop" class="mini-btn btn-primary"></button>
+            </div>
+          </div>
+        </div>
+
+        <select id="refreshRate">
+          <option value="2000" selected></option>
+          <option value="5000"></option>
+          <option value="10000"></option>
+          <option value="0"></option>
+        </select>
+
+        <button type="button" id="refreshNowBtn" class="icon-btn" aria-label="Refresh">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.61" />
+            <path d="M13.5 2.5v2.75h-2.75" />
+          </svg>
+        </button>
+
+        <!-- Settings Trigger + Popover -->
+        <div class="popover-wrap" id="settingsWrap">
+          <button type="button" id="settingsBtn" class="icon-btn" aria-expanded="false" aria-label="Settings">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="8" r="2.2" />
+              <path d="M8 1.75v1.4M8 12.85v1.4M2.7 4.9l1.2.7M12.1 10.4l1.2.7M2.7 11.1l1.2-.7M12.1 5.6l1.2-.7" />
+            </svg>
+          </button>
+          <div id="settingsPopover" class="popover settings-popover" role="dialog">
+            <div class="settings-group">
+              <span class="settings-label" id="lblThemeSetting"></span>
+              <div class="segmented" id="themeSegmented">
+                <button type="button" class="seg-btn" data-theme-val="auto" id="btnThemeAuto"></button>
+                <button type="button" class="seg-btn" data-theme-val="dark" id="btnThemeDark"></button>
+                <button type="button" class="seg-btn" data-theme-val="light" id="btnThemeLight"></button>
+              </div>
+            </div>
+            <div class="settings-group">
+              <span class="settings-label" id="lblLangSetting"></span>
+              <div class="segmented" id="langSegmented">
+                <button type="button" class="seg-btn" data-lang-val="auto" id="btnLangAuto"></button>
+                <button type="button" class="seg-btn" data-lang-val="zh">简体中文</button>
+                <button type="button" class="seg-btn" data-lang-val="en">English</button>
+              </div>
+            </div>
+            <div class="settings-group">
+              <span class="settings-label" id="lblScopeSetting"></span>
+              <label class="checkbox-label">
+                <input type="checkbox" id="includeSubagents" checked />
+                <span id="lblIncludeSubagents"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner"></div>
+    <div id="emptyBanner" class="empty-banner"></div>
+
+    <div id="dashboardBody">
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiTotal"></div>
+          <div class="kpi-value" id="kpiTotalTokens">-</div>
+          <div class="kpi-sub" id="kpiTotalSub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiNonCached"></div>
+          <div class="kpi-value" id="kpiNonCached">-</div>
+          <div class="kpi-sub" id="kpiCacheSub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiOutput"></div>
+          <div class="kpi-value" id="kpiOutput">-</div>
+          <div class="kpi-sub" id="kpiOutputSub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiWorkers"></div>
+          <div class="kpi-value" id="kpiWorkers">-</div>
+          <div class="kpi-sub" id="kpiWorkersSub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiBurn"></div>
+          <div class="kpi-value" id="kpiBurnRate">-</div>
+          <div class="kpi-sub" id="kpiTimeSub">-</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="lblModelSectionTitle"></h2>
+            <div class="card-note" id="lblModelSectionNote"></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="modelTable">
+            <thead>
+              <tr>
+                <th id="thModel"></th>
+                <th class="num" id="thModelCalls"></th>
+                <th class="num" id="thModelWindow"></th>
+                <th class="num" id="thModelLlmTime"></th>
+                <th class="num" id="thModelInput"></th>
+                <th class="num" id="thModelCache"></th>
+                <th class="num" id="thModelOutput"></th>
+                <th class="num" id="thModelTotal"></th>
+                <th class="num" id="thModelLatency"></th>
+                <th class="num" id="thModelTtft"></th>
+                <th class="num" id="thModelEffSpeed"></th>
+                <th class="num" id="thModelStreamSpeed"></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="opusInsight" class="insight-strip" style="display:none;"></div>
+      </section>
+
+      <section class="time-toolbar" id="timeToolbar">
+        <div class="time-toolbar-group">
+          <span class="time-toolbar-label" id="lblTimeRange"></span>
+          <button type="button" class="chip-btn" id="btnRangeAll"></button>
+          <button type="button" class="chip-btn" id="btnRange15m" style="display:none;"></button>
+          <button type="button" class="chip-btn" id="btnRange1h" style="display:none;"></button>
+          <button type="button" class="chip-btn" id="btnRange6h" style="display:none;"></button>
+          <span id="burstChips" class="time-toolbar-group"></span>
+        </div>
+        <div class="time-toolbar-group">
+          <button type="button" class="chip-btn" id="btnZoomIn"></button>
+          <button type="button" class="chip-btn" id="btnZoomOut"></button>
+          <button type="button" class="chip-btn" id="btnZoomReset"></button>
+        </div>
+        <div class="time-inputs">
+          <span class="time-toolbar-label" id="lblStartTime"></span>
+          <input type="datetime-local" id="rangeStartInput" step="1" />
+          <span class="time-toolbar-label" id="lblEndTime"></span>
+          <input type="datetime-local" id="rangeEndInput" step="1" />
+          <button type="button" class="chip-btn btn-primary" id="btnApplyRange"></button>
+        </div>
+        <div class="range-summary" id="rangeSummary"></div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="lblTimelineTitle"></h2>
+              <div class="card-note" id="lblTimelineNote"></div>
+            </div>
+            <select id="timelineMetric">
+              <option value="totalTokens" selected></option>
+              <option value="nonCachedTokens"></option>
+              <option value="outputTokens"></option>
+            </select>
+          </div>
+          <div class="chart-box" id="timelineChart"></div>
+          <div class="legend" id="chartLegend"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="lblLatencyTitle"></h2>
+              <div class="card-note" id="lblLatencyNote"></div>
+            </div>
+          </div>
+          <div class="chart-box" id="latencyChart"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="lblWorkersTitle"></h2>
+            <div class="card-note" id="lblWorkersNote"></div>
+          </div>
+          <button type="button" id="clearWorkerFilterBtn" style="display:none;"></button>
+        </div>
+        <div class="table-wrap">
+          <table id="workersTable">
+            <thead>
+              <tr>
+                <th id="thWorkerName"></th>
+                <th id="thWorkerRole"></th>
+                <th id="thWorkerStatus"></th>
+                <th id="thWorkerModels"></th>
+                <th class="num" id="thWorkerCalls"></th>
+                <th class="num" id="thWorkerInput"></th>
+                <th class="num" id="thWorkerCache"></th>
+                <th class="num" id="thWorkerOutput"></th>
+                <th class="num" id="thWorkerTotal"></th>
+                <th class="num" id="thWorkerLlmTime"></th>
+                <th class="num" id="thWorkerAvgTtft"></th>
+                <th class="num" id="thWorkerSpeed"></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><span id="lblCallsTitle"></span> <span id="callsFilterTag" class="card-note"></span></h2>
+            <div class="card-note" id="lblCallsNote"></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="callsTable">
+            <thead>
+              <tr>
+                <th id="thCallStart"></th>
+                <th id="thCallWorker"></th>
+                <th class="num" id="thCallStep"></th>
+                <th id="thCallModel"></th>
+                <th id="thCallStatus"></th>
+                <th class="num" id="thCallInput"></th>
+                <th class="num" id="thCallCache"></th>
+                <th class="num" id="thCallOutput"></th>
+                <th class="num" id="thCallTtft"></th>
+                <th class="num" id="thCallDuration"></th>
+                <th class="num" id="thCallSpeed"></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip"></div>
+
+  <script>
+    const I18N = {
+      zh: {
+        pageTitle: "Token 用量监控看板",
+        defaultTitle: "Session & Swarm Token 监控看板",
+        multiTitle: (n, total) => n >= total && total > 1 ? `全部 ${n} 个会话汇总` : `已选 ${n} 个会话汇总`,
+        live: "LIVE",
+        paused: "已暂停",
+        refresh2s: "2s 刷新",
+        refresh5s: "5s 刷新",
+        refresh10s: "10s 刷新",
+        refreshPause: "暂停",
+        refreshNowTitle: "立即刷新",
+        settingsTitle: "设置",
+        themeSetting: "外观主题",
+        themeAuto: "跟随系统",
+        themeDark: "深色",
+        themeLight: "浅色",
+        langSetting: "界面语言",
+        langAuto: (sysLang) => `系统 (${sysLang === "zh" ? "中文" : "EN"})`,
+        scopeSetting: "统计范围",
+        includeSubagents: "包含预研 Subagents (browser/research)",
+        pickerPlaceholder: "选择会话...",
+        pickerAll: (n) => `全部会话 (${n})`,
+        pickerMulti: (n) => `已选 ${n} 个会话`,
+        pickerNone: "未选择会话",
+        searchPlaceholder: "按名称或 Session ID 筛选...",
+        addCustomId: (id) => `+ 添加并查看 ${id}`,
+        pickAll: "全选",
+        pickCurrent: "当前",
+        pickClear: "清空",
+        onlyThis: "仅看",
+        currentBadge: "当前",
+        onlySelected: "仅显示已选",
+        doneBtn: "完成",
+        selectedSummary: (sel, tot) => `已选 ${sel} / ${tot}`,
+        emptySessionsList: "没有匹配的会话",
+        emptySelectionBanner: "当前未选择任何会话，请点击右上角会话选择器勾选需要查看的 Session。",
+        sortUpdated: "按更新时间",
+        sortCreated: "按开启时间",
+        sortTokens: "按总 Token",
+        sortSize: "按数据大小",
+        sortSteps: "按步数",
+        sortName: "按名称",
+        sortDirAsc: "升序",
+        sortDirDesc: "降序",
+        membersUnit: "成员",
+        stepsUnit: "步",
+        updatedPrefix: "更新",
+        createdPrefix: "开启",
+        kpiTotal: "总 Token 消耗 (Total)",
+        kpiNonCached: "非缓存输入 + 输出 (Non-Cached)",
+        kpiOutput: "总输出 Token & 调用次数",
+        kpiWorkers: "Workers / In-Flight 实时调用",
+        kpiBurn: "近 3 分钟实时速率 & 时长",
+        kpiTotalSub: (swarmTok, cacheTok) => `仅 Swarm: ${swarmTok} | 含 ${cacheTok} 缓存`,
+        kpiCacheSub: (inp, hit) => `Input: ${inp} | 缓存命中: ${hit}%`,
+        kpiOutputSub: (think, calls, inflight) => `Thinking: ${think} | 调用: ${calls} (+${inflight} 进行中)`,
+        kpiInFlightActive: (n) => `${n} 个调用正在等待/生成中`,
+        kpiInFlightNone: (st) => `当前无 In-Flight 调用 (${st})`,
+        kpiTimeSub: (wall, llm) => `墙钟 ${wall} | 累计 LLM ${llm}`,
+        modelSectionTitle: "模型耗时、Token 与速度对比",
+        modelSectionNote: "注：端到端速度 = Output / 完整调用耗时 (含首包等待/思考)；流式速度 = Output / 首包到结束耗时",
+        thModel: "模型",
+        thModelCalls: "调用 (进行中)",
+        thModelWindow: "时间窗口 (墙钟)",
+        thModelLlmTime: "累计 LLM 耗时",
+        thModelInput: "非缓存 Input",
+        thModelCache: "Cache Read (命中率)",
+        thModelOutput: "Output (Thinking)",
+        thModelTotal: "总 Token",
+        thModelLatency: "均值 / P50 / P90 耗时",
+        thModelTtft: "平均 TTFT 等待",
+        thModelEffSpeed: "端到端 tok/s",
+        thModelStreamSpeed: "流式 tok/s",
+        opusInsightPrefix: "Opus 阶段拆解：",
+        opusPreSwarm: (wall, calls, tok) => `前期规划 (Coordinator): <strong>${wall}</strong> 墙钟 · ${calls} 次调用 · <strong>${tok}</strong> tokens`,
+        opusSwarmBurst: (wall, llm, calls, tok, spd) => `Swarm 并发爆发: <strong>${wall}</strong> 墙钟 (累计计算 ${llm}) · ${calls} 次调用 · <strong>${tok}</strong> tokens (${spd} tok/s)`,
+        timelineTitle: "Token 消耗趋势",
+        timelineNote: (b) => `按模型堆叠 (${b} 粒度) · 拖拽选区放大 / 双击重置`,
+        metricTotal: "Total Tokens",
+        metricNonCached: "Non-Cached (Input + Output)",
+        metricOutput: "Output Tokens",
+        noTimelineData: "当前时间窗口内无调用数据",
+        latencyTitle: "单次调用耗时分布 (秒)",
+        latencyNote: "拖拽框选时间段 / Ctrl+滚轮缩放 / 双击重置",
+        noLatencyData: "当前时间窗口内无调用数据",
+        timeRangeLabel: "时间范围:",
+        allRange: "全部",
+        last15m: "近 15m",
+        last1h: "近 1h",
+        last6h: "近 6h",
+        burstLabel: (idx, s, e) => `活跃段 ${idx} (${s}~${e})`,
+        zoomIn: "放大 +",
+        zoomOut: "缩小 -",
+        resetZoom: "重置",
+        startTime: "起",
+        endTime: "止",
+        applyTime: "应用",
+        callsInRange: (shown, total, b) => `窗口内 ${shown} / ${total} 次调用 · 分片 ${b}`,
+        invalidRangeErr: "请填写有效的起止时间（开始时间需早于结束时间）",
+        workersTitle: "Coordinator / Swarm Workers / Subagents 明细",
+        workersNote: "点击任意行可筛选下方实时调用日志",
+        clearFilter: "清除 Worker 筛选",
+        thWorkerName: "名称",
+        thWorkerRole: "角色",
+        thWorkerStatus: "状态 / 当前调用",
+        thWorkerModels: "当前模型 & 使用历程",
+        thWorkerCalls: "调用",
+        thWorkerInput: "非缓存 Input",
+        thWorkerCache: "Cache Read (命中)",
+        thWorkerOutput: "Output",
+        thWorkerTotal: "总 Token",
+        thWorkerLlmTime: "累计 LLM 耗时",
+        thWorkerAvgTtft: "均耗时 / TTFT",
+        thWorkerSpeed: "端到端 tok/s",
+        roleLabels: { coordinator: "协调器", swarm_worker: "Swarm Worker", subagent: "Subagent" },
+        stRunning: "运行中",
+        stIdle: "空闲",
+        stKilled: "已结束",
+        stInFlight: (sec) => `进行中 ${sec}s`,
+        callsTitle: "实时 & 最近 LLM 调用流",
+        callsFilterPrefix: (w) => `(筛选: ${w})`,
+        callsNote: "In-Flight 调用会实时递增计时，完成后自动计算准确 Token 与速度",
+        thCallStart: "开始时间",
+        thCallWorker: "Worker",
+        thCallStep: "Step",
+        thCallModel: "模型",
+        thCallStatus: "状态",
+        thCallInput: "Input",
+        thCallCache: "Cache Read",
+        thCallOutput: "Output (Think)",
+        thCallTtft: "TTFT 等待",
+        thCallDuration: "总耗时",
+        thCallSpeed: "端到端 tok/s",
+        callRunning: "进行中",
+        callDone: "已完成",
+        subMembers: (total, swarm, sub, upd) => `成员: ${total} (Swarm: ${swarm}, Subagents: ${sub}) | 更新于 ${upd}`,
+        subMulti: (cnt, members, upd) => `${cnt} 个会话 · ${members} 个成员 | 更新于 ${upd}`,
+        tipDot: (p, timeStr, isMulti) => `${isMulti ? `[${p.sessionTitle}] ` : ""}${p.worker} #${p.step} (${p.model})\n开始: ${timeStr} | 耗时: ${p.dur}s (TTFT ${p.ttft ?? "-"}s)\nOutput: ${p.out} tok (${p.outPerSec} tok/s)`,
+        connectErr: (m) => `连接后端失败: ${m}`,
+      },
+      en: {
+        pageTitle: "Token Usage Dashboard",
+        defaultTitle: "Session & Swarm Token Dashboard",
+        multiTitle: (n, total) => n >= total && total > 1 ? `All ${n} Sessions` : `${n} Sessions Combined`,
+        live: "LIVE",
+        paused: "PAUSED",
+        refresh2s: "2s poll",
+        refresh5s: "5s poll",
+        refresh10s: "10s poll",
+        refreshPause: "Paused",
+        refreshNowTitle: "Refresh now",
+        settingsTitle: "Settings",
+        themeSetting: "Theme",
+        themeAuto: "System",
+        themeDark: "Dark",
+        themeLight: "Light",
+        langSetting: "Language",
+        langAuto: (sysLang) => `System (${sysLang === "zh" ? "中文" : "EN"})`,
+        scopeSetting: "Data Scope",
+        includeSubagents: "Include Subagents (browser/research)",
+        pickerPlaceholder: "Select sessions...",
+        pickerAll: (n) => `All Sessions (${n})`,
+        pickerMulti: (n) => `${n} Sessions`,
+        pickerNone: "No session selected",
+        searchPlaceholder: "Filter by name or Session ID...",
+        addCustomId: (id) => `+ Add & view ${id}`,
+        pickAll: "All",
+        pickCurrent: "Current",
+        pickClear: "Clear",
+        onlyThis: "Only",
+        currentBadge: "Current",
+        onlySelected: "Selected only",
+        doneBtn: "Done",
+        selectedSummary: (sel, tot) => `${sel} / ${tot} selected`,
+        emptySessionsList: "No matching sessions",
+        emptySelectionBanner: "No sessions selected. Use the session picker in the header to select one or more sessions.",
+        sortUpdated: "Updated time",
+        sortCreated: "Started time",
+        sortTokens: "Total tokens",
+        sortSize: "DB size",
+        sortSteps: "Steps",
+        sortName: "Name",
+        sortDirAsc: "Ascending",
+        sortDirDesc: "Descending",
+        membersUnit: "members",
+        stepsUnit: "steps",
+        updatedPrefix: "Upd",
+        createdPrefix: "Start",
+        kpiTotal: "Total Tokens",
+        kpiNonCached: "Non-Cached (Input + Output)",
+        kpiOutput: "Output Tokens & Calls",
+        kpiWorkers: "Workers / In-Flight Calls",
+        kpiBurn: "3m Burn Rate & Duration",
+        kpiTotalSub: (swarmTok, cacheTok) => `Swarm-only: ${swarmTok} | Cached: ${cacheTok}`,
+        kpiCacheSub: (inp, hit) => `Input: ${inp} | Cache Hit: ${hit}%`,
+        kpiOutputSub: (think, calls, inflight) => `Thinking: ${think} | Calls: ${calls} (+${inflight} running)`,
+        kpiInFlightActive: (n) => `${n} call(s) waiting or streaming`,
+        kpiInFlightNone: (st) => `No in-flight calls (${st})`,
+        kpiTimeSub: (wall, llm) => `Wall ${wall} | Sum LLM ${llm}`,
+        modelSectionTitle: "Model Latency, Token & Throughput Comparison",
+        modelSectionNote: "Effective speed = Output / total call duration (incl. TTFT); Stream speed = Output / first-token-to-end duration",
+        thModel: "Model",
+        thModelCalls: "Calls (Active)",
+        thModelWindow: "Time Window (Wall)",
+        thModelLlmTime: "Sum LLM Time",
+        thModelInput: "Non-Cached In",
+        thModelCache: "Cache Read (Hit %)",
+        thModelOutput: "Output (Thinking)",
+        thModelTotal: "Total Tokens",
+        thModelLatency: "Avg / P50 / P90 Dur",
+        thModelTtft: "Avg TTFT",
+        thModelEffSpeed: "Eff tok/s",
+        thModelStreamSpeed: "Stream tok/s",
+        opusInsightPrefix: "Opus Phases:",
+        opusPreSwarm: (wall, calls, tok) => `Pre-Swarm (Coordinator): <strong>${wall}</strong> wall · ${calls} calls · <strong>${tok}</strong> tokens`,
+        opusSwarmBurst: (wall, llm, calls, tok, spd) => `Swarm Burst: <strong>${wall}</strong> wall (${llm} compute) · ${calls} calls · <strong>${tok}</strong> tokens (${spd} tok/s)`,
+        timelineTitle: "Token Burn Trend",
+        timelineNote: (b) => `Stacked by model (${b} buckets) · Drag to zoom / Dbl-click reset`,
+        metricTotal: "Total Tokens",
+        metricNonCached: "Non-Cached (Input + Output)",
+        metricOutput: "Output Tokens",
+        noTimelineData: "No calls in selected time range",
+        latencyTitle: "Per-Call Duration Distribution (s)",
+        latencyNote: "Drag to brush range / Ctrl+wheel zoom / Dbl-click reset",
+        noLatencyData: "No calls in selected time range",
+        timeRangeLabel: "Range:",
+        allRange: "All",
+        last15m: "Last 15m",
+        last1h: "Last 1h",
+        last6h: "Last 6h",
+        burstLabel: (idx, s, e) => `Burst ${idx} (${s}~${e})`,
+        zoomIn: "Zoom +",
+        zoomOut: "Zoom -",
+        resetZoom: "Reset",
+        startTime: "From",
+        endTime: "To",
+        applyTime: "Apply",
+        callsInRange: (shown, total, b) => `${shown} / ${total} calls in view · ${b} buckets`,
+        invalidRangeErr: "Enter a valid start and end time (start must be before end)",
+        workersTitle: "Coordinator / Swarm Workers / Subagents",
+        workersNote: "Click any row to filter the live call stream below",
+        clearFilter: "Clear Worker Filter",
+        thWorkerName: "Name",
+        thWorkerRole: "Role",
+        thWorkerStatus: "Status / Active Call",
+        thWorkerModels: "Model History",
+        thWorkerCalls: "Calls",
+        thWorkerInput: "Input",
+        thWorkerCache: "Cache Read (Hit)",
+        thWorkerOutput: "Output",
+        thWorkerTotal: "Total Tokens",
+        thWorkerLlmTime: "LLM Time",
+        thWorkerAvgTtft: "Avg / TTFT",
+        thWorkerSpeed: "Eff tok/s",
+        roleLabels: { coordinator: "Coordinator", swarm_worker: "Swarm Worker", subagent: "Subagent" },
+        stRunning: "RUNNING",
+        stIdle: "IDLE",
+        stKilled: "KILLED",
+        stInFlight: (sec) => `IN-FLIGHT ${sec}s`,
+        callsTitle: "Live & Recent LLM Calls",
+        callsFilterPrefix: (w) => `(Filtered: ${w})`,
+        callsNote: "In-flight calls tick live and resolve exact tokens & speed on completion",
+        thCallStart: "Start",
+        thCallWorker: "Worker",
+        thCallStep: "Step",
+        thCallModel: "Model",
+        thCallStatus: "Status",
+        thCallInput: "Input",
+        thCallCache: "Cache Read",
+        thCallOutput: "Output (Think)",
+        thCallTtft: "TTFT",
+        thCallDuration: "Duration",
+        thCallSpeed: "Eff tok/s",
+        callRunning: "RUNNING",
+        callDone: "DONE",
+        subMembers: (total, swarm, sub, upd) => `Members: ${total} (Swarm: ${swarm}, Subagents: ${sub}) | Updated: ${upd}`,
+        subMulti: (cnt, members, upd) => `${cnt} sessions · ${members} members | Updated: ${upd}`,
+        tipDot: (p, timeStr, isMulti) => `${isMulti ? `[${p.sessionTitle}] ` : ""}${p.worker} #${p.step} (${p.model})\nStart: ${timeStr} | Dur: ${p.dur}s (TTFT ${p.ttft ?? "-"}s)\nOutput: ${p.out} tok (${p.outPerSec} tok/s)`,
+        connectErr: (m) => `Backend request failed: ${m}`,
+      },
+    };
+
+    const MODEL_PALETTE = [
+      "#38bdf8",
+      "#f59e0b",
+      "#c084fc",
+      "#34d399",
+      "#fb7185",
+      "#a78bfa",
+      "#2dd4bf",
+      "#facc15",
+    ];
+
+    const ID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
+    const el = (id) => document.getElementById(id);
+
+    let langPref = "auto";
+    let themePref = "auto";
+    let activeRootSessionId = "";
+    let selectedSessionIds = new Set();
+    let selectedWorkerKey = null;
+    let selectedWorkerLabel = null;
+    let lastData = null;
+    let lastSessions = [];
+    let timerId = null;
+    let fetchDebounceId = null;
+
+    let sessionSearch = "";
+    let sessionSortBy = "updated";
+    let sessionSortDir = "desc";
+    let onlySelectedFilter = false;
+
+    const timeState = {
+      mode: "full",
+      start: null,
+      end: null,
+    };
+
+    const MIN_ZOOM_SPAN_SEC = 30;
+    const CLUSTER_GAP_SEC = 1800;
+
+    function detectSystemLang() {
+      const langs = [...(navigator.languages || []), navigator.language, Intl.DateTimeFormat().resolvedOptions().locale].filter(Boolean);
+      for (const l of langs) {
+        if (/^zh\b/i.test(String(l))) return "zh";
+      }
+      return "en";
+    }
+
+    function resolvedLang() {
+      if (langPref === "zh" || langPref === "en") return langPref;
+      return detectSystemLang();
+    }
+
+    function t(key, ...args) {
+      const lang = resolvedLang();
+      const val = I18N[lang][key] ?? I18N.en[key];
+      return typeof val === "function" ? val(...args) : val;
+    }
+
+    function detectHostOrSystemTheme() {
+      const rootBg = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
+      if (rootBg) {
+        const probe = document.createElement("span");
+        probe.style.cssText = "position:absolute;visibility:hidden;color:var(--background, #0b0f17)";
+        document.documentElement.appendChild(probe);
+        const c = getComputedStyle(probe).color;
+        probe.remove();
+        const nums = (c.match(/[\d.]+/g) || []).map(Number);
+        if (nums.length >= 3) {
+          const scale = c.startsWith("color(") ? 1 : 255;
+          const [r, g, b] = nums.slice(0, 3).map((v) => v / scale);
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          return lum > 0.5 ? "light" : "dark";
+        }
+      }
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        return "light";
+      }
+      return "dark";
+    }
+
+    function syncTheme() {
+      const next =
+        themePref === "light" || themePref === "dark"
+          ? themePref
+          : detectHostOrSystemTheme();
+      document.documentElement.setAttribute("data-theme", next);
+      updateSegmentedControls();
+    }
+
+    new MutationObserver(() => {
+      if (themePref === "auto") syncTheme();
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+
+    window.addEventListener("message", (event) => {
+      if (event.data?.type === "theme-change" && themePref === "auto") {
+        setTimeout(syncTheme, 20);
+      }
+    });
+
+    if (window.matchMedia) {
+      window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+        if (themePref === "auto") syncTheme();
+      });
+    }
+
+    async function apiFetch(url, options) {
+      if (window.sidecar?.fetch) {
+        return window.sidecar.fetch(url, options);
+      }
+      return fetch(url, options);
+    }
+
+    function modelColor(m) {
+      if (!m) return "#94a3b8";
+      const s = String(m).toLowerCase();
+      if (s.includes("opus")) return "#f59e0b";
+      if (s.includes("xhigh") || s.includes("ultra")) return "#c084fc";
+      if (s.includes("high") || s.includes("pro") || s.includes("sonnet")) return "#22d3ee";
+      if (s.includes("flash") || s.includes("lite") || s.includes("haiku")) return "#34d399";
+      let hash = 0;
+      for (let i = 0; i < s.length; i++) {
+        hash = (hash * 31 + s.charCodeAt(i)) | 0;
+      }
+      return MODEL_PALETTE[Math.abs(hash) % MODEL_PALETTE.length];
+    }
+
+    function modelBadgeClass(m) {
+      if (!m) return "badge-other";
+      const s = String(m).toLowerCase();
+      if (s.includes("opus")) return "badge-opus";
+      if (s.includes("xhigh") || s.includes("ultra")) return "badge-xhigh";
+      if (s.includes("high") || s.includes("pro") || s.includes("sonnet")) return "badge-high";
+      if (s.includes("flash") || s.includes("lite") || s.includes("haiku")) return "badge-hydro";
+      return "badge-other";
+    }
+
+    function fmtNum(n) {
+      if (n == null || isNaN(n)) return "-";
+      return Math.round(n).toLocaleString("en-US");
+    }
+
+    function fmtCompact(n) {
+      if (n == null || isNaN(n)) return "-";
+      if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+      return String(Math.round(n));
+    }
+
+    function fmtBytes(b) {
+      if (!b) return "0B";
+      if (b >= 1048576) return (b / 1048576).toFixed(1) + "MB";
+      if (b >= 1024) return Math.round(b / 1024) + "KB";
+      return b + "B";
+    }
+
+    function fmtDur(sec) {
+      if (sec == null || isNaN(sec)) return "-";
+      if (sec < 60) return sec.toFixed(1) + "s";
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60);
+      return `${m}m ${String(s).padStart(2, "0")}s`;
+    }
+
+    function fmtTime(sec) {
+      if (!sec) return "-";
+      const locale = resolvedLang() === "zh" ? "zh-CN" : "en-US";
+      return new Date(sec * 1000).toLocaleTimeString(locale, { hour12: false });
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function fmtShortDateTime(sec) {
+      if (!sec) return "-";
+      const d = new Date(sec * 1000);
+      return `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function resetTimeRange(rerender = true) {
+      timeState.mode = "full";
+      timeState.start = null;
+      timeState.end = null;
+      if (rerender && lastData) renderChartsAndToolbar(lastData);
+    }
+
+    function getDataBounds(pts) {
+      if (!pts || pts.length === 0) return null;
+      let minTs = pts[0].ts;
+      let maxTs = pts[pts.length - 1].ts;
+      if (maxTs <= minTs) {
+        minTs -= 30;
+        maxTs += 30;
+      }
+      return { minTs, maxTs };
+    }
+
+    function getEffectiveRange(pts) {
+      const bounds = getDataBounds(pts);
+      if (!bounds) return null;
+      if (
+        timeState.mode === "custom" &&
+        Number.isFinite(timeState.start) &&
+        Number.isFinite(timeState.end) &&
+        timeState.end > timeState.start
+      ) {
+        return { start: timeState.start, end: timeState.end };
+      }
+      return { start: bounds.minTs, end: bounds.maxTs };
+    }
+
+    function setCustomRange(start, end) {
+      if (!Number.isFinite(start) || !Number.isFinite(end)) return;
+      let s = Math.min(start, end);
+      let e = Math.max(start, end);
+      if (e - s < MIN_ZOOM_SPAN_SEC) {
+        const mid = (s + e) / 2;
+        s = mid - MIN_ZOOM_SPAN_SEC / 2;
+        e = mid + MIN_ZOOM_SPAN_SEC / 2;
+      }
+      timeState.mode = "custom";
+      timeState.start = s;
+      timeState.end = e;
+      if (lastData) renderChartsAndToolbar(lastData);
+    }
+
+    function zoomRange(factor, anchorTs = null) {
+      if (!lastData) return;
+      const pts = lastData.callSeries || [];
+      const bounds = getDataBounds(pts);
+      const eff = getEffectiveRange(pts);
+      if (!bounds || !eff) return;
+
+      const curSpan = eff.end - eff.start;
+      const maxSpan = Math.max(MIN_ZOOM_SPAN_SEC, bounds.maxTs - bounds.minTs);
+      const nextSpan = Math.min(maxSpan, Math.max(MIN_ZOOM_SPAN_SEC, curSpan * factor));
+
+      if (nextSpan >= maxSpan * 0.995 && factor > 1) {
+        resetTimeRange(true);
+        return;
+      }
+
+      const anchor =
+        anchorTs != null && anchorTs >= eff.start && anchorTs <= eff.end
+          ? anchorTs
+          : (eff.start + eff.end) / 2;
+      const ratio = curSpan > 0 ? (anchor - eff.start) / curSpan : 0.5;
+      let nextStart = anchor - ratio * nextSpan;
+      let nextEnd = nextStart + nextSpan;
+
+      if (nextStart < bounds.minTs) {
+        nextStart = bounds.minTs;
+        nextEnd = Math.min(bounds.maxTs, nextStart + nextSpan);
+      }
+      if (nextEnd > bounds.maxTs) {
+        nextEnd = bounds.maxTs;
+        nextStart = Math.max(bounds.minTs, nextEnd - nextSpan);
+      }
+      setCustomRange(nextStart, nextEnd);
+    }
+
+    function detectClusters(pts) {
+      if (!pts || pts.length === 0) return [];
+      const clusters = [];
+      let cur = { start: pts[0].ts, end: pts[0].ts, count: 1 };
+      for (let i = 1; i < pts.length; i++) {
+        const ts = pts[i].ts;
+        if (ts - cur.end > CLUSTER_GAP_SEC) {
+          clusters.push(cur);
+          cur = { start: ts, end: ts, count: 1 };
+        } else {
+          cur.end = ts;
+          cur.count++;
+        }
+      }
+      clusters.push(cur);
+      return clusters;
+    }
+
+    function chooseBucketSec(spanSec) {
+      if (spanSec <= 600) return 15;
+      if (spanSec <= 1800) return 30;
+      if (spanSec <= 7200) return 60;
+      if (spanSec <= 28800) return 300;
+      if (spanSec <= 86400) return 900;
+      if (spanSec <= 259200) return 3600;
+      return 21600;
+    }
+
+    function fmtBucketLabel(sec) {
+      if (sec < 60) return `${sec}s`;
+      if (sec < 3600) return `${sec / 60}m`;
+      return `${sec / 3600}h`;
+    }
+
+    function isMultiDaySpan(startSec, endSec) {
+      const d1 = new Date(startSec * 1000);
+      const d2 = new Date(endSec * 1000);
+      return (
+        d1.getFullYear() !== d2.getFullYear() ||
+        d1.getMonth() !== d2.getMonth() ||
+        d1.getDate() !== d2.getDate()
+      );
+    }
+
+    function fmtAxisTime(sec, spanSec, multiDay) {
+      const d = new Date(sec * 1000);
+      const hhmm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      if (multiDay) return `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${hhmm}`;
+      if (spanSec <= 300) return `${hhmm}:${pad2(d.getSeconds())}`;
+      return hhmm;
+    }
+
+    function fmtTooltipTime(sec, multiDay) {
+      if (!sec) return "-";
+      const d = new Date(sec * 1000);
+      const tStr = `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+      return multiDay ? `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${tStr}` : tStr;
+    }
+
+    function tsToLocalInputValue(sec) {
+      if (!Number.isFinite(sec)) return "";
+      const d = new Date(sec * 1000);
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    }
+
+    function localInputValueToTs(val) {
+      if (!val) return NaN;
+      const ms = Date.parse(val);
+      return Number.isFinite(ms) ? ms / 1000 : NaN;
+    }
+
+    function updateSegmentedControls() {
+      document.querySelectorAll("#themeSegmented .seg-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-theme-val") === themePref);
+      });
+      document.querySelectorAll("#langSegmented .seg-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang-val") === langPref);
+      });
+    }
+
+    function applyStaticTranslations() {
+      const lang = resolvedLang();
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.title = t("pageTitle");
+
+      const rOpts = el("refreshRate").options;
+      rOpts[0].textContent = t("refresh2s");
+      rOpts[1].textContent = t("refresh5s");
+      rOpts[2].textContent = t("refresh10s");
+      rOpts[3].textContent = t("refreshPause");
+      el("refreshNowBtn").title = t("refreshNowTitle");
+      el("settingsBtn").title = t("settingsTitle");
+
+      el("lblThemeSetting").textContent = t("themeSetting");
+      el("btnThemeAuto").textContent = t("themeAuto");
+      el("btnThemeDark").textContent = t("themeDark");
+      el("btnThemeLight").textContent = t("themeLight");
+
+      el("lblLangSetting").textContent = t("langSetting");
+      el("btnLangAuto").textContent = t("langAuto", detectSystemLang());
+
+      el("lblScopeSetting").textContent = t("scopeSetting");
+      el("lblIncludeSubagents").textContent = t("includeSubagents");
+
+      el("sessionSearchInput").placeholder = t("searchPlaceholder");
+      el("btnPickAll").textContent = t("pickAll");
+      el("btnPickCurrent").textContent = t("pickCurrent");
+      el("btnPickClear").textContent = t("pickClear");
+      el("lblOnlySelected").textContent = t("onlySelected");
+      el("btnCloseSessionPop").textContent = t("doneBtn");
+
+      const sOpts = el("sessionSortBy").options;
+      sOpts[0].textContent = t("sortUpdated");
+      sOpts[1].textContent = t("sortCreated");
+      sOpts[2].textContent = t("sortTokens");
+      sOpts[3].textContent = t("sortSize");
+      sOpts[4].textContent = t("sortSteps");
+      sOpts[5].textContent = t("sortName");
+      el("sessionSortDirBtn").innerHTML = sessionSortDir === "asc" ? "&#8593;" : "&#8595;";
+      el("sessionSortDirBtn").title = sessionSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
+
+      el("lblKpiTotal").textContent = t("kpiTotal");
+      el("lblKpiNonCached").textContent = t("kpiNonCached");
+      el("lblKpiOutput").textContent = t("kpiOutput");
+      el("lblKpiWorkers").textContent = t("kpiWorkers");
+      el("lblKpiBurn").textContent = t("kpiBurn");
+
+      el("lblModelSectionTitle").textContent = t("modelSectionTitle");
+      el("lblModelSectionNote").textContent = t("modelSectionNote");
+      el("thModel").textContent = t("thModel");
+      el("thModelCalls").textContent = t("thModelCalls");
+      el("thModelWindow").textContent = t("thModelWindow");
+      el("thModelLlmTime").textContent = t("thModelLlmTime");
+      el("thModelInput").textContent = t("thModelInput");
+      el("thModelCache").textContent = t("thModelCache");
+      el("thModelOutput").textContent = t("thModelOutput");
+      el("thModelTotal").textContent = t("thModelTotal");
+      el("thModelLatency").textContent = t("thModelLatency");
+      el("thModelTtft").textContent = t("thModelTtft");
+      el("thModelEffSpeed").textContent = t("thModelEffSpeed");
+      el("thModelStreamSpeed").textContent = t("thModelStreamSpeed");
+
+      el("lblTimelineTitle").textContent = t("timelineTitle");
+      el("lblTimelineNote").textContent = t("timelineNote", fmtBucketLabel(60));
+      const mOpts = el("timelineMetric").options;
+      mOpts[0].textContent = t("metricTotal");
+      mOpts[1].textContent = t("metricNonCached");
+      mOpts[2].textContent = t("metricOutput");
+
+      el("lblLatencyTitle").textContent = t("latencyTitle");
+      el("lblLatencyNote").textContent = t("latencyNote");
+
+      el("lblTimeRange").textContent = t("timeRangeLabel");
+      el("btnRangeAll").textContent = t("allRange");
+      el("btnRange15m").textContent = t("last15m");
+      el("btnRange1h").textContent = t("last1h");
+      el("btnRange6h").textContent = t("last6h");
+      el("btnZoomIn").textContent = t("zoomIn");
+      el("btnZoomOut").textContent = t("zoomOut");
+      el("btnZoomReset").textContent = t("resetZoom");
+      el("lblStartTime").textContent = t("startTime");
+      el("lblEndTime").textContent = t("endTime");
+      el("btnApplyRange").textContent = t("applyTime");
+
+      el("lblWorkersTitle").textContent = t("workersTitle");
+      el("lblWorkersNote").textContent = t("workersNote");
+      el("clearWorkerFilterBtn").textContent = t("clearFilter");
+      el("thWorkerName").textContent = t("thWorkerName");
+      el("thWorkerRole").textContent = t("thWorkerRole");
+      el("thWorkerStatus").textContent = t("thWorkerStatus");
+      el("thWorkerModels").textContent = t("thWorkerModels");
+      el("thWorkerCalls").textContent = t("thWorkerCalls");
+      el("thWorkerInput").textContent = t("thWorkerInput");
+      el("thWorkerCache").textContent = t("thWorkerCache");
+      el("thWorkerOutput").textContent = t("thWorkerOutput");
+      el("thWorkerTotal").textContent = t("thWorkerTotal");
+      el("thWorkerLlmTime").textContent = t("thWorkerLlmTime");
+      el("thWorkerAvgTtft").textContent = t("thWorkerAvgTtft");
+      el("thWorkerSpeed").textContent = t("thWorkerSpeed");
+
+      el("lblCallsTitle").textContent = t("callsTitle");
+      el("lblCallsNote").textContent = t("callsNote");
+      el("thCallStart").textContent = t("thCallStart");
+      el("thCallWorker").textContent = t("thCallWorker");
+      el("thCallStep").textContent = t("thCallStep");
+      el("thCallModel").textContent = t("thCallModel");
+      el("thCallStatus").textContent = t("thCallStatus");
+      el("thCallInput").textContent = t("thCallInput");
+      el("thCallCache").textContent = t("thCallCache");
+      el("thCallOutput").textContent = t("thCallOutput");
+      el("thCallTtft").textContent = t("thCallTtft");
+      el("thCallDuration").textContent = t("thCallDuration");
+      el("thCallSpeed").textContent = t("thCallSpeed");
+
+      el("emptyBanner").textContent = t("emptySelectionBanner");
+
+      updateSegmentedControls();
+      updateLiveBadgeText();
+      updatePickerTrigger();
+      renderSessionList();
+    }
+
+    function updateLiveBadgeText() {
+      const ms = Number(el("refreshRate").value);
+      const pill = el("livePill");
+      if (ms > 0) {
+        pill.classList.remove("paused");
+        el("liveText").textContent = `${t("live")} (${ms / 1000}s)`;
+      } else {
+        pill.classList.add("paused");
+        el("liveText").textContent = t("paused");
+      }
+    }
+
+    function updatePickerTrigger() {
+      const n = selectedSessionIds.size;
+      const tot = lastSessions.length;
+      const lbl = el("sessionPickerLabel");
+      const cnt = el("sessionPickerCount");
+
+      cnt.textContent = String(n);
+      if (n === 0) {
+        lbl.textContent = t("pickerNone");
+      } else if (n === 1) {
+        const onlyId = [...selectedSessionIds][0];
+        const match = lastSessions.find((s) => s.id === onlyId);
+        lbl.textContent = (match && match.title) || onlyId.slice(0, 12);
+      } else if (tot > 0 && n >= tot && [...lastSessions].every((s) => selectedSessionIds.has(s.id))) {
+        lbl.textContent = t("pickerAll", n);
+      } else {
+        lbl.textContent = t("pickerMulti", n);
+      }
+
+      el("btnPickCurrent").style.display = activeRootSessionId ? "inline-block" : "none";
+    }
+
+    function getFilteredAndSortedSessions() {
+      const q = sessionSearch.trim().toLowerCase();
+      let list = lastSessions.filter((s) => {
+        if (onlySelectedFilter && !selectedSessionIds.has(s.id)) return false;
+        if (!q) return true;
+        return (
+          s.id.toLowerCase().includes(q) ||
+          (s.title || "").toLowerCase().includes(q)
+        );
+      });
+
+      const dir = sessionSortDir === "asc" ? 1 : -1;
+      list.sort((a, b) => {
+        if (sessionSortBy === "name") {
+          return dir * (a.title || a.id).localeCompare(b.title || b.id);
+        }
+        if (sessionSortBy === "created") {
+          return dir * ((a.createdTs || 0) - (b.createdTs || 0));
+        }
+        if (sessionSortBy === "tokens") {
+          return dir * ((a.familyTokens || 0) - (b.familyTokens || 0));
+        }
+        if (sessionSortBy === "size") {
+          return dir * ((a.dbBytes || 0) - (b.dbBytes || 0));
+        }
+        if (sessionSortBy === "steps") {
+          return dir * ((a.familySteps || a.stepCount || 0) - (b.familySteps || b.stepCount || 0));
+        }
+        return dir * ((a.updatedTs || 0) - (b.updatedTs || 0));
+      });
+      return list;
+    }
+
+    function renderSessionList() {
+      const box = el("sessionListBody");
+      if (!box) return;
+      const list = getFilteredAndSortedSessions();
+      el("sessionPickSummary").textContent = t("selectedSummary", selectedSessionIds.size, lastSessions.length);
+
+      const qTrim = sessionSearch.trim();
+      const showAddCustom =
+        ID_RE.test(qTrim) && !lastSessions.some((s) => s.id.toLowerCase() === qTrim.toLowerCase());
+      el("customIdAddRow").style.display = showAddCustom ? "block" : "none";
+      if (showAddCustom) {
+        el("btnAddCustomId").textContent = t("addCustomId", qTrim);
+      }
+
+      box.innerHTML = "";
+      if (list.length === 0) {
+        box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--tud-muted);font-size:12px;">${esc(t("emptySessionsList"))}</div>`;
+        return;
+      }
+
+      for (const s of list) {
+        const isSel = selectedSessionIds.has(s.id);
+        const isCur = activeRootSessionId && s.id === activeRootSessionId;
+        const isRunning = (s.activeCount || 0) > 0 || s.status === "CASCADE_RUN_STATUS_RUNNING";
+        const row = document.createElement("div");
+        row.className = "session-row" + (isSel ? " is-selected" : "");
+
+        const timeLabel =
+          sessionSortBy === "created"
+            ? `${t("createdPrefix")} ${fmtShortDateTime(s.createdTs)}`
+            : `${t("updatedPrefix")} ${fmtShortDateTime(s.updatedTs)}`;
+        const sizePart = sessionSortBy === "size" ? ` · ${fmtBytes(s.dbBytes)}` : "";
+        const metaLine = `${s.id.slice(0, 8)} · ${fmtCompact(s.familyTokens || 0)} tok · ${s.memberCount || 1} ${t("membersUnit")} · ${s.familySteps || s.stepCount || 0} ${t("stepsUnit")} · ${timeLabel}${sizePart}`;
+
+        row.innerHTML = `
+          <input type="checkbox" ${isSel ? "checked" : ""} />
+          <div class="session-row-main">
+            <div class="session-row-top">
+              ${isRunning ? `<span class="tag-live" title="Running"></span>` : ""}
+              <span class="session-row-title" title="${esc(s.title || s.id)}">${esc(s.title || s.id)}</span>
+              ${isCur ? `<span class="tag-pill tag-current">${esc(t("currentBadge"))}</span>` : ""}
+              <button type="button" class="mini-btn only-btn">${esc(t("onlyThis"))}</button>
+            </div>
+            <div class="session-row-meta">${esc(metaLine)}</div>
+          </div>
+        `;
+
+        const cb = row.querySelector('input[type="checkbox"]');
+        const onlyBtn = row.querySelector(".only-btn");
+
+        const toggleSelection = () => {
+          if (selectedSessionIds.has(s.id)) selectedSessionIds.delete(s.id);
+          else selectedSessionIds.add(s.id);
+          onSelectionChanged(false);
+        };
+
+        row.addEventListener("click", (e) => {
+          if (e.target === onlyBtn) return;
+          if (e.target !== cb) cb.checked = !cb.checked;
+          toggleSelection();
+        });
+
+        onlyBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectedSessionIds = new Set([s.id]);
+          onSelectionChanged(true);
+          closePopovers();
+        });
+
+        box.appendChild(row);
+      }
+    }
+
+    function onSelectionChanged(immediate) {
+      selectedWorkerKey = null;
+      selectedWorkerLabel = null;
+      resetTimeRange(false);
+      updatePickerTrigger();
+      renderSessionList();
+
+      if (fetchDebounceId) clearTimeout(fetchDebounceId);
+      if (immediate) {
+        fetchAndRender();
+      } else {
+        fetchDebounceId = setTimeout(fetchAndRender, 120);
+      }
+    }
+
+    async function init() {
+      const params = new URLSearchParams(location.search);
+      const activeConv = window.sidecar?.conversationId || params.get("conversationId") || "";
+      const urlSession = params.get("session") || "";
+      const urlIds = params.get("ids") || "";
+
+      try {
+        const storedLang = localStorage.getItem("token-usage-dashboard.lang");
+        if (storedLang === "auto" || storedLang === "zh" || storedLang === "en") langPref = storedLang;
+        const storedTheme = localStorage.getItem("token-usage-dashboard.theme");
+        if (storedTheme === "auto" || storedTheme === "dark" || storedTheme === "light") themePref = storedTheme;
+      } catch {
+        // ignore storage errors
+      }
+      syncTheme();
+
+      const cfgUrl = activeConv
+        ? `/api/config?conversationId=${encodeURIComponent(activeConv)}`
+        : "/api/config";
+      const cfg = await apiFetch(cfgUrl).then((r) => r.json());
+
+      if (cfg?.prefs?.lang && ["auto", "zh", "en"].includes(cfg.prefs.lang)) {
+        langPref = cfg.prefs.lang;
+      }
+      if (cfg?.prefs?.theme && ["auto", "dark", "light"].includes(cfg.prefs.theme)) {
+        themePref = cfg.prefs.theme;
+      }
+
+      syncTheme();
+      activeRootSessionId = cfg.activeRootSessionId || "";
+
+      await loadSessionList();
+
+      if (urlIds === "all") {
+        selectedSessionIds = new Set(lastSessions.map((s) => s.id));
+      } else if (urlIds) {
+        selectedSessionIds = new Set(urlIds.split(",").map((s) => s.trim()).filter((s) => ID_RE.test(s)));
+      } else if (urlSession && ID_RE.test(urlSession)) {
+        selectedSessionIds = new Set([urlSession]);
+      } else if (cfg.defaultSession) {
+        selectedSessionIds = new Set([cfg.defaultSession]);
+      } else if (lastSessions[0]?.id) {
+        selectedSessionIds = new Set([lastSessions[0].id]);
+      }
+
+      applyStaticTranslations();
+      await fetchAndRender();
+      resetTimer();
+    }
+
+    async function loadSessionList() {
+      try {
+        const res = await apiFetch("/api/sessions").then((r) => r.json());
+        lastSessions = res.sessions || [];
+        updatePickerTrigger();
+        renderSessionList();
+      } catch {
+        // ignore
+      }
+    }
+
+    async function fetchAndRender() {
+      if (selectedSessionIds.size === 0) {
+        lastData = null;
+        hideError();
+        el("emptyBanner").style.display = "block";
+        el("dashboardBody").style.display = "none";
+        el("sessionTitle").textContent = t("pickerNone");
+        el("sessionSubtitle").textContent = "-";
+        return;
+      }
+
+      el("emptyBanner").style.display = "none";
+      el("dashboardBody").style.display = "block";
+
+      const includeSub = el("includeSubagents").checked ? "1" : "0";
+      const idsArr = [...selectedSessionIds];
+      const queryUrl =
+        lastSessions.length > 1 && idsArr.length >= lastSessions.length && lastSessions.every((s) => selectedSessionIds.has(s.id))
+          ? `/api/session?ids=all&includeSubagents=${includeSub}`
+          : `/api/session?ids=${encodeURIComponent(idsArr.join(","))}&includeSubagents=${includeSub}`;
+
+      try {
+        const resp = await apiFetch(queryUrl);
+        const data = await resp.json();
+        if (!resp.ok || data.error) {
+          showError(data.error || `HTTP ${resp.status}`);
+          return;
+        }
+        hideError();
+        lastData = data;
+        renderAll(data);
+      } catch (err) {
+        showError(t("connectErr", err.message));
+      }
+    }
+
+    function showError(msg) {
+      const b = el("errorBanner");
+      b.textContent = msg;
+      b.style.display = "block";
+    }
+
+    function hideError() {
+      el("errorBanner").style.display = "none";
+    }
+
+    function renderAll(data) {
+      const s = data.summary;
+      const locale = resolvedLang() === "zh" ? "zh-CN" : "en-US";
+      const updStr = new Date(data.generatedAt).toLocaleTimeString(locale, { hour12: false });
+
+      if (data.isMulti) {
+        el("sessionTitle").textContent = t("multiTitle", data.sessionIds.length, lastSessions.length);
+        el("sessionSubtitle").textContent = t("subMulti", data.sessionIds.length, data.memberCounts.total, updStr);
+      } else {
+        el("sessionTitle").textContent = data.title || t("defaultTitle");
+        el("sessionSubtitle").textContent =
+          `${data.sessionId.slice(0, 8)}... | ${t("subMembers", data.memberCounts.total, data.memberCounts.swarmWorkers, data.memberCounts.subagents, updStr)}`;
+      }
+
+      el("kpiTotalTokens").textContent = fmtNum(s.totalTokens);
+      el("kpiTotalSub").textContent = t("kpiTotalSub", fmtCompact(s.swarmOnly.totalTokens), fmtCompact(s.cacheReadTokens));
+
+      el("kpiNonCached").textContent = fmtNum(s.nonCachedTokens);
+      el("kpiCacheSub").textContent = t("kpiCacheSub", fmtCompact(s.inputTokens), (s.cacheHitRate * 100).toFixed(1));
+
+      el("kpiOutput").textContent = fmtNum(s.outputTokens);
+      el("kpiOutputSub").textContent = t("kpiOutputSub", fmtCompact(s.thinkingTokens), s.calls, s.inFlight);
+
+      el("kpiWorkers").textContent = `${data.memberCounts.activeWorkers} / ${data.memberCounts.total}`;
+      el("kpiWorkersSub").textContent =
+        s.inFlight > 0
+          ? t("kpiInFlightActive", s.inFlight)
+          : t("kpiInFlightNone", data.status.replace("CASCADE_RUN_STATUS_", ""));
+
+      el("kpiBurnRate").textContent = `${fmtCompact(s.recentBurn3m.totalTokensPerMin)}/m`;
+      el("kpiTimeSub").textContent = t("kpiTimeSub", fmtDur(s.wallSec), fmtDur(s.sumLlmSec));
+
+      updatePickerTrigger();
+      renderModelTable(data);
+      renderChartsAndToolbar(data);
+      renderWorkersTable(data);
+      renderCallsTable(data);
+    }
+
+    function renderChartsAndToolbar(data) {
+      renderTimeToolbar(data);
+      renderTimelineChart(data);
+      renderLatencyChart(data);
+    }
+
+    function renderTimeToolbar(data) {
+      const pts = data.callSeries || [];
+      const bounds = getDataBounds(pts);
+      const eff = getEffectiveRange(pts);
+      const burstBox = el("burstChips");
+      burstBox.innerHTML = "";
+
+      if (!bounds || !eff) {
+        el("rangeSummary").textContent = "";
+        return;
+      }
+
+      const fullSpan = bounds.maxTs - bounds.minTs;
+      const effSpan = eff.end - eff.start;
+      const bucketSec = chooseBucketSec(effSpan);
+      const shownCount = pts.filter((p) => p.ts >= eff.start && p.ts <= eff.end).length;
+
+      el("lblTimelineNote").textContent = t("timelineNote", fmtBucketLabel(bucketSec));
+      el("rangeSummary").textContent = t("callsInRange", shownCount, pts.length, fmtBucketLabel(bucketSec));
+      el("btnRangeAll").classList.toggle("active", timeState.mode === "full");
+
+      const presets = [
+        { id: "btnRange15m", sec: 900 },
+        { id: "btnRange1h", sec: 3600 },
+        { id: "btnRange6h", sec: 21600 },
+      ];
+      for (const pr of presets) {
+        const btn = el(pr.id);
+        if (fullSpan > pr.sec * 1.1) {
+          btn.style.display = "inline-block";
+          const targetStart = bounds.maxTs - pr.sec;
+          const isAct =
+            timeState.mode === "custom" &&
+            Math.abs(eff.start - targetStart) < 2 &&
+            Math.abs(eff.end - bounds.maxTs) < 2;
+          btn.classList.toggle("active", isAct);
+          btn.onclick = () => setCustomRange(bounds.maxTs - pr.sec, bounds.maxTs);
+        } else {
+          btn.style.display = "none";
+        }
+      }
+
+      const clusters = detectClusters(pts);
+      if (clusters.length > 1) {
+        const multi = isMultiDaySpan(bounds.minTs, bounds.maxTs);
+        clusters.forEach((cl, idx) => {
+          const pad = Math.max(30, (cl.end - cl.start) * 0.05);
+          const cs = cl.start - pad;
+          const ce = cl.end + pad;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn burst";
+          const isAct =
+            timeState.mode === "custom" &&
+            Math.abs(eff.start - cs) < 2 &&
+            Math.abs(eff.end - ce) < 2;
+          btn.classList.toggle("active", isAct);
+          const sLabel = fmtAxisTime(cl.start, cl.end - cl.start, multi);
+          const eLabel = fmtAxisTime(cl.end, cl.end - cl.start, multi);
+          btn.textContent = `${t("burstLabel", idx + 1, sLabel, eLabel)} · ${cl.count}`;
+          btn.onclick = () => setCustomRange(cs, ce);
+          burstBox.appendChild(btn);
+        });
+      }
+
+      const startIn = el("rangeStartInput");
+      const endIn = el("rangeEndInput");
+      if (document.activeElement !== startIn) startIn.value = tsToLocalInputValue(eff.start);
+      if (document.activeElement !== endIn) endIn.value = tsToLocalInputValue(eff.end);
+    }
+
+    function renderModelTable(data) {
+      const tbody = el("modelTable").querySelector("tbody");
+      tbody.innerHTML = "";
+      const maxSpeed = Math.max(1, ...data.byModel.map((m) => m.effectiveOutTokPerSec || 0));
+
+      for (const m of data.byModel) {
+        const tr = document.createElement("tr");
+        const color = modelColor(m.model);
+        const barPct = Math.min(100, (m.effectiveOutTokPerSec / maxSpeed) * 100);
+        tr.innerHTML = `
+          <td><span class="badge ${modelBadgeClass(m.model)}">${esc(m.model)}</span></td>
+          <td class="num">${m.calls}${m.inFlight ? ` <span style="color:var(--tud-accent)">(+${m.inFlight})</span>` : ""}</td>
+          <td class="num">${fmtTime(m.firstTs)} - ${fmtTime(m.lastTs)} (${fmtDur(m.wallSec)})</td>
+          <td class="num">${fmtDur(m.sumLlmSec)}</td>
+          <td class="num">${fmtNum(m.inputTokens)}</td>
+          <td class="num">${fmtNum(m.cacheReadTokens)} <span style="color:var(--tud-muted)">(${(m.cacheHitRate * 100).toFixed(1)}%)</span></td>
+          <td class="num">${fmtNum(m.outputTokens)}${m.thinkingTokens ? ` <span style="color:var(--tud-muted)">(${fmtCompact(m.thinkingTokens)})</span>` : ""}</td>
+          <td class="num"><strong>${fmtNum(m.totalTokens)}</strong></td>
+          <td class="num">${m.avgCallSec.toFixed(2)}s / ${m.medianCallSec.toFixed(1)}s / ${m.p90CallSec.toFixed(1)}s</td>
+          <td class="num">${m.avgTtftSec.toFixed(2)}s</td>
+          <td class="num">
+            <strong>${m.effectiveOutTokPerSec.toFixed(1)}</strong>
+            <span class="speed-bar-bg"><span class="speed-bar-fill" style="width:${barPct.toFixed(1)}%;background:${color};"></span></span>
+          </td>
+          <td class="num">${m.streamOutTokPerSec.toFixed(1)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const insight = el("opusInsight");
+      if (data.opusBreakdown && data.opusBreakdown.swarmBurst.calls > 0) {
+        const pre = data.opusBreakdown.preSwarm;
+        const burst = data.opusBreakdown.swarmBurst;
+        insight.style.display = "flex";
+        insight.innerHTML = `
+          <div><strong>${esc(t("opusInsightPrefix"))}</strong></div>
+          <div>${t("opusPreSwarm", fmtDur(pre.wallSec), pre.calls, fmtCompact(pre.totalTokens))}</div>
+          <div>${t("opusSwarmBurst", fmtDur(burst.wallSec), fmtDur(burst.sumLlmSec), burst.calls, fmtCompact(burst.totalTokens), burst.effectiveOutTokPerSec.toFixed(1))}</div>
+        `;
+      } else {
+        insight.style.display = "none";
+      }
+    }
+
+    function attachChartInteractions(svg, W, pad, viewStart, viewEnd, ch) {
+      if (!svg) return;
+      const cw = W - pad.left - pad.right;
+      const span = Math.max(1, viewEnd - viewStart);
+
+      function clientXToSvgX(clientX) {
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width) return pad.left;
+        const rawX = ((clientX - rect.left) / rect.width) * W;
+        return Math.max(pad.left, Math.min(W - pad.right, rawX));
+      }
+
+      function svgXToTs(x) {
+        return viewStart + ((x - pad.left) / cw) * span;
+      }
+
+      svg.addEventListener("dblclick", (e) => {
+        e.preventDefault();
+        hideTip();
+        resetTimeRange(true);
+      });
+
+      svg.addEventListener(
+        "wheel",
+        (e) => {
+          if (!e.ctrlKey && !e.metaKey) return;
+          e.preventDefault();
+          hideTip();
+          const anchorX = clientXToSvgX(e.clientX);
+          const anchorTs = svgXToTs(anchorX);
+          zoomRange(e.deltaY < 0 ? 0.7 : 1.4, anchorTs);
+        },
+        { passive: false }
+      );
+
+      svg.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width) return;
+        const rawX = ((e.clientX - rect.left) / rect.width) * W;
+        if (rawX < pad.left || rawX > W - pad.right) return;
+
+        const startX = rawX;
+        let curX = startX;
+        const ns = "http://www.w3.org/2000/svg";
+        const brushRect = document.createElementNS(ns, "rect");
+        brushRect.setAttribute("class", "brush-rect");
+        brushRect.setAttribute("y", String(pad.top));
+        brushRect.setAttribute("height", String(ch));
+        brushRect.setAttribute("x", String(startX));
+        brushRect.setAttribute("width", "0");
+
+        const brushLabel = document.createElementNS(ns, "text");
+        brushLabel.setAttribute("class", "brush-label");
+        brushLabel.setAttribute("y", String(pad.top + 12));
+        brushLabel.setAttribute("text-anchor", "middle");
+
+        svg.appendChild(brushRect);
+        svg.appendChild(brushLabel);
+
+        const multi = isMultiDaySpan(viewStart, viewEnd);
+
+        const onMove = (ev) => {
+          curX = clientXToSvgX(ev.clientX);
+          const x1 = Math.min(startX, curX);
+          const x2 = Math.max(startX, curX);
+          brushRect.setAttribute("x", x1.toFixed(1));
+          brushRect.setAttribute("width", Math.max(1, x2 - x1).toFixed(1));
+          if (x2 - x1 >= 6) {
+            const t1 = svgXToTs(x1);
+            const t2 = svgXToTs(x2);
+            brushLabel.setAttribute("x", ((x1 + x2) / 2).toFixed(1));
+            brushLabel.textContent = `${fmtAxisTime(t1, t2 - t1, multi)} ~ ${fmtAxisTime(t2, t2 - t1, multi)}`;
+          } else {
+            brushLabel.textContent = "";
+          }
+        };
+
+        const onUp = (ev) => {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          brushRect.remove();
+          brushLabel.remove();
+          curX = clientXToSvgX(ev.clientX);
+          const x1 = Math.min(startX, curX);
+          const x2 = Math.max(startX, curX);
+          if (x2 - x1 >= 6) {
+            setCustomRange(svgXToTs(x1), svgXToTs(x2));
+          }
+        };
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+    }
+
+    function renderTimelineChart(data) {
+      const box = el("timelineChart");
+      const metric = el("timelineMetric").value;
+      const allPts = data.callSeries || [];
+      const eff = getEffectiveRange(allPts);
+
+      const models = data.byModel.map((m) => m.model);
+      el("chartLegend").innerHTML = models
+        .map((m) => `<span class="legend-item"><span class="legend-swatch" style="background:${modelColor(m)}"></span>${esc(m)}</span>`)
+        .join("");
+
+      if (!eff || allPts.length === 0) {
+        box.innerHTML = `<div style="color:var(--tud-muted);padding:40px;text-align:center;">${esc(t("noTimelineData"))}</div>`;
+        return;
+      }
+
+      const viewStart = eff.start;
+      const viewEnd = eff.end;
+      const span = Math.max(1, viewEnd - viewStart);
+      const bucketSec = chooseBucketSec(span);
+      const multi = isMultiDaySpan(viewStart, viewEnd);
+      const pts = allPts.filter((p) => p.ts >= viewStart && p.ts <= viewEnd);
+
+      const W = 680;
+      const H = 220;
+      const pad = { top: 14, right: 16, bottom: 28, left: 54 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+
+      if (pts.length === 0) {
+        box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" height="${H}"><text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--tud-muted)" font-size="12">${esc(t("noTimelineData"))}</text></svg>`;
+        attachChartInteractions(box.querySelector("svg"), W, pad, viewStart, viewEnd, ch);
+        return;
+      }
+
+      const bucketMap = new Map();
+      for (const p of pts) {
+        const bTs = Math.floor(p.ts / bucketSec) * bucketSec;
+        if (!bucketMap.has(bTs)) bucketMap.set(bTs, {});
+        const slot = bucketMap.get(bTs);
+        const val =
+          metric === "outputTokens"
+            ? p.out
+            : metric === "nonCachedTokens"
+              ? p.input + p.out
+              : p.input + p.cacheRead + p.out;
+        slot[p.model] = (slot[p.model] || 0) + val;
+      }
+
+      const buckets = [...bucketMap.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([ts, byModel]) => ({ ts, byModel }));
+
+      const totals = buckets.map((b) =>
+        models.reduce((acc, m) => acc + (b.byModel[m] || 0), 0)
+      );
+      const maxVal = Math.max(10, ...totals);
+      const barW = Math.max(3, Math.min(28, (bucketSec / span) * cw - 1.5));
+
+      let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="overflow:visible;">`;
+      for (let g = 0; g <= 4; g++) {
+        const y = pad.top + (ch * g) / 4;
+        const val = maxVal * (1 - g / 4);
+        svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--tud-border)" stroke-dasharray="3 3" />`;
+        svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="var(--tud-muted)" font-size="10" font-family="monospace">${fmtCompact(val)}</text>`;
+      }
+
+      for (const b of buckets) {
+        const bStart = Math.max(viewStart, b.ts);
+        const bCenter = Math.min(viewEnd, bStart + bucketSec * 0.5);
+        const xCenter = pad.left + ((bCenter - viewStart) / span) * cw;
+        const x = Math.max(pad.left, Math.min(W - pad.right - barW, xCenter - barW / 2));
+        let yCursor = pad.top + ch;
+        const tipRange = `${fmtTooltipTime(b.ts, multi)} ~ ${fmtTooltipTime(b.ts + bucketSec, multi)}`;
+        for (const m of models) {
+          const val = b.byModel[m] || 0;
+          if (val <= 0) continue;
+          const bh = (val / maxVal) * ch;
+          yCursor -= bh;
+          svg += `<rect class="tbar" x="${x.toFixed(1)}" y="${yCursor.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1.5, bh).toFixed(1)}" fill="${modelColor(m)}" rx="1.5" data-tip="${esc(tipRange)} | ${esc(m)}: ${fmtNum(val)}"></rect>`;
+        }
+      }
+
+      for (let i = 0; i <= 4; i++) {
+        const ts = viewStart + (span * i) / 4;
+        const x = pad.left + (cw * i) / 4;
+        svg += `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--tud-muted)" font-size="10" font-family="monospace">${esc(fmtAxisTime(ts, span, multi))}</text>`;
+      }
+
+      svg += `</svg>`;
+      box.innerHTML = svg;
+
+      box.querySelectorAll(".tbar").forEach((node) => {
+        node.addEventListener("mousemove", (e) => showTip(e, node.getAttribute("data-tip")));
+        node.addEventListener("mouseleave", hideTip);
+      });
+      attachChartInteractions(box.querySelector("svg"), W, pad, viewStart, viewEnd, ch);
+    }
+
+    function renderLatencyChart(data) {
+      const box = el("latencyChart");
+      const allPts = data.callSeries || [];
+      const eff = getEffectiveRange(allPts);
+      if (!eff || allPts.length === 0) {
+        box.innerHTML = `<div style="color:var(--tud-muted);padding:40px;text-align:center;">${esc(t("noLatencyData"))}</div>`;
+        return;
+      }
+
+      const viewStart = eff.start;
+      const viewEnd = eff.end;
+      const span = Math.max(1, viewEnd - viewStart);
+      const multi = isMultiDaySpan(viewStart, viewEnd);
+      const pts = allPts.filter((p) => p.ts >= viewStart && p.ts <= viewEnd);
+
+      const W = 680;
+      const H = 220;
+      const pad = { top: 14, right: 16, bottom: 28, left: 46 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+
+      if (pts.length === 0) {
+        box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" height="${H}"><text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--tud-muted)" font-size="12">${esc(t("noLatencyData"))}</text></svg>`;
+        attachChartInteractions(box.querySelector("svg"), W, pad, viewStart, viewEnd, ch);
+        return;
+      }
+
+      const maxDur = Math.max(10, ...pts.map((p) => p.dur));
+
+      let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" height="${H}">`;
+      for (let g = 0; g <= 4; g++) {
+        const y = pad.top + (ch * g) / 4;
+        const val = maxDur * (1 - g / 4);
+        svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--tud-border)" stroke-dasharray="3 3" />`;
+        svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="var(--tud-muted)" font-size="10" font-family="monospace">${val.toFixed(0)}s</text>`;
+      }
+
+      for (const p of pts) {
+        const x = pad.left + ((p.ts - viewStart) / span) * cw;
+        const y = pad.top + ch - (p.dur / maxDur) * ch;
+        const tip = t("tipDot", p, fmtTooltipTime(p.ts, multi), data.isMulti);
+        svg += `<circle class="cdot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${modelColor(p.model)}" fill-opacity="0.82" stroke="var(--tud-bg)" stroke-width="0.8" data-tip="${esc(tip)}"></circle>`;
+      }
+
+      for (let i = 0; i <= 4; i++) {
+        const ts = viewStart + (span * i) / 4;
+        const x = pad.left + (cw * i) / 4;
+        svg += `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--tud-muted)" font-size="10" font-family="monospace">${esc(fmtAxisTime(ts, span, multi))}</text>`;
+      }
+
+      svg += `</svg>`;
+      box.innerHTML = svg;
+
+      box.querySelectorAll(".cdot").forEach((node) => {
+        node.addEventListener("mousemove", (e) => showTip(e, node.getAttribute("data-tip").replace(/\n/g, "<br>")));
+        node.addEventListener("mouseleave", hideTip);
+      });
+      attachChartInteractions(box.querySelector("svg"), W, pad, viewStart, viewEnd, ch);
+    }
+
+    function renderWorkersTable(data) {
+      const tbody = el("workersTable").querySelector("tbody");
+      tbody.innerHTML = "";
+      el("clearWorkerFilterBtn").style.display = selectedWorkerKey ? "inline-block" : "none";
+      const roles = t("roleLabels");
+
+      for (const w of data.workers) {
+        const wKey = w.workerKey || `${w.rootSessionId || data.sessionId}:${w.name}`;
+        const tr = document.createElement("tr");
+        tr.className = "clickable" + (selectedWorkerKey === wKey ? " selected-row" : "");
+        tr.onclick = () => {
+          if (selectedWorkerKey === wKey) {
+            selectedWorkerKey = null;
+            selectedWorkerLabel = null;
+          } else {
+            selectedWorkerKey = wKey;
+            selectedWorkerLabel = data.isMulti ? `${w.sessionTitle} / ${w.name}` : w.name;
+          }
+          renderWorkersTable(lastData);
+          renderCallsTable(lastData);
+        };
+
+        let statusBadge = `<span class="badge st-idle">${esc(t("stIdle"))}</span>`;
+        if (w.killed) statusBadge = `<span class="badge st-killed">${esc(t("stKilled"))}</span>`;
+        else if (w.status === "CASCADE_RUN_STATUS_RUNNING") statusBadge = `<span class="badge st-running">${esc(t("stRunning"))}</span>`;
+
+        const inFlightHtml = w.inFlightCall
+          ? ` <span class="badge st-inflight">${esc(t("stInFlight", w.inFlightCall.elapsedSec.toFixed(0)))}</span>`
+          : "";
+
+        const historyBadges = w.modelBreakdown
+          .map(
+            (mb) =>
+              `<span class="badge ${modelBadgeClass(mb.model)}" title="${esc(mb.model)}: ${mb.calls} calls, ${mb.effectiveOutTokPerSec.toFixed(1)} tok/s">${esc(mb.model.replace(/^(claude|gemini|gpt)-/i, ""))} (${mb.calls})</span>`
+          )
+          .join(" ");
+
+        const sessPill = data.isMulti
+          ? `<span class="badge badge-sess" title="${esc(w.sessionTitle)}">${esc(w.sessionTitle)}</span>`
+          : "";
+
+        tr.innerHTML = `
+          <td class="text-cell"><strong>${esc(w.name)}</strong>${sessPill}</td>
+          <td class="text-cell" style="color:var(--tud-muted)">${esc(roles[w.roleType] || w.roleType)}</td>
+          <td>${statusBadge}${inFlightHtml}</td>
+          <td>${historyBadges || "-"}</td>
+          <td class="num">${w.calls}${w.inFlight ? ` (+${w.inFlight})` : ""}</td>
+          <td class="num">${fmtNum(w.inputTokens)}</td>
+          <td class="num">${fmtNum(w.cacheReadTokens)} <span style="color:var(--tud-muted)">(${(w.cacheHitRate * 100).toFixed(0)}%)</span></td>
+          <td class="num">${fmtNum(w.outputTokens)}</td>
+          <td class="num"><strong>${fmtNum(w.totalTokens)}</strong></td>
+          <td class="num">${fmtDur(w.sumLlmSec)}</td>
+          <td class="num">${w.avgCallSec.toFixed(1)}s / ${w.avgTtftSec.toFixed(1)}s</td>
+          <td class="num"><strong>${w.effectiveOutTokPerSec.toFixed(1)}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderCallsTable(data) {
+      const tbody = el("callsTable").querySelector("tbody");
+      tbody.innerHTML = "";
+      el("callsFilterTag").textContent = selectedWorkerLabel ? t("callsFilterPrefix", selectedWorkerLabel) : "";
+
+      let calls = data.recentCalls || [];
+      if (selectedWorkerKey) {
+        calls = calls.filter((c) => (c.workerKey || `${c.rootSessionId || data.sessionId}:${c.worker}`) === selectedWorkerKey);
+      }
+
+      for (const c of calls.slice(0, 60)) {
+        const tr = document.createElement("tr");
+        const stHtml = c.inFlight
+          ? `<span class="badge st-inflight">${esc(t("callRunning"))}</span>`
+          : `<span class="badge st-idle">${esc(t("callDone"))}</span>`;
+        const durText = c.inFlight
+          ? `<span style="color:var(--tud-accent)">${c.elapsedSec != null ? c.elapsedSec.toFixed(1) + "s..." : "-"}</span>`
+          : c.dur != null
+            ? c.dur.toFixed(2) + "s"
+            : "-";
+        const sessPill = data.isMulti
+          ? `<span class="badge badge-sess" title="${esc(c.sessionTitle)}">${esc(c.sessionTitle)}</span>`
+          : "";
+
+        tr.innerHTML = `
+          <td>${fmtTime(c.created)}</td>
+          <td class="text-cell"><strong>${esc(c.worker)}</strong>${sessPill}</td>
+          <td class="num">#${c.step}</td>
+          <td><span class="badge ${modelBadgeClass(c.model)}">${esc(c.model)}</span></td>
+          <td>${stHtml}</td>
+          <td class="num">${fmtNum(c.input)}</td>
+          <td class="num">${fmtNum(c.cacheRead)}</td>
+          <td class="num">${fmtNum(c.output)}${c.thinking ? ` <span style="color:var(--tud-muted)">(${c.thinking})</span>` : ""}</td>
+          <td class="num">${c.ttft != null ? c.ttft.toFixed(2) + "s" : "-"}</td>
+          <td class="num">${durText}</td>
+          <td class="num">${c.outPerSec != null ? c.outPerSec.toFixed(1) : "-"}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function showTip(e, html) {
+      const tip = el("tooltip");
+      tip.innerHTML = html;
+      tip.style.display = "block";
+      tip.style.left = Math.min(window.innerWidth - 350, e.clientX + 12) + "px";
+      tip.style.top = Math.min(window.innerHeight - 100, e.clientY + 12) + "px";
+    }
+
+    function hideTip() {
+      el("tooltip").style.display = "none";
+    }
+
+    function resetTimer() {
+      if (timerId) clearInterval(timerId);
+      const ms = Number(el("refreshRate").value);
+      updateLiveBadgeText();
+      if (ms > 0) {
+        timerId = setInterval(async () => {
+          await fetchAndRender();
+          if (el("sessionPopover").classList.contains("open")) {
+            await loadSessionList();
+          }
+        }, ms);
+      }
+    }
+
+    function closePopovers() {
+      el("sessionPopover").classList.remove("open");
+      el("sessionPickerBtn").setAttribute("aria-expanded", "false");
+      el("settingsPopover").classList.remove("open");
+      el("settingsBtn").classList.remove("active");
+      el("settingsBtn").setAttribute("aria-expanded", "false");
+    }
+
+    el("sessionPickerBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const pop = el("sessionPopover");
+      const willOpen = !pop.classList.contains("open");
+      closePopovers();
+      if (willOpen) {
+        pop.classList.add("open");
+        el("sessionPickerBtn").setAttribute("aria-expanded", "true");
+        loadSessionList();
+        setTimeout(() => el("sessionSearchInput").focus(), 20);
+      }
+    });
+
+    el("settingsBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const pop = el("settingsPopover");
+      const willOpen = !pop.classList.contains("open");
+      closePopovers();
+      if (willOpen) {
+        pop.classList.add("open");
+        el("settingsBtn").classList.add("active");
+        el("settingsBtn").setAttribute("aria-expanded", "true");
+      }
+    });
+
+    el("sessionPopover").addEventListener("click", (e) => e.stopPropagation());
+    el("settingsPopover").addEventListener("click", (e) => e.stopPropagation());
+
+    document.addEventListener("click", () => closePopovers());
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closePopovers();
+    });
+
+    el("btnCloseSessionPop").addEventListener("click", closePopovers);
+
+    el("sessionSearchInput").addEventListener("input", (e) => {
+      sessionSearch = e.target.value;
+      el("sessionSearchClearBtn").style.display = sessionSearch ? "inline-block" : "none";
+      renderSessionList();
+    });
+
+    el("sessionSearchClearBtn").addEventListener("click", () => {
+      sessionSearch = "";
+      el("sessionSearchInput").value = "";
+      el("sessionSearchClearBtn").style.display = "none";
+      renderSessionList();
+      el("sessionSearchInput").focus();
+    });
+
+    el("btnAddCustomId").addEventListener("click", () => {
+      const q = sessionSearch.trim();
+      if (!ID_RE.test(q)) return;
+      selectedSessionIds.add(q);
+      onSelectionChanged(true);
+      closePopovers();
+    });
+
+    el("btnPickAll").addEventListener("click", () => {
+      const visible = getFilteredAndSortedSessions();
+      for (const s of visible) selectedSessionIds.add(s.id);
+      onSelectionChanged(true);
+    });
+
+    el("btnPickCurrent").addEventListener("click", () => {
+      if (!activeRootSessionId) return;
+      selectedSessionIds = new Set([activeRootSessionId]);
+      onSelectionChanged(true);
+      closePopovers();
+    });
+
+    el("btnPickClear").addEventListener("click", () => {
+      selectedSessionIds.clear();
+      onSelectionChanged(true);
+    });
+
+    el("chkOnlySelected").addEventListener("change", (e) => {
+      onlySelectedFilter = e.target.checked;
+      renderSessionList();
+    });
+
+    el("sessionSortBy").addEventListener("change", (e) => {
+      sessionSortBy = e.target.value;
+      sessionSortDir = sessionSortBy === "name" ? "asc" : "desc";
+      el("sessionSortDirBtn").innerHTML = sessionSortDir === "asc" ? "&#8593;" : "&#8595;";
+      el("sessionSortDirBtn").title = sessionSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
+      renderSessionList();
+    });
+
+    el("sessionSortDirBtn").addEventListener("click", () => {
+      sessionSortDir = sessionSortDir === "asc" ? "desc" : "asc";
+      el("sessionSortDirBtn").innerHTML = sessionSortDir === "asc" ? "&#8593;" : "&#8595;";
+      el("sessionSortDirBtn").title = sessionSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
+      renderSessionList();
+    });
+
+    document.querySelectorAll("#themeSegmented .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        themePref = btn.getAttribute("data-theme-val");
+        try {
+          localStorage.setItem("token-usage-dashboard.theme", themePref);
+        } catch {
+          // ignore
+        }
+        syncTheme();
+        try {
+          await apiFetch("/api/prefs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ theme: themePref }),
+          });
+        } catch {
+          // ignore
+        }
+      });
+    });
+
+    document.querySelectorAll("#langSegmented .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        langPref = btn.getAttribute("data-lang-val");
+        try {
+          localStorage.setItem("token-usage-dashboard.lang", langPref);
+        } catch {
+          // ignore
+        }
+        applyStaticTranslations();
+        if (lastData) renderAll(lastData);
+        try {
+          await apiFetch("/api/prefs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lang: langPref }),
+          });
+        } catch {
+          // ignore
+        }
+      });
+    });
+
+    function applyManualTimeRange() {
+      const s = localInputValueToTs(el("rangeStartInput").value);
+      const e = localInputValueToTs(el("rangeEndInput").value);
+      if (!Number.isFinite(s) || !Number.isFinite(e) || s >= e) {
+        showError(t("invalidRangeErr"));
+        return;
+      }
+      hideError();
+      setCustomRange(s, e);
+    }
+
+    el("btnRangeAll").addEventListener("click", () => resetTimeRange(true));
+    el("btnZoomIn").addEventListener("click", () => zoomRange(0.5));
+    el("btnZoomOut").addEventListener("click", () => zoomRange(2.0));
+    el("btnZoomReset").addEventListener("click", () => resetTimeRange(true));
+    el("btnApplyRange").addEventListener("click", applyManualTimeRange);
+    el("rangeStartInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") applyManualTimeRange();
+    });
+    el("rangeEndInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") applyManualTimeRange();
+    });
+
+    el("includeSubagents").addEventListener("change", fetchAndRender);
+    el("timelineMetric").addEventListener("change", () => lastData && renderTimelineChart(lastData));
+    el("refreshRate").addEventListener("change", resetTimer);
+    el("refreshNowBtn").addEventListener("click", async () => {
+      await loadSessionList();
+      await fetchAndRender();
+    });
+    el("clearWorkerFilterBtn").addEventListener("click", () => {
+      selectedWorkerKey = null;
+      selectedWorkerLabel = null;
+      if (lastData) {
+        renderWorkersTable(lastData);
+        renderCallsTable(lastData);
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
