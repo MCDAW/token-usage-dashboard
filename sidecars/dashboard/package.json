@@ -1,6 +1,0 @@
-{
-  "name": "token-usage-dashboard-sidecar",
-  "version": "1.0.0",
-  "type": "module",
-  "description": "Real-time token usage & swarm telemetry dashboard sidecar"
-}

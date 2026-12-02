@@ -1,5 +1,6 @@
-sidecars/dashboard/prefs.json
+node_modules/
+package-lock.json
 *.log
+prefs.json
 .DS_Store
 Thumbs.db
-node_modules/

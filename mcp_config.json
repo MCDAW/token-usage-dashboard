@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "dashboard": {
+      "command": "node",
+      "args": [
+        "--no-warnings",
+        "${PLUGIN_ROOT}/dist/mcp-server.mjs",
+        "--data-dir=${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

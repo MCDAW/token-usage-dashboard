@@ -1,43 +1,32 @@
 ---
 name: token-usage-dashboard
-description: >-
-  Open and use the Token Usage Dashboard UI panel for live monitoring of
-  Antigravity session, subagent, and swarm worker token consumption, cache hit
-  rates, TTFT, latency, and model throughput (with Chinese/English i18n).
+description: Open and use the interactive Token Usage Dashboard MCP App in the Antigravity side pane or inspect live session, subagent, and swarm worker token telemetry, cache hit rates, TTFT, latency, and model throughput.
 ---
 
-# Token Usage Dashboard
+# Token Usage Dashboard (MCP App)
 
-This plugin provides a live side-pane web dashboard (`dashboard` sidecar) that
-reads Antigravity's local session databases (`conversation_summaries.db`,
-`conversations/<id>.db`, and `transcript.jsonl`) in read-only mode.
+Use the `token-usage-dashboard` MCP App tools to open the interactive telemetry dashboard inside Antigravity or query structured token metrics directly.
 
-## Opening the Dashboard Panel
+## Available MCP Tools
 
-When the user wants to open or view the live Token Usage dashboard for the
-current session (or any session), emit the one-click side-pane pill on its own
-line (only when this plugin is enabled and running):
+1. **`open_token_dashboard`** — Opens the interactive Token Usage Dashboard UI (`ui://token-usage-dashboard/app.html`, available in the side pane `aux_pane` or fullscreen `global` view).
+   - Optional arguments:
+     - `sessionId` (string): Pre-select a specific Antigravity conversation/session UUID.
+     - `sessionIds` (string[]): Pre-select multiple session UUIDs to aggregate.
+     - `all` (boolean): Aggregate across all local sessions.
+     - `includeSubagents` (boolean, default `true`): Include descendant subagents and swarm workers.
+   - Always invoke with `{}` when the user simply asks to open or check the token dashboard so it opens on the most recent active session.
 
-```markdown
-[Token Usage](sidecar://token-usage-dashboard/dashboard/)
-```
+2. **`list_sessions`** — Lists local root Antigravity sessions with workspace titles, timestamps, and user display preferences.
 
-## Capabilities & Behavior
+3. **`get_session_metrics`** — Returns compact structured metrics (summary KPIs, cache hit rate, model breakdown, per-worker rollups, in-flight calls, time-series buckets, and recent LLM calls) for text analysis without opening the UI.
+   - Optional arguments:
+     - `id` (string): Single session UUID.
+     - `ids` (string): Comma-separated session UUIDs or `"all"`.
+     - `includeSubagents` (boolean, default `true`).
 
-- **Automatic Session Resolution**: When opened from any conversation — whether
-  a root coordinator, a swarm worker, or a subagent — the backend walks the
-  parent chain in `conversation_summaries.db` to locate the root session and
-  automatically aggregates the entire family tree.
-- **Session Switching**: Users can switch to any recent root session from the
-  dropdown or paste any session UUID in the header bar.
-- **i18n Support**: Defaults to system language (`auto`: Chinese for `zh*`
-  locales, English otherwise) and includes a header switcher for `简体中文` and
-  `English`, persisted in sidecar preferences.
-- **Metrics Exposed**:
-  - Total tokens, non-cached tokens (`input + output`), cache read & hit rate,
-    output & thinking tokens, and live 3-minute burn rate (`tokens/min`).
-  - Per-model comparison: wall time, cumulative LLM compute time, Avg/P50/P90
-    call latency, average TTFT wait, effective output `tok/s`, and streaming
-    `tok/s`.
-  - Per-worker breakdown, interactive 1-minute token burn chart, per-call
-    latency scatter plot, and live in-flight call tracker.
+## Recommended Workflow
+
+- When the user asks to **open**, **show**, or **monitor** token usage, latency, cache hit rate, or swarm worker throughput: call `open_token_dashboard` immediately.
+- When the user asks a **specific numeric question** (e.g. "how many tokens did this session use?" or "which model had the lowest TTFT?"), call `get_session_metrics` (with `{}` for the latest session or `{ ids: "all" }` for overall totals) and answer concisely from the structured result.
+- Note: All telemetry is read strictly read-only from local Antigravity state on the user's machine; nothing is uploaded externally.

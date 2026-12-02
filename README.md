@@ -1,53 +1,82 @@
-# Token Usage Dashboard (`token-usage-dashboard`)
+<div align="center">
 
-Real-time observability dashboard for Antigravity sessions, subagents, and Swarm workers.  
-面向 Antigravity 会话、Subagent 与 Swarm Workers 的实时 Token 消耗与模型速度监控插件。
+<img src="./assets/logo.svg" alt="Token Usage Dashboard Logo" width="84" height="84" />
 
-## Features / 功能特性
+# Token Usage Dashboard
 
-- **Multi-Select Session Picker / 多会话聚合与筛选**：
-  - Search/filter by session title or UUID (`All`, `Current`, `Clear`, `Only`, `Selected only`).
-  - Sort by **Updated time**, **Started time**, **Total tokens**, **DB size**, **Steps**, or **Name** (ascending/descending).
-  - Auto-resolves any worker/subagent conversation to its root session and aggregates the entire family tree.
-- **Adaptive Charts & Time-Range Controls / 自适应分片与交互式时间范围**：
-  - Synchronized **Token Burn Trend** (adaptive `15s`–`6h` buckets) and **Per-Call Duration Scatter** charts.
-  - Mouse drag-to-brush zoom, `Ctrl`/`Cmd + wheel` zoom, `Zoom +`/`-`/`Reset`, direct `From`/`To` datetime inputs, and automatic **Active Burst** quick-jump chips for wide-span sessions.
-- **Model Speed & Latency Comparison / 模型耗时与速度对比**：
-  - Tracks non-cached input, cache read & hit rate, output/thinking tokens, wall time, cumulative LLM compute time, Avg/P50/P90 call duration, TTFT, effective `tok/s`, and streaming `tok/s`.
-- **Live In-Flight Telemetry / 实时进行中监控**：
-  - Ticks active (`IN-FLIGHT`) calls live and calculates a rolling 3-minute burn rate (`tokens/min`).
-- **Settings Popover (`⚙`) / 设置中心**：
-  - **Theme / 主题**：`System` (`auto`), `Dark`, `Light`
-  - **Language / 语言**：`System` (`auto`: Chinese for `zh*` locales, English otherwise), `简体中文`, `English`
-  - **Scope / 范围**：Toggle inclusion of pre-research subagents (`browser`/`research`).
-- **100% Local & Read-Only / 纯本地只读**：
-  - Reads local Antigravity SQLite/JSONL telemetry (`conversation_summaries.db`, `conversations/<id>.db`, `transcript.jsonl`) with mtime+size caching. Zero outbound network requests.
+Real-time **MCP App** observability dashboard for **Antigravity** sessions, subagents, and swarm workers — tracking token consumption, cache hit rate, TTFT, streaming speed, latency, and active bursts.
 
-## Installation / 安装方式
+<p>
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
-### Option 1: Antigravity CLI (Recommended)
+<img src="./assets/demo.gif" alt="Token Usage Dashboard interactive demo using synthetic mock data" width="880" />
+
+</div>
+
+---
+
+## Highlights
+
+- **Interactive Antigravity MCP App (`aux_pane` & `global`)** — Renders natively inside Antigravity's side pane or fullscreen view via `ui://token-usage-dashboard/app.html` (`@modelcontextprotocol/ext-apps`), bundled into zero-runtime-dependency `dist/` artifacts.
+- **Multi-Session Aggregation Picker** — Inspect one session, select arbitrary sessions, or click **All** to aggregate telemetry across workspaces. Supports real-time keyword filtering (by title or UUID), 6 sort modes (Updated, Created, Tokens, Calls, Steps, Title), and toggleable **Include pre-research subagents**.
+- **Real-Time KPIs & In-Flight Telemetry** — Monitor total tokens, cache hit rate, non-cached tokens, output & thinking breakdown, 3-minute rolling burn rate (`tok/min`), active swarm workers, and live pulsing `IN-FLIGHT` LLM calls.
+- **Adaptive Timeline & Latency Scatter Charts** — Auto-detects sparse activity bursts with one-click **Burst** jump pills, supports drag-brush horizontal zoom, `Ctrl/⌘ + wheel` zoom, exact HH:MM / HH:MM:SS range inputs, and rich per-call tooltips (TTFT, duration, `tok/s`, input, cache read, output).
+- **Model & Swarm Worker Breakdown** — Compare model throughput (effective vs. streaming `tok/s`, median & P90 latency, median TTFT) and click any worker row to filter recent LLM calls in place.
+- **Theme & Bilingual UI** — Automatically follows your Antigravity host theme and locale, with manual overrides (`Auto / Dark / Light` and `Auto / EN / 中文`) persisted locally.
+
+## Installation
+
+Install directly from GitHub using the Antigravity CLI:
 
 ```bash
 agy plugin install https://github.com/MCDAW/token-usage-dashboard
 ```
 
-### Option 2: Manual Global Plugin Install
-
-Copy this repository into `~/.gemini/config/plugins/token-usage-dashboard`:
-
-- Windows: `%USERPROFILE%\.gemini\config\plugins\token-usage-dashboard`
-- macOS / Linux: `~/.gemini/config/plugins/token-usage-dashboard`
-
-Antigravity discovers the plugin automatically (no restart required).
-
-### Option 3: Standalone Mode (Outside Antigravity)
+Or install from a local clone:
 
 ```bash
-node --no-warnings sidecars/dashboard/main.mjs
+git clone https://github.com/MCDAW/token-usage-dashboard.git
+agy plugin install ./token-usage-dashboard
 ```
 
-Default standalone URL: `http://127.0.0.1:3848` (override with `PORT`).
+> **Note:** Prebuilt bundles (`dist/mcp-server.mjs` and `dist/app.html`) are committed in the repository so installation requires **zero build steps** and zero runtime `npm install`.
+
+## Usage
+
+Once installed and enabled, ask Antigravity using natural language or any suggested prompt:
+
+- *"Open the Token Usage dashboard panel for this session"*
+- *"Analyze token usage, cache hit rate, and model speed for the current session and its swarm workers"*
+- *"Compare throughput and latency across models used in this session"*
+
+Antigravity invokes `open_token_dashboard` to open the interactive MCP App in the side pane (`aux_pane`) or fullscreen view (`global`), or calls `get_session_metrics` / `list_sessions` for concise numerical answers directly in chat.
+
+## MCP Tools
+
+| Tool | Visibility | Description |
+| :--- | :--- | :--- |
+| `open_token_dashboard` | Model + App | Opens the MCP App (`aux_pane` / `global`). Supports optional `sessionId`, `sessionIds`, `all`, and `includeSubagents`. |
+| `list_sessions` | Model + App | Lists local root Antigravity sessions with workspace titles, timestamps, family counts, and token totals. |
+| `get_session_metrics` | Model + App | Returns structured KPIs, model comparisons, worker rollups, timeline buckets, and recent call telemetry. |
+| `get_prefs` / `save_prefs` | App only | Reads and persists user UI preferences (`lang`, `theme`) inside `${PLUGIN_DATA}/prefs.json`. |
+
+## Privacy & Local-Only Telemetry
+
+- **100% Local Execution**: Reads Antigravity's local SQLite state and `.pb` trajectory files in read-only mode on your machine.
+- **Zero External Requests**: The MCP server makes no network calls, and the bundled MCP App runs without external script, style, or font dependencies.
+
+## Development
+
+```bash
+npm install
+npm run build
+```
+
+`npm run build` uses `esbuild` (`scripts/build.mjs`) to bundle:
+- `src/mcp-server.mjs` + `src/telemetry.mjs` → `dist/mcp-server.mjs`
+- `src/app.template.html` + `src/app-client.js` → `dist/app.html`
 
 ## License
 
-MIT License — see [LICENSE](./LICENSE).
+[MIT](./LICENSE) © [mcdaw](https://github.com/MCDAW)

@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token Usage Dashboard</title>
+  <style>
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --tud-bg: #0b0f17;
+      --tud-surface: #121826;
+      --tud-surface-2: #182032;
+      --tud-surface-elev: #151c2c;
+      --tud-border: #253047;
+      --tud-border-soft: rgba(37, 48, 71, 0.55);
+      --tud-text: #e6edf7;
+      --tud-muted: #8b9bb4;
+      --tud-accent: #38bdf8;
+      --tud-green: #34d399;
+      --tud-amber: #f59e0b;
+      --tud-purple: #c084fc;
+      --tud-cyan: #22d3ee;
+      --tud-red: #f87171;
+      --tud-bar-bg: #1e293b;
+      --tud-hover-bg: rgba(56, 189, 248, 0.08);
+      --tud-selected-bg: rgba(56, 189, 248, 0.15);
+      --tud-tooltip-bg: rgba(11, 15, 23, 0.96);
+      --tud-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --tud-badge-opus-fg: #fbbf24;
+      --tud-badge-xhigh-fg: #d8b4fe;
+      --tud-badge-high-fg: #67e8f9;
+      --tud-badge-hydro-fg: #6ee7b7;
+      --tud-badge-other-fg: #cbd5e1;
+      --tud-insight-fg: #fbbf24;
+      --tud-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --tud-bg: #f6f8fb;
+      --tud-surface: #ffffff;
+      --tud-surface-2: #f1f5f9;
+      --tud-surface-elev: #ffffff;
+      --tud-border: #cbd5e1;
+      --tud-border-soft: rgba(148, 163, 184, 0.4);
+      --tud-text: #0f172a;
+      --tud-muted: #475569;
+      --tud-accent: #0284c7;
+      --tud-green: #059669;
+      --tud-amber: #d97706;
+      --tud-purple: #7c3aed;
+      --tud-cyan: #0891b2;
+      --tud-red: #dc2626;
+      --tud-bar-bg: #e2e8f0;
+      --tud-hover-bg: rgba(2, 132, 199, 0.07);
+      --tud-selected-bg: rgba(2, 132, 199, 0.14);
+      --tud-tooltip-bg: rgba(255, 255, 255, 0.98);
+      --tud-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      --tud-badge-opus-fg: #b45309;
+      --tud-badge-xhigh-fg: #6d28d9;
+      --tud-badge-high-fg: #0e7490;
+      --tud-badge-hydro-fg: #047857;
+      --tud-badge-other-fg: #334155;
+      --tud-insight-fg: #b45309;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: var(--tud-bg) !important;
+      color: var(--tud-text) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 16px 40px;
+    }
+
+    /* Minimal Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--tud-green);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .live-pill.paused {
+      background: rgba(139, 155, 180, 0.14);
+      color: var(--tud-muted);
+      border-color: rgba(139, 155, 180, 0.3);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--tud-green);
+      animation: pulse 1.6s infinite;
+    }
+
+    .paused .dot {
+      background: var(--tud-muted);
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .title-wrap { min-width: 0; }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--tud-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .title-wrap .subtitle {
+      font-size: 11.5px;
+      color: var(--tud-muted);
+      font-family: var(--tud-font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    select, input[type="text"], button {
+      background: var(--tud-surface-2);
+      color: var(--tud-text);
+      border: 1px solid var(--tud-border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    select option {
+      background: var(--tud-surface-2);
+      color: var(--tud-text);
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--tud-accent);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: var(--tud-hover-bg);
+      border-color: var(--tud-accent);
+    }
+
+    .btn-primary {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--tud-accent);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 30px;
+      padding: 0;
+    }
+
+    .icon-btn.active {
+      background: var(--tud-selected-bg);
+      border-color: var(--tud-accent);
+      color: var(--tud-accent);
+    }
+
+    .picker-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 280px;
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12.5px;
+    }
+
+    .picker-trigger .picker-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .picker-count {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: var(--tud-font-mono);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--tud-accent);
+      flex: none;
+    }
+
+    .picker-caret {
+      color: var(--tud-muted);
+      font-size: 11px;
+      flex: none;
+    }
+
+    /* Popover Shared */
+    .popover-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 500;
+      background: var(--tud-surface-elev);
+      border: 1px solid var(--tud-border);
+      border-radius: 12px;
+      box-shadow: var(--tud-shadow);
+      display: none;
+    }
+
+    .popover.open { display: block; }
+
+    /* Session Multi-Select Popover */
+    .session-popover {
+      width: min(440px, calc(100vw - 32px));
+      padding: 10px;
+    }
+
+    .pop-search-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pop-search-input {
+      flex: 1 1 auto;
+      width: 100%;
+      padding: 6px 9px;
+      font-size: 12.5px;
+    }
+
+    .pop-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pop-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-btn {
+      padding: 3px 7px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .sort-select {
+      padding: 3px 6px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .session-list {
+      max-height: 310px;
+      overflow-y: auto;
+      border: 1px solid var(--tud-border-soft);
+      border-radius: 8px;
+      background: var(--tud-surface);
+    }
+
+    .session-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--tud-border-soft);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .session-row:last-child { border-bottom: none; }
+    .session-row:hover { background: var(--tud-hover-bg); }
+    .session-row.is-selected { background: var(--tud-selected-bg); }
+
+    .session-row input[type="checkbox"] {
+      margin: 3px 0 0;
+      accent-color: var(--tud-accent);
+      cursor: pointer;
+      flex: none;
+    }
+
+    .session-row-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .session-row-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .session-row-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--tud-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1 1 auto;
+    }
+
+    .session-row-meta {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--tud-muted);
+      font-family: var(--tud-font-mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .only-btn {
+      opacity: 0;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      border-radius: 5px;
+      flex: none;
+    }
+
+    .session-row:hover .only-btn,
+    .only-btn:focus {
+      opacity: 1;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--tud-font-mono);
+      flex: none;
+    }
+
+    .tag-current {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--tud-accent);
+    }
+
+    .tag-live {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--tud-green);
+      flex: none;
+    }
+
+    .pop-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--tud-muted);
+    }
+
+    /* Settings Popover */
+    .settings-popover {
+      width: min(300px, calc(100vw - 32px));
+      padding: 12px 14px;
+    }
+
+    .settings-group {
+      margin-bottom: 12px;
+    }
+
+    .settings-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .settings-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--tud-muted);
+      margin-bottom: 6px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--tud-muted);
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .seg-btn:hover {
+      color: var(--tud-text);
+      background: var(--tud-hover-bg);
+      border-color: transparent;
+    }
+
+    .seg-btn.active {
+      background: var(--tud-selected-bg);
+      border-color: var(--tud-accent);
+      color: var(--tud-accent);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--tud-text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      accent-color: var(--tud-accent);
+      cursor: pointer;
+    }
+
+    /* KPIs & Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--tud-muted);
+      margin-bottom: 5px;
+    }
+
+    .kpi-value {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--tud-text);
+      font-family: var(--tud-font-mono);
+      letter-spacing: -0.4px;
+    }
+
+    .kpi-sub {
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--tud-muted);
+      font-family: var(--tud-font-mono);
+    }
+
+    .card {
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--tud-text);
+      margin: 0;
+    }
+
+    .card-note {
+      font-size: 11.5px;
+      color: var(--tud-muted);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      color: var(--tud-text);
+    }
+
+    th {
+      text-align: left;
+      color: var(--tud-muted);
+      font-weight: 600;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--tud-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--tud-border-soft);
+      white-space: nowrap;
+      font-family: var(--tud-font-mono);
+      color: var(--tud-text);
+    }
+
+    td.text-cell { font-family: inherit; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: var(--tud-hover-bg); }
+    tr.selected-row { background: var(--tud-selected-bg); }
+    .num { text-align: right; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--tud-font-mono);
+    }
+
+    .badge-opus { background: rgba(245, 158, 11, 0.14); color: var(--tud-badge-opus-fg); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-xhigh { background: rgba(192, 132, 252, 0.14); color: var(--tud-badge-xhigh-fg); border: 1px solid rgba(192, 132, 252, 0.35); }
+    .badge-high { background: rgba(34, 211, 238, 0.14); color: var(--tud-badge-high-fg); border: 1px solid rgba(34, 211, 238, 0.35); }
+    .badge-hydro { background: rgba(52, 211, 153, 0.14); color: var(--tud-badge-hydro-fg); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .badge-other { background: rgba(139, 155, 180, 0.14); color: var(--tud-badge-other-fg); border: 1px solid rgba(139, 155, 180, 0.35); }
+    .badge-sess {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--tud-accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    .st-running { background: rgba(52, 211, 153, 0.15); color: var(--tud-green); }
+    .st-idle { background: rgba(139, 155, 180, 0.15); color: var(--tud-muted); }
+    .st-killed { background: rgba(248, 113, 113, 0.15); color: var(--tud-red); }
+    .st-inflight {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--tud-accent);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      animation: pulse 1.3s infinite;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 220px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--tud-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--tud-tooltip-bg);
+      border: 1px solid var(--tud-border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-family: var(--tud-font-mono);
+      color: var(--tud-text);
+      z-index: 9999;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      max-width: 340px;
+    }
+
+    .insight-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .insight-strip strong { color: var(--tud-insight-fg); }
+
+    .speed-bar-bg {
+      width: 72px;
+      height: 7px;
+      background: var(--tud-bar-bg);
+      border-radius: 999px;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 5px;
+      overflow: hidden;
+    }
+
+    .speed-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .error-banner, .empty-banner {
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: none;
+      font-size: 12.5px;
+    }
+
+    .error-banner {
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: var(--tud-red);
+    }
+
+    .empty-banner {
+      background: var(--tud-surface);
+      border: 1px dashed var(--tud-border);
+      color: var(--tud-muted);
+      text-align: center;
+      padding: 24px;
+    }
+
+    .time-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .time-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-toolbar-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--tud-muted);
+      margin-right: 2px;
+    }
+
+    .chip-btn {
+      background: var(--tud-surface-2);
+      color: var(--tud-text);
+      border: 1px solid var(--tud-border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: var(--tud-font-mono);
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      background: var(--tud-hover-bg);
+      border-color: var(--tud-accent);
+    }
+
+    .chip-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--tud-accent);
+      color: var(--tud-accent);
+    }
+
+    .chip-btn.burst {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--tud-badge-opus-fg);
+    }
+
+    .chip-btn.burst.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--tud-amber);
+    }
+
+    .time-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="datetime-local"] {
+      background: var(--tud-surface-2);
+      color: var(--tud-text);
+      border: 1px solid var(--tud-border);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11.5px;
+      font-family: var(--tud-font-mono);
+      outline: none;
+    }
+
+    input[type="datetime-local"]:focus {
+      border-color: var(--tud-accent);
+    }
+
+    .range-summary {
+      font-size: 11.5px;
+      font-family: var(--tud-font-mono);
+      color: var(--tud-muted);
+    }
+
+    .chart-svg {
+      user-select: none;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .brush-rect {
+      fill: rgba(56, 189, 248, 0.18);
+      stroke: var(--tud-accent);
+      stroke-width: 1.2;
+      stroke-dasharray: 3 2;
+      pointer-events: none;
+    }
+
+    .brush-label {
+      fill: var(--tud-accent);
+      font-size: 10px;
+      font-family: var(--tud-font-mono);
+      font-weight: 600;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <span id="livePill" class="live-pill"><span class="dot"></span><span id="liveText">LIVE</span></span>
+        <div class="title-wrap">
+          <h1 id="sessionTitle">Token Usage Dashboard</h1>
+          <div class="subtitle" id="sessionSubtitle">Loading...</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <!-- Session Multi-Select Trigger + Popover -->
+        <div class="popover-wrap" id="sessionPickerWrap">
+          <button type="button" id="sessionPickerBtn" class="picker-trigger" aria-expanded="false">
+            <span class="picker-label" id="sessionPickerLabel">-</span>
+            <span class="picker-count" id="sessionPickerCount">0</span>
+            <span class="picker-caret">&#9662;</span>
+          </button>
+          <div id="sessionPopover" class="popover session-popover" role="dialog">
+            <div class="pop-search-row">
+              <input id="sessionSearchInput" class="pop-search-input" type="text" autocomplete="off" />
+              <button type="button" id="sessionSearchClearBtn" class="mini-btn" style="display:none;">&#10005;</button>
+            </div>
+            <div id="customIdAddRow" style="display:none; margin-bottom:8px;">
+              <button type="button" id="btnAddCustomId" class="mini-btn btn-primary" style="width:100%;"></button>
+            </div>
+            <div class="pop-action-row">
+              <div class="pop-btn-group">
+                <button type="button" id="btnPickAll" class="mini-btn"></button>
+                <button type="button" id="btnPickCurrent" class="mini-btn" style="display:none;"></button>
+                <button type="button" id="btnPickClear" class="mini-btn"></button>
+              </div>
+              <div class="pop-btn-group">
+                <select id="sessionSortBy" class="sort-select">
+                  <option value="updated"></option>
+                  <option value="created"></option>
+                  <option value="tokens"></option>
+                  <option value="size"></option>
+                  <option value="steps"></option>
+                  <option value="name"></option>
+                </select>
+                <button type="button" id="sessionSortDirBtn" class="mini-btn" title="Asc/Desc">&#8595;</button>
+              </div>
+            </div>
+            <div id="sessionListBody" class="session-list"></div>
+            <div class="pop-footer">
+              <span id="sessionPickSummary"></span>
+              <label class="checkbox-label" style="font-size:11.5px;">
+                <input type="checkbox" id="chkOnlySelected" />
+                <span id="lblOnlySelected"></span>
+              </label>
+              <button type="button" id="btnCloseSessionPop" class="mini-btn btn-primary"></button>
+            </div>
+          </div>
+        </div>
+
+        <select id="refreshRate">
+          <option value="2000" selected></option>
+          <option value="5000"></option>
+          <option value="10000"></option>
+          <option value="0"></option>
+        </select>
+
+        <button type="button" id="refreshNowBtn" class="icon-btn" aria-label="Refresh">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.61" />
+            <path d="M13.5 2.5v2.75h-2.75" />
+          </svg>
+        </button>
+
+        <!-- Settings Trigger + Popover -->
+        <div class="popover-wrap" id="settingsWrap">
+          <button type="button" id="settingsBtn" class="icon-btn" aria-expanded="false" aria-label="Settings">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="8" r="2.2" />
+              <path d="M8 1.75v1.4M8 12.85v1.4M2.7 4.9l1.2.7M12.1 10.4l1.2.7M2.7 11.1l1.2-.7M12.1 5.6l1.2-.7" />
+            </svg>
+          </button>
+          <div id="settingsPopover" class="popover settings-popover" role="dialog">
+            <div class="settings-group">
+              <span class="settings-label" id="lblThemeSetting"></span>
+              <div class="segmented" id="themeSegmented">
+                <button type="button" class="seg-btn" data-theme-val="auto" id="btnThemeAuto"></button>
+                <button type="button" class="seg-btn" data-theme-val="dark" id="btnThemeDark"></button>
+                <button type="button" class="seg-btn" data-theme-val="light" id="btnThemeLight"></button>
+              </div>
+            </div>
+            <div class="settings-group">
+              <span class="settings-label" id="lblLangSetting"></span>
+              <div class="segmented" id="langSegmented">
+                <button type="button" class="seg-btn" data-lang-val="auto" id="btnLangAuto"></button>
+                <button type="button" class="seg-btn" data-lang-val="zh">简体中文</button>
+                <button type="button" class="seg-btn" data-lang-val="en">English</button>
+              </div>
+            </div>
+            <div class="settings-group">
+              <span class="settings-label" id="lblScopeSetting"></span>
+              <label class="checkbox-label">
+                <input type="checkbox" id="includeSubagents" checked />
+                <span id="lblIncludeSubagents"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner"></div>
+    <div id="emptyBanner" class="empty-banner"></div>
+
+    <div id="dashboardBody">
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiTotal"></div>
+          <div class="kpi-value" id="kpiTotalTokens">-</div>
+          <div class="kpi-sub" id="kpiTotalSub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiNonCached"></div>
+          <div class="kpi-value" id="kpiNonCached">-</div>
+          <div class="kpi-sub" id="kpiCacheSub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiOutput"></div>
+          <div class="kpi-value" id="kpiOutput">-</div>
+          <div class="kpi-sub" id="kpiOutputSub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiWorkers"></div>
+          <div class="kpi-value" id="kpiWorkers">-</div>
+          <div class="kpi-sub" id="kpiWorkersSub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="lblKpiBurn"></div>
+          <div class="kpi-value" id="kpiBurnRate">-</div>
+          <div class="kpi-sub" id="kpiTimeSub">-</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="lblModelSectionTitle"></h2>
+            <div class="card-note" id="lblModelSectionNote"></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="modelTable">
+            <thead>
+              <tr>
+                <th id="thModel"></th>
+                <th class="num" id="thModelCalls"></th>
+                <th class="num" id="thModelWindow"></th>
+                <th class="num" id="thModelLlmTime"></th>
+                <th class="num" id="thModelInput"></th>
+                <th class="num" id="thModelCache"></th>
+                <th class="num" id="thModelOutput"></th>
+                <th class="num" id="thModelTotal"></th>
+                <th class="num" id="thModelLatency"></th>
+                <th class="num" id="thModelTtft"></th>
+                <th class="num" id="thModelEffSpeed"></th>
+                <th class="num" id="thModelStreamSpeed"></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="opusInsight" class="insight-strip" style="display:none;"></div>
+      </section>
+
+      <section class="time-toolbar" id="timeToolbar">
+        <div class="time-toolbar-group">
+          <span class="time-toolbar-label" id="lblTimeRange"></span>
+          <button type="button" class="chip-btn" id="btnRangeAll"></button>
+          <button type="button" class="chip-btn" id="btnRange15m" style="display:none;"></button>
+          <button type="button" class="chip-btn" id="btnRange1h" style="display:none;"></button>
+          <button type="button" class="chip-btn" id="btnRange6h" style="display:none;"></button>
+          <span id="burstChips" class="time-toolbar-group"></span>
+        </div>
+        <div class="time-toolbar-group">
+          <button type="button" class="chip-btn" id="btnZoomIn"></button>
+          <button type="button" class="chip-btn" id="btnZoomOut"></button>
+          <button type="button" class="chip-btn" id="btnZoomReset"></button>
+        </div>
+        <div class="time-inputs">
+          <span class="time-toolbar-label" id="lblStartTime"></span>
+          <input type="datetime-local" id="rangeStartInput" step="1" />
+          <span class="time-toolbar-label" id="lblEndTime"></span>
+          <input type="datetime-local" id="rangeEndInput" step="1" />
+          <button type="button" class="chip-btn btn-primary" id="btnApplyRange"></button>
+        </div>
+        <div class="range-summary" id="rangeSummary"></div>
+      </section>
+
+      <section class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="lblTimelineTitle"></h2>
+              <div class="card-note" id="lblTimelineNote"></div>
+            </div>
+            <select id="timelineMetric">
+              <option value="totalTokens" selected></option>
+              <option value="nonCachedTokens"></option>
+              <option value="outputTokens"></option>
+            </select>
+          </div>
+          <div class="chart-box" id="timelineChart"></div>
+          <div class="legend" id="chartLegend"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="lblLatencyTitle"></h2>
+              <div class="card-note" id="lblLatencyNote"></div>
+            </div>
+          </div>
+          <div class="chart-box" id="latencyChart"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="lblWorkersTitle"></h2>
+            <div class="card-note" id="lblWorkersNote"></div>
+          </div>
+          <button type="button" id="clearWorkerFilterBtn" style="display:none;"></button>
+        </div>
+        <div class="table-wrap">
+          <table id="workersTable">
+            <thead>
+              <tr>
+                <th id="thWorkerName"></th>
+                <th id="thWorkerRole"></th>
+                <th id="thWorkerStatus"></th>
+                <th id="thWorkerModels"></th>
+                <th class="num" id="thWorkerCalls"></th>
+                <th class="num" id="thWorkerInput"></th>
+                <th class="num" id="thWorkerCache"></th>
+                <th class="num" id="thWorkerOutput"></th>
+                <th class="num" id="thWorkerTotal"></th>
+                <th class="num" id="thWorkerLlmTime"></th>
+                <th class="num" id="thWorkerAvgTtft"></th>
+                <th class="num" id="thWorkerSpeed"></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><span id="lblCallsTitle"></span> <span id="callsFilterTag" class="card-note"></span></h2>
+            <div class="card-note" id="lblCallsNote"></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="callsTable">
+            <thead>
+              <tr>
+                <th id="thCallStart"></th>
+                <th id="thCallWorker"></th>
+                <th class="num" id="thCallStep"></th>
+                <th id="thCallModel"></th>
+                <th id="thCallStatus"></th>
+                <th class="num" id="thCallInput"></th>
+                <th class="num" id="thCallCache"></th>
+                <th class="num" id="thCallOutput"></th>
+                <th class="num" id="thCallTtft"></th>
+                <th class="num" id="thCallDuration"></th>
+                <th class="num" id="thCallSpeed"></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip"></div>
+
+  <script>/*__APP_BUNDLE__*/</script>
+</body>
+</html>
