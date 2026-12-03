@@ -11,6 +11,7 @@
       --tud-surface: #121826;
       --tud-surface-2: #182032;
       --tud-surface-elev: #151c2c;
+      --tud-surface-child: rgba(15, 23, 42, 0.55);
       --tud-border: #253047;
       --tud-border-soft: rgba(37, 48, 71, 0.55);
       --tud-text: #e6edf7;
@@ -23,7 +24,8 @@
       --tud-red: #f87171;
       --tud-bar-bg: #1e293b;
       --tud-hover-bg: rgba(56, 189, 248, 0.08);
-      --tud-selected-bg: rgba(56, 189, 248, 0.15);
+      --tud-selected-bg: rgba(56, 189, 248, 0.13);
+      --tud-focused-bg: rgba(56, 189, 248, 0.20);
       --tud-tooltip-bg: rgba(11, 15, 23, 0.96);
       --tud-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
       --tud-badge-opus-fg: #fbbf24;
@@ -41,6 +43,7 @@
       --tud-surface: #ffffff;
       --tud-surface-2: #f1f5f9;
       --tud-surface-elev: #ffffff;
+      --tud-surface-child: #f8fafc;
       --tud-border: #cbd5e1;
       --tud-border-soft: rgba(148, 163, 184, 0.4);
       --tud-text: #0f172a;
@@ -53,7 +56,8 @@
       --tud-red: #dc2626;
       --tud-bar-bg: #e2e8f0;
       --tud-hover-bg: rgba(2, 132, 199, 0.07);
-      --tud-selected-bg: rgba(2, 132, 199, 0.14);
+      --tud-selected-bg: rgba(2, 132, 199, 0.11);
+      --tud-focused-bg: rgba(2, 132, 199, 0.17);
       --tud-tooltip-bg: rgba(255, 255, 255, 0.98);
       --tud-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
       --tud-badge-opus-fg: #b45309;
@@ -77,12 +81,12 @@
     }
 
     .container {
-      max-width: 1480px;
+      max-width: 1520px;
       margin: 0 auto;
       padding: 14px 16px 40px;
     }
 
-    /* Minimal Header */
+    /* Header */
     .header {
       display: flex;
       flex-wrap: wrap;
@@ -93,7 +97,7 @@
       border: 1px solid var(--tud-border);
       border-radius: 12px;
       padding: 11px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       position: relative;
     }
 
@@ -102,7 +106,7 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
-      flex: 1 1 240px;
+      flex: 1 1 260px;
     }
 
     .live-pill {
@@ -223,36 +227,26 @@
       color: var(--tud-accent);
     }
 
-    .picker-trigger {
+    .scope-jump-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      max-width: 280px;
+      gap: 6px;
       height: 30px;
       padding: 0 10px;
-      font-size: 12.5px;
+      font-size: 12px;
+      background: var(--tud-surface-2);
+      border: 1px solid var(--tud-border);
+      border-radius: 8px;
+      color: var(--tud-text);
     }
 
-    .picker-trigger .picker-label {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .picker-count {
+    .scope-jump-count {
       padding: 1px 6px;
       border-radius: 999px;
       font-size: 11px;
       font-family: var(--tud-font-mono);
       background: rgba(56, 189, 248, 0.16);
       color: var(--tud-accent);
-      flex: none;
-    }
-
-    .picker-caret {
-      color: var(--tud-muted);
-      font-size: 11px;
-      flex: none;
     }
 
     /* Popover Shared */
@@ -274,161 +268,6 @@
     }
 
     .popover.open { display: block; }
-
-    /* Session Multi-Select Popover */
-    .session-popover {
-      width: min(440px, calc(100vw - 32px));
-      padding: 10px;
-    }
-
-    .pop-search-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .pop-search-input {
-      flex: 1 1 auto;
-      width: 100%;
-      padding: 6px 9px;
-      font-size: 12.5px;
-    }
-
-    .pop-action-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .pop-btn-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .mini-btn {
-      padding: 3px 7px;
-      font-size: 11.5px;
-      border-radius: 6px;
-    }
-
-    .sort-select {
-      padding: 3px 6px;
-      font-size: 11.5px;
-      border-radius: 6px;
-    }
-
-    .session-list {
-      max-height: 310px;
-      overflow-y: auto;
-      border: 1px solid var(--tud-border-soft);
-      border-radius: 8px;
-      background: var(--tud-surface);
-    }
-
-    .session-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 7px 9px;
-      border-bottom: 1px solid var(--tud-border-soft);
-      cursor: pointer;
-      transition: background 0.12s;
-    }
-
-    .session-row:last-child { border-bottom: none; }
-    .session-row:hover { background: var(--tud-hover-bg); }
-    .session-row.is-selected { background: var(--tud-selected-bg); }
-
-    .session-row input[type="checkbox"] {
-      margin: 3px 0 0;
-      accent-color: var(--tud-accent);
-      cursor: pointer;
-      flex: none;
-    }
-
-    .session-row-main {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .session-row-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .session-row-title {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--tud-text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1 1 auto;
-    }
-
-    .session-row-meta {
-      margin-top: 2px;
-      font-size: 11px;
-      color: var(--tud-muted);
-      font-family: var(--tud-font-mono);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .only-btn {
-      opacity: 0;
-      padding: 1px 6px;
-      font-size: 10.5px;
-      border-radius: 5px;
-      flex: none;
-    }
-
-    .session-row:hover .only-btn,
-    .only-btn:focus {
-      opacity: 1;
-    }
-
-    .tag-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 600;
-      font-family: var(--tud-font-mono);
-      flex: none;
-    }
-
-    .tag-current {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--tud-accent);
-    }
-
-    .tag-live {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--tud-green);
-      flex: none;
-    }
-
-    .pop-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 8px;
-      font-size: 11.5px;
-      color: var(--tud-muted);
-    }
 
     /* Settings Popover */
     .settings-popover {
@@ -462,15 +301,21 @@
       padding: 3px;
     }
 
+    .segmented.segmented-2 {
+      grid-template-columns: repeat(2, 1fr);
+      min-width: 148px;
+    }
+
     .seg-btn {
       background: transparent;
       border: 1px solid transparent;
       color: var(--tud-muted);
       border-radius: 6px;
-      padding: 5px 4px;
+      padding: 4px 8px;
       font-size: 11.5px;
       font-weight: 600;
       text-align: center;
+      white-space: nowrap;
     }
 
     .seg-btn:hover {
@@ -498,6 +343,111 @@
     .checkbox-label input[type="checkbox"] {
       accent-color: var(--tud-accent);
       cursor: pointer;
+    }
+
+    /* Top Global Time Toolbar */
+    .time-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .time-main-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .time-sub-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--tud-border-soft);
+    }
+
+    .time-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-toolbar-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--tud-muted);
+      margin-right: 2px;
+    }
+
+    .chip-btn {
+      background: var(--tud-surface-2);
+      color: var(--tud-text);
+      border: 1px solid var(--tud-border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: var(--tud-font-mono);
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      background: var(--tud-hover-bg);
+      border-color: var(--tud-accent);
+    }
+
+    .chip-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--tud-accent);
+      color: var(--tud-accent);
+    }
+
+    .chip-btn.burst {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--tud-badge-opus-fg);
+    }
+
+    .chip-btn.burst.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--tud-amber);
+    }
+
+    .time-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="datetime-local"] {
+      background: var(--tud-surface-2);
+      color: var(--tud-text);
+      border: 1px solid var(--tud-border);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11.5px;
+      font-family: var(--tud-font-mono);
+      outline: none;
+    }
+
+    input[type="datetime-local"]:focus {
+      border-color: var(--tud-accent);
+    }
+
+    .range-summary {
+      font-size: 11.5px;
+      font-family: var(--tud-font-mono);
+      color: var(--tud-muted);
     }
 
     /* KPIs & Cards */
@@ -549,8 +499,15 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 10px;
+    }
+
+    .card-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
     .card-title {
@@ -563,6 +520,19 @@
     .card-note {
       font-size: 11.5px;
       color: var(--tud-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      padding: 4px 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
     }
 
     .table-wrap { overflow-x: auto; }
@@ -581,6 +551,20 @@
       padding: 7px 9px;
       border-bottom: 1px solid var(--tud-border);
       white-space: nowrap;
+      user-select: none;
+    }
+
+    th.sort-th {
+      cursor: pointer;
+      transition: color 0.12s;
+    }
+
+    th.sort-th:hover {
+      color: var(--tud-text);
+    }
+
+    th.sort-th.sorted {
+      color: var(--tud-accent);
     }
 
     td {
@@ -594,8 +578,162 @@
     td.text-cell { font-family: inherit; }
     tr.clickable { cursor: pointer; }
     tr.clickable:hover { background: var(--tud-hover-bg); }
-    tr.selected-row { background: var(--tud-selected-bg); }
+    tr.row-in-scope { background: var(--tud-selected-bg); }
+    tr.row-focused {
+      background: var(--tud-focused-bg);
+      box-shadow: inset 3px 0 0 var(--tud-accent);
+    }
+    tr.row-dimmed td { opacity: 0.56; }
+    tr.tree-row-child { background: var(--tud-surface-child); }
+    tr.tree-row-child.row-in-scope { background: var(--tud-selected-bg); }
+    tr.tree-row-child.row-focused {
+      background: var(--tud-focused-bg);
+      box-shadow: inset 3px 0 0 var(--tud-accent);
+    }
+
     .num { text-align: right; }
+
+    /* Scope Table Toolbar & Tree UI */
+    .scope-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      background: var(--tud-surface-2);
+      border: 1px solid var(--tud-border-soft);
+      border-radius: 9px;
+    }
+
+    .scope-toolbar-left,
+    .scope-toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scope-search-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .scope-search-input {
+      width: min(270px, 60vw);
+      padding: 4px 8px;
+      font-size: 12px;
+      background: var(--tud-surface);
+    }
+
+    .scope-select {
+      padding: 4px 7px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      background: var(--tud-surface);
+    }
+
+    .scope-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 240px;
+      max-width: 390px;
+    }
+
+    .tree-indent {
+      display: inline-block;
+      width: 20px;
+      flex: none;
+      border-left: 1.5px dashed var(--tud-border);
+      height: 16px;
+      margin-left: 7px;
+    }
+
+    .tree-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border-radius: 5px;
+      font-size: 11px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--tud-muted);
+      flex: none;
+    }
+
+    .tree-toggle-btn:hover {
+      background: var(--tud-hover-bg);
+      border-color: var(--tud-border);
+      color: var(--tud-text);
+    }
+
+    .tree-spacer {
+      display: inline-block;
+      width: 20px;
+      flex: none;
+    }
+
+    .scope-cb {
+      accent-color: var(--tud-accent);
+      cursor: pointer;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      flex: none;
+    }
+
+    .scope-row-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1 1 auto;
+    }
+
+    .scope-only-btn {
+      opacity: 0;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      border-radius: 5px;
+      flex: none;
+    }
+
+    tr:hover .scope-only-btn,
+    .scope-only-btn:focus {
+      opacity: 1;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--tud-font-mono);
+      flex: none;
+    }
+
+    .tag-current {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--tud-accent);
+    }
+
+    .tag-role {
+      background: rgba(139, 155, 180, 0.14);
+      color: var(--tud-muted);
+    }
+
+    .tag-count {
+      background: rgba(139, 155, 180, 0.12);
+      color: var(--tud-muted);
+    }
 
     .badge {
       display: inline-flex;
@@ -736,95 +874,7 @@
       border: 1px dashed var(--tud-border);
       color: var(--tud-muted);
       text-align: center;
-      padding: 24px;
-    }
-
-    .time-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--tud-surface);
-      border: 1px solid var(--tud-border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-    }
-
-    .time-toolbar-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .time-toolbar-label {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--tud-muted);
-      margin-right: 2px;
-    }
-
-    .chip-btn {
-      background: var(--tud-surface-2);
-      color: var(--tud-text);
-      border: 1px solid var(--tud-border);
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 11.5px;
-      font-weight: 600;
-      font-family: var(--tud-font-mono);
-      cursor: pointer;
-    }
-
-    .chip-btn:hover {
-      background: var(--tud-hover-bg);
-      border-color: var(--tud-accent);
-    }
-
-    .chip-btn.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--tud-accent);
-      color: var(--tud-accent);
-    }
-
-    .chip-btn.burst {
-      border-color: rgba(245, 158, 11, 0.45);
-      color: var(--tud-badge-opus-fg);
-    }
-
-    .chip-btn.burst.active {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: var(--tud-amber);
-    }
-
-    .time-inputs {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    input[type="datetime-local"] {
-      background: var(--tud-surface-2);
-      color: var(--tud-text);
-      border: 1px solid var(--tud-border);
-      border-radius: 7px;
-      padding: 4px 7px;
-      font-size: 11.5px;
-      font-family: var(--tud-font-mono);
-      outline: none;
-    }
-
-    input[type="datetime-local"]:focus {
-      border-color: var(--tud-accent);
-    }
-
-    .range-summary {
-      font-size: 11.5px;
-      font-family: var(--tud-font-mono);
-      color: var(--tud-muted);
+      padding: 20px;
     }
 
     .chart-svg {
@@ -862,50 +912,10 @@
       </div>
 
       <div class="controls">
-        <!-- Session Multi-Select Trigger + Popover -->
-        <div class="popover-wrap" id="sessionPickerWrap">
-          <button type="button" id="sessionPickerBtn" class="picker-trigger" aria-expanded="false">
-            <span class="picker-label" id="sessionPickerLabel">-</span>
-            <span class="picker-count" id="sessionPickerCount">0</span>
-            <span class="picker-caret">&#9662;</span>
-          </button>
-          <div id="sessionPopover" class="popover session-popover" role="dialog">
-            <div class="pop-search-row">
-              <input id="sessionSearchInput" class="pop-search-input" type="text" autocomplete="off" />
-              <button type="button" id="sessionSearchClearBtn" class="mini-btn" style="display:none;">&#10005;</button>
-            </div>
-            <div id="customIdAddRow" style="display:none; margin-bottom:8px;">
-              <button type="button" id="btnAddCustomId" class="mini-btn btn-primary" style="width:100%;"></button>
-            </div>
-            <div class="pop-action-row">
-              <div class="pop-btn-group">
-                <button type="button" id="btnPickAll" class="mini-btn"></button>
-                <button type="button" id="btnPickCurrent" class="mini-btn" style="display:none;"></button>
-                <button type="button" id="btnPickClear" class="mini-btn"></button>
-              </div>
-              <div class="pop-btn-group">
-                <select id="sessionSortBy" class="sort-select">
-                  <option value="updated"></option>
-                  <option value="created"></option>
-                  <option value="tokens"></option>
-                  <option value="size"></option>
-                  <option value="steps"></option>
-                  <option value="name"></option>
-                </select>
-                <button type="button" id="sessionSortDirBtn" class="mini-btn" title="Asc/Desc">&#8595;</button>
-              </div>
-            </div>
-            <div id="sessionListBody" class="session-list"></div>
-            <div class="pop-footer">
-              <span id="sessionPickSummary"></span>
-              <label class="checkbox-label" style="font-size:11.5px;">
-                <input type="checkbox" id="chkOnlySelected" />
-                <span id="lblOnlySelected"></span>
-              </label>
-              <button type="button" id="btnCloseSessionPop" class="mini-btn btn-primary"></button>
-            </div>
-          </div>
-        </div>
+        <button type="button" id="scopeJumpPill" class="scope-jump-pill">
+          <span id="scopeJumpLabel">Scope</span>
+          <span class="scope-jump-count" id="scopeJumpCount">0/0</span>
+        </button>
 
         <select id="refreshRate">
           <option value="2000" selected></option>
@@ -958,10 +968,42 @@
       </div>
     </header>
 
+    <!-- Global Top Time Frame Bar -->
+    <section class="time-toolbar" id="timeToolbar">
+      <div class="time-main-row">
+        <div class="time-toolbar-group">
+          <span class="time-toolbar-label" id="lblTimeRange"></span>
+          <button type="button" class="chip-btn" id="btnRangeAll"></button>
+          <button type="button" class="chip-btn" id="btnRange15m"></button>
+          <button type="button" class="chip-btn" id="btnRange1h"></button>
+          <button type="button" class="chip-btn" id="btnRange6h"></button>
+          <button type="button" class="chip-btn" id="btnRange24h"></button>
+          <button type="button" class="chip-btn" id="btnRangeCustom"></button>
+        </div>
+        <div class="time-toolbar-group">
+          <button type="button" class="chip-btn" id="btnZoomIn"></button>
+          <button type="button" class="chip-btn" id="btnZoomOut"></button>
+          <button type="button" class="chip-btn" id="btnZoomReset"></button>
+          <span class="range-summary" id="rangeSummary"></span>
+        </div>
+      </div>
+      <div class="time-sub-row" id="timeSubRow" style="display:none;">
+        <div id="burstChips" class="time-toolbar-group"></div>
+        <div class="time-inputs" id="customRangePanel" style="display:none;">
+          <span class="time-toolbar-label" id="lblStartTime"></span>
+          <input type="datetime-local" id="rangeStartInput" step="1" />
+          <span class="time-toolbar-label" id="lblEndTime"></span>
+          <input type="datetime-local" id="rangeEndInput" step="1" />
+          <button type="button" class="chip-btn btn-primary" id="btnApplyRange"></button>
+        </div>
+      </div>
+    </section>
+
     <div id="errorBanner" class="error-banner"></div>
     <div id="emptyBanner" class="empty-banner"></div>
 
-    <div id="dashboardBody">
+    <!-- Metrics Section (hidden only when 0 sessions selected) -->
+    <div id="metricsSections">
       <section class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label" id="lblKpiTotal"></div>
@@ -990,7 +1032,36 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="charts-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="lblTimelineTitle"></h2>
+              <div class="card-note" id="lblTimelineNote"></div>
+            </div>
+            <select id="timelineMetric">
+              <option value="totalTokens" selected></option>
+              <option value="nonCachedTokens"></option>
+              <option value="outputTokens"></option>
+            </select>
+          </div>
+          <div class="chart-box" id="timelineChart"></div>
+          <div class="legend" id="chartLegend"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="lblLatencyTitle"></h2>
+              <div class="card-note" id="lblLatencyNote"></div>
+            </div>
+          </div>
+          <div class="chart-box" id="latencyChart"></div>
+        </div>
+      </section>
+
+      <!-- Model Comparison moved directly below Charts -->
+      <section class="card" id="modelCard" style="margin-top:14px;">
         <div class="card-header">
           <div>
             <h2 class="card-title" id="lblModelSectionTitle"></h2>
@@ -1020,119 +1091,118 @@
         </div>
         <div id="opusInsight" class="insight-strip" style="display:none;"></div>
       </section>
-
-      <section class="time-toolbar" id="timeToolbar">
-        <div class="time-toolbar-group">
-          <span class="time-toolbar-label" id="lblTimeRange"></span>
-          <button type="button" class="chip-btn" id="btnRangeAll"></button>
-          <button type="button" class="chip-btn" id="btnRange15m" style="display:none;"></button>
-          <button type="button" class="chip-btn" id="btnRange1h" style="display:none;"></button>
-          <button type="button" class="chip-btn" id="btnRange6h" style="display:none;"></button>
-          <span id="burstChips" class="time-toolbar-group"></span>
-        </div>
-        <div class="time-toolbar-group">
-          <button type="button" class="chip-btn" id="btnZoomIn"></button>
-          <button type="button" class="chip-btn" id="btnZoomOut"></button>
-          <button type="button" class="chip-btn" id="btnZoomReset"></button>
-        </div>
-        <div class="time-inputs">
-          <span class="time-toolbar-label" id="lblStartTime"></span>
-          <input type="datetime-local" id="rangeStartInput" step="1" />
-          <span class="time-toolbar-label" id="lblEndTime"></span>
-          <input type="datetime-local" id="rangeEndInput" step="1" />
-          <button type="button" class="chip-btn btn-primary" id="btnApplyRange"></button>
-        </div>
-        <div class="range-summary" id="rangeSummary"></div>
-      </section>
-
-      <section class="charts-grid">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title" id="lblTimelineTitle"></h2>
-              <div class="card-note" id="lblTimelineNote"></div>
-            </div>
-            <select id="timelineMetric">
-              <option value="totalTokens" selected></option>
-              <option value="nonCachedTokens"></option>
-              <option value="outputTokens"></option>
-            </select>
-          </div>
-          <div class="chart-box" id="timelineChart"></div>
-          <div class="legend" id="chartLegend"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title" id="lblLatencyTitle"></h2>
-              <div class="card-note" id="lblLatencyNote"></div>
-            </div>
-          </div>
-          <div class="chart-box" id="latencyChart"></div>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title" id="lblWorkersTitle"></h2>
-            <div class="card-note" id="lblWorkersNote"></div>
-          </div>
-          <button type="button" id="clearWorkerFilterBtn" style="display:none;"></button>
-        </div>
-        <div class="table-wrap">
-          <table id="workersTable">
-            <thead>
-              <tr>
-                <th id="thWorkerName"></th>
-                <th id="thWorkerRole"></th>
-                <th id="thWorkerStatus"></th>
-                <th id="thWorkerModels"></th>
-                <th class="num" id="thWorkerCalls"></th>
-                <th class="num" id="thWorkerInput"></th>
-                <th class="num" id="thWorkerCache"></th>
-                <th class="num" id="thWorkerOutput"></th>
-                <th class="num" id="thWorkerTotal"></th>
-                <th class="num" id="thWorkerLlmTime"></th>
-                <th class="num" id="thWorkerAvgTtft"></th>
-                <th class="num" id="thWorkerSpeed"></th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title"><span id="lblCallsTitle"></span> <span id="callsFilterTag" class="card-note"></span></h2>
-            <div class="card-note" id="lblCallsNote"></div>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table id="callsTable">
-            <thead>
-              <tr>
-                <th id="thCallStart"></th>
-                <th id="thCallWorker"></th>
-                <th class="num" id="thCallStep"></th>
-                <th id="thCallModel"></th>
-                <th id="thCallStatus"></th>
-                <th class="num" id="thCallInput"></th>
-                <th class="num" id="thCallCache"></th>
-                <th class="num" id="thCallOutput"></th>
-                <th class="num" id="thCallTtft"></th>
-                <th class="num" id="thCallDuration"></th>
-                <th class="num" id="thCallSpeed"></th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
     </div>
+
+    <!-- Always-visible Multi-Selectable Tiered / Plain Sessions & Workers Table -->
+    <section class="card" id="scopeTableCard">
+      <div class="card-header">
+        <div>
+          <div class="card-title-row">
+            <h2 class="card-title" id="lblScopeTableTitle"></h2>
+            <span class="badge badge-sess" id="scopeSelectionBadge" style="max-width:none;margin-left:0;">0 / 0</span>
+          </div>
+          <div class="card-note" id="lblScopeTableNote"></div>
+        </div>
+        <div class="card-actions">
+          <button type="button" id="clearWorkerFilterBtn" class="mini-btn btn-primary" style="display:none;"></button>
+          <button type="button" id="btnToggleExpandAll" class="mini-btn"></button>
+          <div class="segmented segmented-2" id="scopeViewToggle" role="group">
+            <button type="button" class="seg-btn" data-view="tree" id="btnViewTree"></button>
+            <button type="button" class="seg-btn" data-view="plain" id="btnViewPlain"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="scope-toolbar">
+        <div class="scope-toolbar-left">
+          <div class="scope-search-box">
+            <input id="scopeSearchInput" class="scope-search-input" type="text" autocomplete="off" />
+            <button type="button" id="scopeSearchClearBtn" class="mini-btn" style="display:none;">&#10005;</button>
+          </div>
+          <button type="button" id="btnAddCustomId" class="mini-btn btn-primary" style="display:none;"></button>
+          <select id="scopeStatusFilter" class="scope-select">
+            <option value="all"></option>
+            <option value="running"></option>
+            <option value="activeInRange"></option>
+            <option value="selected"></option>
+          </select>
+          <select id="scopeRoleFilter" class="scope-select">
+            <option value="all"></option>
+            <option value="coordinator"></option>
+            <option value="swarm_worker"></option>
+            <option value="subagent"></option>
+          </select>
+        </div>
+        <div class="scope-toolbar-right">
+          <select id="scopeSortBy" class="scope-select">
+            <option value="updated"></option>
+            <option value="created"></option>
+            <option value="tokens"></option>
+            <option value="calls"></option>
+            <option value="llmTime"></option>
+            <option value="size"></option>
+            <option value="steps"></option>
+            <option value="name"></option>
+          </select>
+          <button type="button" id="scopeSortDirBtn" class="mini-btn" title="Asc/Desc">&#8595;</button>
+          <button type="button" id="btnScopePickAll" class="mini-btn"></button>
+          <button type="button" id="btnScopePickCurrent" class="mini-btn" style="display:none;"></button>
+          <button type="button" id="btnScopePickClear" class="mini-btn"></button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="scopeTable">
+          <thead>
+            <tr>
+              <th style="width:32px;text-align:center;"><input type="checkbox" id="chkScopeMaster" class="scope-cb" /></th>
+              <th class="sort-th" data-sort="name" id="thScopeName"></th>
+              <th id="thScopeStatus"></th>
+              <th id="thScopeModels"></th>
+              <th class="num sort-th" data-sort="calls" id="thScopeCalls"></th>
+              <th class="num" id="thScopeInput"></th>
+              <th class="num" id="thScopeCache"></th>
+              <th class="num" id="thScopeOutput"></th>
+              <th class="num sort-th" data-sort="tokens" id="thScopeTotal"></th>
+              <th class="num sort-th" data-sort="llmTime" id="thScopeLlmTime"></th>
+              <th class="num" id="thScopeAvgTtft"></th>
+              <th class="num" id="thScopeSpeed"></th>
+              <th class="num sort-th" data-sort="updated" id="thScopeTime"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="callsCard">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title"><span id="lblCallsTitle"></span> <span id="callsFilterTag" class="card-note"></span></h2>
+          <div class="card-note" id="lblCallsNote"></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="callsTable">
+          <thead>
+            <tr>
+              <th id="thCallStart"></th>
+              <th id="thCallWorker"></th>
+              <th class="num" id="thCallStep"></th>
+              <th id="thCallModel"></th>
+              <th id="thCallStatus"></th>
+              <th class="num" id="thCallInput"></th>
+              <th class="num" id="thCallCache"></th>
+              <th class="num" id="thCallOutput"></th>
+              <th class="num" id="thCallTtft"></th>
+              <th class="num" id="thCallDuration"></th>
+              <th class="num" id="thCallSpeed"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <div id="tooltip" class="tooltip"></div>

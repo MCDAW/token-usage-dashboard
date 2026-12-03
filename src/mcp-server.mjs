@@ -9,7 +9,12 @@ import {
   ListToolsRequestSchema,
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { createTelemetryContext, VALID_LANGS, VALID_THEMES } from "./telemetry.mjs";
+import {
+  createTelemetryContext,
+  VALID_LANGS,
+  VALID_SCOPE_VIEWS,
+  VALID_THEMES,
+} from "./telemetry.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -106,10 +111,27 @@ const TOOLS = [
     name: "list_sessions",
     title: "List Sessions",
     description:
-      "List discovered root Antigravity sessions with family token totals, DB size, step counts, and timestamps.",
+      "List discovered root Antigravity sessions (and nested member rollups) with optional global time-window filtering.",
     inputSchema: {
       type: "object",
-      properties: {},
+      properties: {
+        includeSubagents: {
+          type: "boolean",
+          description: "Whether to include subagents in session totals (default true).",
+        },
+        windowSec: {
+          type: "number",
+          description: "Optional trailing window in seconds (e.g. 900, 3600, 21600, 86400).",
+        },
+        startTs: {
+          type: "number",
+          description: "Optional Unix start timestamp in seconds.",
+        },
+        endTs: {
+          type: "number",
+          description: "Optional Unix end timestamp in seconds.",
+        },
+      },
     },
   },
   {
@@ -135,13 +157,30 @@ const TOOLS = [
           type: "boolean",
           description: "Whether to include subagents (default true).",
         },
+        excludeMemberIds: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional list of child member conversation IDs to exclude from selected sessions.",
+        },
+        windowSec: {
+          type: "number",
+          description: "Optional trailing time window in seconds.",
+        },
+        startTs: {
+          type: "number",
+          description: "Optional Unix start timestamp in seconds.",
+        },
+        endTs: {
+          type: "number",
+          description: "Optional Unix end timestamp in seconds.",
+        },
       },
     },
   },
   {
     name: "get_prefs",
     title: "Get Dashboard Preferences",
-    description: "Read saved UI language and theme preferences.",
+    description: "Read saved UI language, theme, and scope view preferences.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -153,12 +192,13 @@ const TOOLS = [
   {
     name: "save_prefs",
     title: "Save Dashboard Preferences",
-    description: "Persist UI language and theme preferences.",
+    description: "Persist UI language, theme, and scope view preferences.",
     inputSchema: {
       type: "object",
       properties: {
         lang: { type: "string", enum: ["auto", "zh", "en"] },
         theme: { type: "string", enum: ["auto", "dark", "light"] },
+        scopeView: { type: "string", enum: ["tree", "plain"] },
       },
     },
     _meta: {
@@ -170,7 +210,7 @@ const TOOLS = [
 const server = new Server(
   {
     name: "token-usage-dashboard",
-    version: "2.0.0",
+    version: "2.1.0",
   },
   {
     capabilities: {
@@ -249,7 +289,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     }
 
     if (name === "list_sessions") {
-      const sessions = telemetry.listRootSessions();
+      const includeSubagents = args.includeSubagents !== false;
+      const sessions = telemetry.listRootSessions({
+        includeSubagents,
+        windowSec: args.windowSec,
+        startTs: args.startTs,
+        endTs: args.endTs,
+      });
       const prefs = telemetry.readPrefs();
       const defaultSession = sessions[0]?.id || "";
       const previewLines = [
@@ -272,7 +318,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       if (resolved.error) {
         return errorToolResult(resolved.error);
       }
-      const metrics = telemetry.collectMultiSessionMetrics(resolved.ids, includeSubagents);
+      const metrics = telemetry.collectMultiSessionMetrics(resolved.ids, {
+        includeSubagents,
+        excludeMemberIds: args.excludeMemberIds,
+        windowSec: args.windowSec,
+        startTs: args.startTs,
+        endTs: args.endTs,
+      });
       return jsonToolResult(telemetry.formatTextSummary(metrics), metrics);
     }
 
@@ -288,7 +340,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       if (args.theme !== undefined && !VALID_THEMES.has(args.theme)) {
         return errorToolResult("Invalid theme; expected auto, dark, or light");
       }
-      const prefs = telemetry.writePrefs({ lang: args.lang, theme: args.theme });
+      if (args.scopeView !== undefined && !VALID_SCOPE_VIEWS.has(args.scopeView)) {
+        return errorToolResult("Invalid scopeView; expected tree or plain");
+      }
+      const prefs = telemetry.writePrefs({
+        lang: args.lang,
+        theme: args.theme,
+        scopeView: args.scopeView,
+      });
       return jsonToolResult(JSON.stringify({ ok: true, prefs }), { ok: true, prefs });
     }
 

@@ -21,34 +21,9 @@ const I18N = {
     langAuto: (sysLang) => `系统 (${sysLang === "zh" ? "中文" : "EN"})`,
     scopeSetting: "统计范围",
     includeSubagents: "包含预研 Subagents (browser/research)",
-    pickerPlaceholder: "选择会话...",
-    pickerAll: (n) => `全部会话 (${n})`,
-    pickerMulti: (n) => `已选 ${n} 个会话`,
+    scopeJumpLabel: "作用域",
     pickerNone: "未选择会话",
-    searchPlaceholder: "按名称或 Session ID 筛选...",
-    addCustomId: (id) => `+ 添加并查看 ${id}`,
-    pickAll: "全选",
-    pickCurrent: "当前",
-    pickClear: "清空",
-    onlyThis: "仅看",
-    currentBadge: "当前",
-    onlySelected: "仅显示已选",
-    doneBtn: "完成",
-    selectedSummary: (sel, tot) => `已选 ${sel} / ${tot}`,
-    emptySessionsList: "没有匹配的会话",
-    emptySelectionBanner: "当前未选择任何会话，请点击右上角会话选择器勾选需要查看的 Session。",
-    sortUpdated: "按更新时间",
-    sortCreated: "按开启时间",
-    sortTokens: "按总 Token",
-    sortSize: "按数据大小",
-    sortSteps: "按步数",
-    sortName: "按名称",
-    sortDirAsc: "升序",
-    sortDirDesc: "降序",
-    membersUnit: "成员",
-    stepsUnit: "步",
-    updatedPrefix: "更新",
-    createdPrefix: "开启",
+    emptySelectionBanner: "当前未选择任何会话，请在下方「会话与 Worker 作用域明细」表格中勾选至少一个会话。",
     kpiTotal: "总 Token 消耗 (Total)",
     kpiNonCached: "非缓存输入 + 输出 (Non-Cached)",
     kpiOutput: "总输出 Token & 调用次数",
@@ -78,7 +53,7 @@ const I18N = {
     opusPreSwarm: (wall, calls, tok) => `前期规划 (Coordinator): <strong>${wall}</strong> 墙钟 · ${calls} 次调用 · <strong>${tok}</strong> tokens`,
     opusSwarmBurst: (wall, llm, calls, tok, spd) => `Swarm 并发爆发: <strong>${wall}</strong> 墙钟 (累计计算 ${llm}) · ${calls} 次调用 · <strong>${tok}</strong> tokens (${spd} tok/s)`,
     timelineTitle: "Token 消耗趋势",
-    timelineNote: (b) => `按模型堆叠 (${b} 粒度) · 拖拽选区放大 / 双击重置`,
+    timelineNote: (b) => `按模型堆叠 (${b} 粒度) · 拖拽选区全局缩放 / 双击重置`,
     metricTotal: "Total Tokens",
     metricNonCached: "Non-Cached (Input + Output)",
     metricOutput: "Output Tokens",
@@ -86,11 +61,13 @@ const I18N = {
     latencyTitle: "单次调用耗时分布 (秒)",
     latencyNote: "拖拽框选时间段 / Ctrl+滚轮缩放 / 双击重置",
     noLatencyData: "当前时间窗口内无调用数据",
-    timeRangeLabel: "时间范围:",
+    timeRangeLabel: "全局时间窗:",
     allRange: "全部",
     last15m: "近 15m",
     last1h: "近 1h",
     last6h: "近 6h",
+    last24h: "近 24h",
+    customRange: "自定义",
     burstLabel: (idx, s, e) => `活跃段 ${idx} (${s}~${e})`,
     zoomIn: "放大 +",
     zoomOut: "缩小 -",
@@ -100,21 +77,51 @@ const I18N = {
     applyTime: "应用",
     callsInRange: (shown, total, b) => `窗口内 ${shown} / ${total} 次调用 · 分片 ${b}`,
     invalidRangeErr: "请填写有效的起止时间（开始时间需早于结束时间）",
-    workersTitle: "Coordinator / Swarm Workers / Subagents 明细",
-    workersNote: "点击任意行可筛选下方实时调用日志",
-    clearFilter: "清除 Worker 筛选",
-    thWorkerName: "名称",
-    thWorkerRole: "角色",
-    thWorkerStatus: "状态 / 当前调用",
-    thWorkerModels: "当前模型 & 使用历程",
-    thWorkerCalls: "调用",
-    thWorkerInput: "非缓存 Input",
-    thWorkerCache: "Cache Read (命中)",
-    thWorkerOutput: "Output",
-    thWorkerTotal: "总 Token",
-    thWorkerLlmTime: "累计 LLM 耗时",
-    thWorkerAvgTtft: "均耗时 / TTFT",
-    thWorkerSpeed: "端到端 tok/s",
+    scopeTableTitle: "会话与 Worker 作用域明细",
+    scopeTableNote: "勾选行可将对应会话或成员纳入上方所有指标；点击行主体可筛选下方调用流",
+    viewTree: "层级树",
+    viewPlain: "平铺会话",
+    expandAll: "全部展开",
+    collapseAll: "全部折叠",
+    scopeBadge: (sel, tot, mem) => `已选 ${sel} / ${tot} 会话 · ${mem} 成员`,
+    scopeSearchPlaceholder: "按会话名、ID、Worker 或模型筛选...",
+    addCustomId: (id) => `+ 添加并选中 ${id}`,
+    filterAll: "全部状态",
+    filterRunning: "仅运行中",
+    filterActiveInRange: "仅窗口内有活动",
+    filterSelected: "仅已勾选",
+    roleAll: "全部角色",
+    sortUpdated: "按更新时间",
+    sortCreated: "按开启时间",
+    sortTokens: "按窗口 Token",
+    sortCalls: "按窗口调用",
+    sortLlmTime: "按 LLM 耗时",
+    sortSize: "按数据大小",
+    sortSteps: "按步数",
+    sortName: "按名称",
+    sortDirAsc: "升序",
+    sortDirDesc: "降序",
+    pickAll: "全选可见",
+    pickCurrent: "仅当前",
+    pickClear: "清空",
+    onlyThis: "仅看",
+    currentBadge: "当前",
+    membersUnit: "成员",
+    stepsUnit: "步",
+    emptySessionsList: "没有匹配的会话或成员",
+    clearFilter: "清除调用筛选",
+    thScopeName: "会话 / 成员",
+    thScopeStatus: "状态 / 当前调用",
+    thScopeModels: "模型历程",
+    thScopeCalls: "调用",
+    thScopeInput: "非缓存 Input",
+    thScopeCache: "Cache Read (命中)",
+    thScopeOutput: "Output",
+    thScopeTotal: "总 Token",
+    thScopeLlmTime: "LLM 耗时",
+    thScopeAvgTtft: "均耗时 / TTFT",
+    thScopeSpeed: "端到端 tok/s",
+    thScopeTime: "更新时间",
     roleLabels: { coordinator: "协调器", swarm_worker: "Swarm Worker", subagent: "Subagent" },
     stRunning: "运行中",
     stIdle: "空闲",
@@ -161,34 +168,9 @@ const I18N = {
     langAuto: (sysLang) => `System (${sysLang === "zh" ? "中文" : "EN"})`,
     scopeSetting: "Data Scope",
     includeSubagents: "Include Subagents (browser/research)",
-    pickerPlaceholder: "Select sessions...",
-    pickerAll: (n) => `All Sessions (${n})`,
-    pickerMulti: (n) => `${n} Sessions`,
+    scopeJumpLabel: "Scope",
     pickerNone: "No session selected",
-    searchPlaceholder: "Filter by name or Session ID...",
-    addCustomId: (id) => `+ Add & view ${id}`,
-    pickAll: "All",
-    pickCurrent: "Current",
-    pickClear: "Clear",
-    onlyThis: "Only",
-    currentBadge: "Current",
-    onlySelected: "Selected only",
-    doneBtn: "Done",
-    selectedSummary: (sel, tot) => `${sel} / ${tot} selected`,
-    emptySessionsList: "No matching sessions",
-    emptySelectionBanner: "No sessions selected. Use the session picker in the header to select one or more sessions.",
-    sortUpdated: "Updated time",
-    sortCreated: "Started time",
-    sortTokens: "Total tokens",
-    sortSize: "DB size",
-    sortSteps: "Steps",
-    sortName: "Name",
-    sortDirAsc: "Ascending",
-    sortDirDesc: "Descending",
-    membersUnit: "members",
-    stepsUnit: "steps",
-    updatedPrefix: "Upd",
-    createdPrefix: "Start",
+    emptySelectionBanner: "No sessions selected. Check one or more sessions in the Sessions & Workers Scope table below.",
     kpiTotal: "Total Tokens",
     kpiNonCached: "Non-Cached (Input + Output)",
     kpiOutput: "Output Tokens & Calls",
@@ -218,7 +200,7 @@ const I18N = {
     opusPreSwarm: (wall, calls, tok) => `Pre-Swarm (Coordinator): <strong>${wall}</strong> wall · ${calls} calls · <strong>${tok}</strong> tokens`,
     opusSwarmBurst: (wall, llm, calls, tok, spd) => `Swarm Burst: <strong>${wall}</strong> wall (${llm} compute) · ${calls} calls · <strong>${tok}</strong> tokens (${spd} tok/s)`,
     timelineTitle: "Token Burn Trend",
-    timelineNote: (b) => `Stacked by model (${b} buckets) · Drag to zoom / Dbl-click reset`,
+    timelineNote: (b) => `Stacked by model (${b} buckets) · Drag to zoom globally / Dbl-click reset`,
     metricTotal: "Total Tokens",
     metricNonCached: "Non-Cached (Input + Output)",
     metricOutput: "Output Tokens",
@@ -226,11 +208,13 @@ const I18N = {
     latencyTitle: "Per-Call Duration Distribution (s)",
     latencyNote: "Drag to brush range / Ctrl+wheel zoom / Dbl-click reset",
     noLatencyData: "No calls in selected time range",
-    timeRangeLabel: "Range:",
+    timeRangeLabel: "Time Frame:",
     allRange: "All",
     last15m: "Last 15m",
     last1h: "Last 1h",
     last6h: "Last 6h",
+    last24h: "Last 24h",
+    customRange: "Custom",
     burstLabel: (idx, s, e) => `Burst ${idx} (${s}~${e})`,
     zoomIn: "Zoom +",
     zoomOut: "Zoom -",
@@ -240,21 +224,51 @@ const I18N = {
     applyTime: "Apply",
     callsInRange: (shown, total, b) => `${shown} / ${total} calls in view · ${b} buckets`,
     invalidRangeErr: "Enter a valid start and end time (start must be before end)",
-    workersTitle: "Coordinator / Swarm Workers / Subagents",
-    workersNote: "Click any row to filter the live call stream below",
-    clearFilter: "Clear Worker Filter",
-    thWorkerName: "Name",
-    thWorkerRole: "Role",
-    thWorkerStatus: "Status / Active Call",
-    thWorkerModels: "Model History",
-    thWorkerCalls: "Calls",
-    thWorkerInput: "Input",
-    thWorkerCache: "Cache Read (Hit)",
-    thWorkerOutput: "Output",
-    thWorkerTotal: "Total Tokens",
-    thWorkerLlmTime: "LLM Time",
-    thWorkerAvgTtft: "Avg / TTFT",
-    thWorkerSpeed: "Eff tok/s",
+    scopeTableTitle: "Sessions & Workers Scope",
+    scopeTableNote: "Check sessions or workers to include in all metrics above; click any row to filter recent calls below",
+    viewTree: "Tree",
+    viewPlain: "Plain",
+    expandAll: "Expand All",
+    collapseAll: "Collapse All",
+    scopeBadge: (sel, tot, mem) => `${sel} / ${tot} sessions · ${mem} members`,
+    scopeSearchPlaceholder: "Filter by session, ID, worker, or model...",
+    addCustomId: (id) => `+ Add & select ${id}`,
+    filterAll: "All status",
+    filterRunning: "Running only",
+    filterActiveInRange: "Active in range",
+    filterSelected: "Selected only",
+    roleAll: "All roles",
+    sortUpdated: "Updated time",
+    sortCreated: "Started time",
+    sortTokens: "Window tokens",
+    sortCalls: "Window calls",
+    sortLlmTime: "LLM time",
+    sortSize: "DB size",
+    sortSteps: "Steps",
+    sortName: "Name",
+    sortDirAsc: "Ascending",
+    sortDirDesc: "Descending",
+    pickAll: "Select all",
+    pickCurrent: "Current only",
+    pickClear: "Clear",
+    onlyThis: "Only",
+    currentBadge: "Current",
+    membersUnit: "members",
+    stepsUnit: "steps",
+    emptySessionsList: "No matching sessions or members",
+    clearFilter: "Clear Call Filter",
+    thScopeName: "Session / Member",
+    thScopeStatus: "Status / Active Call",
+    thScopeModels: "Model History",
+    thScopeCalls: "Calls",
+    thScopeInput: "Input",
+    thScopeCache: "Cache Read (Hit)",
+    thScopeOutput: "Output",
+    thScopeTotal: "Total Tokens",
+    thScopeLlmTime: "LLM Time",
+    thScopeAvgTtft: "Avg / TTFT",
+    thScopeSpeed: "Eff tok/s",
+    thScopeTime: "Updated",
     roleLabels: { coordinator: "Coordinator", swarm_worker: "Swarm Worker", subagent: "Subagent" },
     stRunning: "RUNNING",
     stIdle: "IDLE",
@@ -297,34 +311,42 @@ const MODEL_PALETTE = [
 const ID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
 const el = (id) => document.getElementById(id);
 
-const app = new App({ name: "Token Usage Dashboard", version: "2.0.0" }, {});
+const app = new App({ name: "Token Usage Dashboard", version: "2.1.0" }, {});
 
 let hostTheme = null;
 let hostLocale = null;
 let langPref = "auto";
 let themePref = "auto";
+let scopeViewMode = "tree"; // "tree" | "plain"
+
 let activeRootSessionId = "";
 let selectedSessionIds = new Set();
-let selectedWorkerKey = null;
-let selectedWorkerLabel = null;
+let excludedMemberIds = new Set();
+let expandedSessionIds = new Set();
+let focusedCallFilter = null; // { type: "member"|"session", key?, sessionId?, label }
+
 let lastData = null;
 let lastSessions = [];
 let timerId = null;
 let fetchDebounceId = null;
+let timeRefreshDebounceId = null;
 let initialized = false;
 let isFetching = false;
 let pendingRefetch = false;
 let toolSelectionApplied = false;
 
-let sessionSearch = "";
-let sessionSortBy = "updated";
-let sessionSortDir = "desc";
-let onlySelectedFilter = false;
+let scopeSearch = "";
+let scopeStatusFilter = "all"; // "all" | "running" | "activeInRange" | "selected"
+let scopeRoleFilter = "all"; // "all" | "coordinator" | "swarm_worker" | "subagent"
+let scopeSortBy = "updated";
+let scopeSortDir = "desc";
 
 const timeState = {
-  mode: "full",
+  mode: "full", // "full" | "preset" | "custom"
+  presetSec: null,
   start: null,
   end: null,
+  customOpen: false,
 };
 
 const MIN_ZOOM_SPAN_SEC = 30;
@@ -436,13 +458,6 @@ function fmtCompact(n) {
   return String(Math.round(n));
 }
 
-function fmtBytes(b) {
-  if (!b) return "0B";
-  if (b >= 1048576) return (b / 1048576).toFixed(1) + "MB";
-  if (b >= 1024) return Math.round(b / 1024) + "KB";
-  return b + "B";
-}
-
 function fmtDur(sec) {
   if (sec == null || isNaN(sec)) return "-";
   if (sec < 60) return sec.toFixed(1) + "s";
@@ -475,39 +490,57 @@ function esc(str) {
     .replace(/"/g, "&quot;");
 }
 
-function resetTimeRange(rerender = true) {
-  timeState.mode = "full";
-  timeState.start = null;
-  timeState.end = null;
-  if (rerender && lastData) renderChartsAndToolbar(lastData);
-}
-
-function getDataBounds(pts) {
-  if (!pts || pts.length === 0) return null;
-  let minTs = pts[0].ts;
-  let maxTs = pts[pts.length - 1].ts;
-  if (maxTs <= minTs) {
-    minTs -= 30;
-    maxTs += 30;
+function getTimeQueryParams() {
+  if (timeState.mode === "preset" && Number.isFinite(timeState.presetSec) && timeState.presetSec > 0) {
+    return { windowSec: timeState.presetSec };
   }
-  return { minTs, maxTs };
-}
-
-function getEffectiveRange(pts) {
-  const bounds = getDataBounds(pts);
-  if (!bounds) return null;
   if (
     timeState.mode === "custom" &&
     Number.isFinite(timeState.start) &&
     Number.isFinite(timeState.end) &&
     timeState.end > timeState.start
   ) {
-    return { start: timeState.start, end: timeState.end };
+    return { startTs: timeState.start, endTs: timeState.end };
   }
-  return { start: bounds.minTs, end: bounds.maxTs };
+  return {};
 }
 
-function setCustomRange(start, end) {
+function scheduleGlobalTimeRefresh(immediate = false) {
+  if (!initialized) return;
+  if (timeRefreshDebounceId) clearTimeout(timeRefreshDebounceId);
+  const run = async () => {
+    await loadSessionList();
+    await fetchAndRender();
+  };
+  if (immediate) {
+    run();
+  } else {
+    timeRefreshDebounceId = setTimeout(run, 140);
+  }
+}
+
+function resetTimeRange(refresh = true) {
+  timeState.mode = "full";
+  timeState.presetSec = null;
+  timeState.start = null;
+  timeState.end = null;
+  if (lastData) renderChartsAndToolbar(lastData);
+  else renderTimeToolbar(null);
+  if (refresh) scheduleGlobalTimeRefresh(true);
+}
+
+function setPresetRange(sec) {
+  timeState.mode = "preset";
+  timeState.presetSec = sec;
+  timeState.start = null;
+  timeState.end = null;
+  timeState.customOpen = false;
+  if (lastData) renderChartsAndToolbar(lastData);
+  else renderTimeToolbar(null);
+  scheduleGlobalTimeRefresh(true);
+}
+
+function setCustomRange(start, end, { refresh = true, openPanel = false } = {}) {
   if (!Number.isFinite(start) || !Number.isFinite(end)) return;
   let s = Math.min(start, end);
   let e = Math.max(start, end);
@@ -517,23 +550,62 @@ function setCustomRange(start, end) {
     e = mid + MIN_ZOOM_SPAN_SEC / 2;
   }
   timeState.mode = "custom";
+  timeState.presetSec = null;
   timeState.start = s;
   timeState.end = e;
+  if (openPanel) timeState.customOpen = true;
   if (lastData) renderChartsAndToolbar(lastData);
+  else renderTimeToolbar(null);
+  if (refresh) scheduleGlobalTimeRefresh(true);
+}
+
+function getDataBounds(data) {
+  if (data?.fullBounds && Number.isFinite(data.fullBounds.minTs) && Number.isFinite(data.fullBounds.maxTs)) {
+    return data.fullBounds;
+  }
+  const pts = data?.callSeries || [];
+  if (pts.length === 0) return null;
+  let minTs = pts[0].ts;
+  let maxTs = pts[pts.length - 1].ts;
+  if (maxTs <= minTs) {
+    minTs -= 30;
+    maxTs += 30;
+  }
+  return { minTs, maxTs };
+}
+
+function getEffectiveRange(data) {
+  const nowSec = data?.nowSec || Date.now() / 1000;
+  if (timeState.mode === "preset" && Number.isFinite(timeState.presetSec) && timeState.presetSec > 0) {
+    return { start: nowSec - timeState.presetSec, end: nowSec };
+  }
+  if (
+    timeState.mode === "custom" &&
+    Number.isFinite(timeState.start) &&
+    Number.isFinite(timeState.end) &&
+    timeState.end > timeState.start
+  ) {
+    return { start: timeState.start, end: timeState.end };
+  }
+  if (data?.appliedRange && Number.isFinite(data.appliedRange.startTs) && Number.isFinite(data.appliedRange.endTs)) {
+    return { start: data.appliedRange.startTs, end: data.appliedRange.endTs };
+  }
+  const bounds = getDataBounds(data);
+  if (!bounds) return null;
+  return { start: bounds.minTs, end: bounds.maxTs };
 }
 
 function zoomRange(factor, anchorTs = null) {
-  if (!lastData) return;
-  const pts = lastData.callSeries || [];
-  const bounds = getDataBounds(pts);
-  const eff = getEffectiveRange(pts);
-  if (!bounds || !eff) return;
+  const bounds = getDataBounds(lastData);
+  const eff = getEffectiveRange(lastData);
+  if (!eff) return;
 
   const curSpan = eff.end - eff.start;
-  const maxSpan = Math.max(MIN_ZOOM_SPAN_SEC, bounds.maxTs - bounds.minTs);
+  const fullSpan = bounds ? Math.max(MIN_ZOOM_SPAN_SEC, bounds.maxTs - bounds.minTs) : Math.max(curSpan, 3600);
+  const maxSpan = Math.max(fullSpan, curSpan);
   const nextSpan = Math.min(maxSpan, Math.max(MIN_ZOOM_SPAN_SEC, curSpan * factor));
 
-  if (nextSpan >= maxSpan * 0.995 && factor > 1) {
+  if (bounds && nextSpan >= fullSpan * 0.995 && factor > 1 && timeState.mode !== "full") {
     resetTimeRange(true);
     return;
   }
@@ -546,13 +618,15 @@ function zoomRange(factor, anchorTs = null) {
   let nextStart = anchor - ratio * nextSpan;
   let nextEnd = nextStart + nextSpan;
 
-  if (nextStart < bounds.minTs) {
-    nextStart = bounds.minTs;
-    nextEnd = Math.min(bounds.maxTs, nextStart + nextSpan);
-  }
-  if (nextEnd > bounds.maxTs) {
-    nextEnd = bounds.maxTs;
-    nextStart = Math.max(bounds.minTs, nextEnd - nextSpan);
+  if (bounds) {
+    if (nextStart < bounds.minTs) {
+      nextStart = bounds.minTs;
+      nextEnd = Math.min(bounds.maxTs, nextStart + nextSpan);
+    }
+    if (nextEnd > bounds.maxTs) {
+      nextEnd = bounds.maxTs;
+      nextStart = Math.max(bounds.minTs, nextEnd - nextSpan);
+    }
   }
   setCustomRange(nextStart, nextEnd);
 }
@@ -635,6 +709,9 @@ function updateSegmentedControls() {
   document.querySelectorAll("#langSegmented .seg-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-lang-val") === langPref);
   });
+  document.querySelectorAll("#scopeViewToggle .seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-view") === scopeViewMode);
+  });
 }
 
 function applyStaticTranslations() {
@@ -649,6 +726,7 @@ function applyStaticTranslations() {
   rOpts[3].textContent = t("refreshPause");
   el("refreshNowBtn").title = t("refreshNowTitle");
   el("settingsBtn").title = t("settingsTitle");
+  el("scopeJumpLabel").textContent = t("scopeJumpLabel");
 
   el("lblThemeSetting").textContent = t("themeSetting");
   el("btnThemeAuto").textContent = t("themeAuto");
@@ -661,28 +739,35 @@ function applyStaticTranslations() {
   el("lblScopeSetting").textContent = t("scopeSetting");
   el("lblIncludeSubagents").textContent = t("includeSubagents");
 
-  el("sessionSearchInput").placeholder = t("searchPlaceholder");
-  el("btnPickAll").textContent = t("pickAll");
-  el("btnPickCurrent").textContent = t("pickCurrent");
-  el("btnPickClear").textContent = t("pickClear");
-  el("lblOnlySelected").textContent = t("onlySelected");
-  el("btnCloseSessionPop").textContent = t("doneBtn");
-
-  const sOpts = el("sessionSortBy").options;
-  sOpts[0].textContent = t("sortUpdated");
-  sOpts[1].textContent = t("sortCreated");
-  sOpts[2].textContent = t("sortTokens");
-  sOpts[3].textContent = t("sortSize");
-  sOpts[4].textContent = t("sortSteps");
-  sOpts[5].textContent = t("sortName");
-  el("sessionSortDirBtn").innerHTML = sessionSortDir === "asc" ? "&#8593;" : "&#8595;";
-  el("sessionSortDirBtn").title = sessionSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
-
   el("lblKpiTotal").textContent = t("kpiTotal");
   el("lblKpiNonCached").textContent = t("kpiNonCached");
   el("lblKpiOutput").textContent = t("kpiOutput");
   el("lblKpiWorkers").textContent = t("kpiWorkers");
   el("lblKpiBurn").textContent = t("kpiBurn");
+
+  el("lblTimeRange").textContent = t("timeRangeLabel");
+  el("btnRangeAll").textContent = t("allRange");
+  el("btnRange15m").textContent = t("last15m");
+  el("btnRange1h").textContent = t("last1h");
+  el("btnRange6h").textContent = t("last6h");
+  el("btnRange24h").textContent = t("last24h");
+  el("btnRangeCustom").textContent = t("customRange");
+  el("btnZoomIn").textContent = t("zoomIn");
+  el("btnZoomOut").textContent = t("zoomOut");
+  el("btnZoomReset").textContent = t("resetZoom");
+  el("lblStartTime").textContent = t("startTime");
+  el("lblEndTime").textContent = t("endTime");
+  el("btnApplyRange").textContent = t("applyTime");
+
+  el("lblTimelineTitle").textContent = t("timelineTitle");
+  el("lblTimelineNote").textContent = t("timelineNote", fmtBucketLabel(60));
+  const mOpts = el("timelineMetric").options;
+  mOpts[0].textContent = t("metricTotal");
+  mOpts[1].textContent = t("metricNonCached");
+  mOpts[2].textContent = t("metricOutput");
+
+  el("lblLatencyTitle").textContent = t("latencyTitle");
+  el("lblLatencyNote").textContent = t("latencyNote");
 
   el("lblModelSectionTitle").textContent = t("modelSectionTitle");
   el("lblModelSectionNote").textContent = t("modelSectionNote");
@@ -699,43 +784,49 @@ function applyStaticTranslations() {
   el("thModelEffSpeed").textContent = t("thModelEffSpeed");
   el("thModelStreamSpeed").textContent = t("thModelStreamSpeed");
 
-  el("lblTimelineTitle").textContent = t("timelineTitle");
-  el("lblTimelineNote").textContent = t("timelineNote", fmtBucketLabel(60));
-  const mOpts = el("timelineMetric").options;
-  mOpts[0].textContent = t("metricTotal");
-  mOpts[1].textContent = t("metricNonCached");
-  mOpts[2].textContent = t("metricOutput");
-
-  el("lblLatencyTitle").textContent = t("latencyTitle");
-  el("lblLatencyNote").textContent = t("latencyNote");
-
-  el("lblTimeRange").textContent = t("timeRangeLabel");
-  el("btnRangeAll").textContent = t("allRange");
-  el("btnRange15m").textContent = t("last15m");
-  el("btnRange1h").textContent = t("last1h");
-  el("btnRange6h").textContent = t("last6h");
-  el("btnZoomIn").textContent = t("zoomIn");
-  el("btnZoomOut").textContent = t("zoomOut");
-  el("btnZoomReset").textContent = t("resetZoom");
-  el("lblStartTime").textContent = t("startTime");
-  el("lblEndTime").textContent = t("endTime");
-  el("btnApplyRange").textContent = t("applyTime");
-
-  el("lblWorkersTitle").textContent = t("workersTitle");
-  el("lblWorkersNote").textContent = t("workersNote");
+  el("lblScopeTableTitle").textContent = t("scopeTableTitle");
+  el("lblScopeTableNote").textContent = t("scopeTableNote");
+  el("btnViewTree").textContent = t("viewTree");
+  el("btnViewPlain").textContent = t("viewPlain");
   el("clearWorkerFilterBtn").textContent = t("clearFilter");
-  el("thWorkerName").textContent = t("thWorkerName");
-  el("thWorkerRole").textContent = t("thWorkerRole");
-  el("thWorkerStatus").textContent = t("thWorkerStatus");
-  el("thWorkerModels").textContent = t("thWorkerModels");
-  el("thWorkerCalls").textContent = t("thWorkerCalls");
-  el("thWorkerInput").textContent = t("thWorkerInput");
-  el("thWorkerCache").textContent = t("thWorkerCache");
-  el("thWorkerOutput").textContent = t("thWorkerOutput");
-  el("thWorkerTotal").textContent = t("thWorkerTotal");
-  el("thWorkerLlmTime").textContent = t("thWorkerLlmTime");
-  el("thWorkerAvgTtft").textContent = t("thWorkerAvgTtft");
-  el("thWorkerSpeed").textContent = t("thWorkerSpeed");
+  el("scopeSearchInput").placeholder = t("scopeSearchPlaceholder");
+
+  const stOpts = el("scopeStatusFilter").options;
+  stOpts[0].textContent = t("filterAll");
+  stOpts[1].textContent = t("filterRunning");
+  stOpts[2].textContent = t("filterActiveInRange");
+  stOpts[3].textContent = t("filterSelected");
+
+  const rRoleOpts = el("scopeRoleFilter").options;
+  rRoleOpts[0].textContent = t("roleAll");
+  rRoleOpts[1].textContent = t("roleLabels").coordinator;
+  rRoleOpts[2].textContent = t("roleLabels").swarm_worker;
+  rRoleOpts[3].textContent = t("roleLabels").subagent;
+
+  const sOpts = el("scopeSortBy").options;
+  sOpts[0].textContent = t("sortUpdated");
+  sOpts[1].textContent = t("sortCreated");
+  sOpts[2].textContent = t("sortTokens");
+  sOpts[3].textContent = t("sortCalls");
+  sOpts[4].textContent = t("sortLlmTime");
+  sOpts[5].textContent = t("sortSize");
+  sOpts[6].textContent = t("sortSteps");
+  sOpts[7].textContent = t("sortName");
+  el("scopeSortDirBtn").innerHTML = scopeSortDir === "asc" ? "&#8593;" : "&#8595;";
+  el("scopeSortDirBtn").title = scopeSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
+
+  el("btnScopePickAll").textContent = t("pickAll");
+  el("btnScopePickCurrent").textContent = t("pickCurrent");
+  el("btnScopePickClear").textContent = t("pickClear");
+
+  el("thScopeStatus").textContent = t("thScopeStatus");
+  el("thScopeModels").textContent = t("thScopeModels");
+  el("thScopeInput").textContent = t("thScopeInput");
+  el("thScopeCache").textContent = t("thScopeCache");
+  el("thScopeOutput").textContent = t("thScopeOutput");
+  el("thScopeAvgTtft").textContent = t("thScopeAvgTtft");
+  el("thScopeSpeed").textContent = t("thScopeSpeed");
+  updateScopeHeaderSortIndicators();
 
   el("lblCallsTitle").textContent = t("callsTitle");
   el("lblCallsNote").textContent = t("callsNote");
@@ -755,8 +846,29 @@ function applyStaticTranslations() {
 
   updateSegmentedControls();
   updateLiveBadgeText();
-  updatePickerTrigger();
-  renderSessionList();
+  updateScopeSummaryIndicators();
+  renderScopeTable();
+  renderTimeToolbar(lastData);
+}
+
+function updateScopeHeaderSortIndicators() {
+  const arrow = (col) =>
+    scopeSortBy === col ? (scopeSortDir === "asc" ? " \u2191" : " \u2193") : "";
+  el("thScopeName").textContent = t("thScopeName") + arrow("name");
+  el("thScopeCalls").textContent = t("thScopeCalls") + arrow("calls");
+  el("thScopeTotal").textContent = t("thScopeTotal") + arrow("tokens");
+  el("thScopeLlmTime").textContent = t("thScopeLlmTime") + arrow("llmTime");
+  const timeKey = scopeSortBy === "created" ? "created" : "updated";
+  el("thScopeTime").textContent =
+    (scopeSortBy === "created" ? t("sortCreated").replace(/^按/, "") : t("thScopeTime")) +
+    arrow(timeKey);
+
+  document.querySelectorAll("#scopeTable th.sort-th").forEach((th) => {
+    const col = th.getAttribute("data-sort");
+    const isSorted =
+      col === scopeSortBy || (col === "updated" && scopeSortBy === "created");
+    th.classList.toggle("sorted", isSorted);
+  });
 }
 
 function updateLiveBadgeText() {
@@ -771,127 +883,378 @@ function updateLiveBadgeText() {
   }
 }
 
-function updatePickerTrigger() {
-  const n = selectedSessionIds.size;
-  const tot = lastSessions.length;
-  const lbl = el("sessionPickerLabel");
-  const cnt = el("sessionPickerCount");
+function getVisibleMembersForSession(session) {
+  const includeSubagents = el("includeSubagents").checked;
+  return (session.members || []).filter((m) => includeSubagents || m.roleType !== "subagent");
+}
 
-  cnt.textContent = String(n);
-  if (n === 0) {
-    lbl.textContent = t("pickerNone");
-  } else if (n === 1) {
-    const onlyId = [...selectedSessionIds][0];
-    const match = lastSessions.find((s) => s.id === onlyId);
-    lbl.textContent = (match && match.title) || onlyId.slice(0, 12);
-  } else if (tot > 0 && n >= tot && lastSessions.every((s) => selectedSessionIds.has(s.id))) {
-    lbl.textContent = t("pickerAll", n);
-  } else {
-    lbl.textContent = t("pickerMulti", n);
+function countSelectedMembersForSession(session) {
+  if (!selectedSessionIds.has(session.id)) return 0;
+  const members = getVisibleMembersForSession(session);
+  if (members.length === 0) return 1;
+  return members.filter((m) => !excludedMemberIds.has(m.id)).length;
+}
+
+function updateScopeSummaryIndicators() {
+  const selSess = selectedSessionIds.size;
+  const totSess = lastSessions.length;
+  let selMembers = 0;
+  for (const s of lastSessions) {
+    if (selectedSessionIds.has(s.id)) {
+      selMembers += countSelectedMembersForSession(s);
+    }
   }
+  el("scopeJumpCount").textContent = `${selSess}/${totSess}`;
+  el("scopeSelectionBadge").textContent = t("scopeBadge", selSess, totSess, selMembers);
+  el("btnScopePickCurrent").style.display = activeRootSessionId ? "inline-block" : "none";
+  el("btnToggleExpandAll").style.display = scopeViewMode === "tree" ? "inline-block" : "none";
+  el("scopeRoleFilter").style.display = scopeViewMode === "tree" ? "inline-block" : "none";
 
-  el("btnPickCurrent").style.display = activeRootSessionId ? "inline-block" : "none";
+  const hasExpanded = lastSessions.some((s) => expandedSessionIds.has(s.id));
+  el("btnToggleExpandAll").textContent = hasExpanded ? t("collapseAll") : t("expandAll");
+}
+
+function sessionMatchesSearch(s, q) {
+  if (!q) return true;
+  if (s.id.toLowerCase().includes(q) || (s.title || "").toLowerCase().includes(q)) {
+    return true;
+  }
+  if ((s.modelsUsed || []).some((m) => m.toLowerCase().includes(q))) {
+    return true;
+  }
+  if (scopeViewMode === "tree") {
+    return getVisibleMembersForSession(s).some((m) => memberMatchesSearch(m, q));
+  }
+  return false;
+}
+
+function memberMatchesSearch(m, q) {
+  if (!q) return true;
+  return (
+    m.id.toLowerCase().includes(q) ||
+    (m.name || "").toLowerCase().includes(q) ||
+    (m.roleType || "").toLowerCase().includes(q) ||
+    (m.modelsUsed || []).some((mod) => mod.toLowerCase().includes(q))
+  );
 }
 
 function getFilteredAndSortedSessions() {
-  const q = sessionSearch.trim().toLowerCase();
+  const q = scopeSearch.trim().toLowerCase();
   const list = lastSessions.filter((s) => {
-    if (onlySelectedFilter && !selectedSessionIds.has(s.id)) return false;
-    if (!q) return true;
-    return s.id.toLowerCase().includes(q) || (s.title || "").toLowerCase().includes(q);
+    if (scopeStatusFilter === "selected" && !selectedSessionIds.has(s.id)) return false;
+    if (scopeStatusFilter === "running") {
+      const isRun = (s.activeCount || 0) > 0 || s.status === "CASCADE_RUN_STATUS_RUNNING" || (s.inFlight || 0) > 0;
+      if (!isRun) return false;
+    }
+    if (scopeStatusFilter === "activeInRange") {
+      if ((s.calls || 0) <= 0 && (s.inFlight || 0) <= 0) return false;
+    }
+    return sessionMatchesSearch(s, q);
   });
 
-  const dir = sessionSortDir === "asc" ? 1 : -1;
+  const dir = scopeSortDir === "asc" ? 1 : -1;
   list.sort((a, b) => {
-    if (sessionSortBy === "name") return dir * (a.title || a.id).localeCompare(b.title || b.id);
-    if (sessionSortBy === "created") return dir * ((a.createdTs || 0) - (b.createdTs || 0));
-    if (sessionSortBy === "tokens") return dir * ((a.familyTokens || 0) - (b.familyTokens || 0));
-    if (sessionSortBy === "size") return dir * ((a.dbBytes || 0) - (b.dbBytes || 0));
-    if (sessionSortBy === "steps") return dir * ((a.familySteps || a.stepCount || 0) - (b.familySteps || b.stepCount || 0));
+    if (scopeSortBy === "name") return dir * (a.title || a.id).localeCompare(b.title || b.id);
+    if (scopeSortBy === "created") return dir * ((a.createdTs || 0) - (b.createdTs || 0));
+    if (scopeSortBy === "tokens") return dir * ((a.familyTokens || 0) - (b.familyTokens || 0));
+    if (scopeSortBy === "calls") return dir * ((a.calls || 0) - (b.calls || 0));
+    if (scopeSortBy === "llmTime") return dir * ((a.sumLlmSec || 0) - (b.sumLlmSec || 0));
+    if (scopeSortBy === "size") return dir * ((a.dbBytes || 0) - (b.dbBytes || 0));
+    if (scopeSortBy === "steps") return dir * ((a.familySteps || a.stepCount || 0) - (b.familySteps || b.stepCount || 0));
     return dir * ((a.updatedTs || 0) - (b.updatedTs || 0));
   });
   return list;
 }
 
-function renderSessionList() {
-  const box = el("sessionListBody");
-  if (!box) return;
-  const list = getFilteredAndSortedSessions();
-  el("sessionPickSummary").textContent = t("selectedSummary", selectedSessionIds.size, lastSessions.length);
+function formatStatusCell(status, killed, inFlightCall) {
+  let badge = `<span class="badge st-idle">${esc(t("stIdle"))}</span>`;
+  if (killed) badge = `<span class="badge st-killed">${esc(t("stKilled"))}</span>`;
+  else if (status === "CASCADE_RUN_STATUS_RUNNING") badge = `<span class="badge st-running">${esc(t("stRunning"))}</span>`;
+  const inf = inFlightCall
+    ? ` <span class="badge st-inflight">${esc(t("stInFlight", (inFlightCall.elapsedSec || 0).toFixed(0)))}</span>`
+    : "";
+  return badge + inf;
+}
 
-  const qTrim = sessionSearch.trim();
+function formatModelHistoryBadges(modelBreakdown) {
+  if (!modelBreakdown || modelBreakdown.length === 0) return "-";
+  return modelBreakdown
+    .map(
+      (mb) =>
+        `<span class="badge ${modelBadgeClass(mb.model)}" title="${esc(mb.model)}: ${mb.calls} calls, ${(mb.effectiveOutTokPerSec || 0).toFixed(1)} tok/s">${esc(mb.model.replace(/^(claude|gemini|gpt)-/i, ""))} (${mb.calls})</span>`
+    )
+    .join(" ");
+}
+
+function renderScopeTable() {
+  const tbody = el("scopeTable")?.querySelector("tbody");
+  if (!tbody) return;
+
+  const list = getFilteredAndSortedSessions();
+  const qRaw = scopeSearch.trim();
+  const qLower = qRaw.toLowerCase();
   const showAddCustom =
-    ID_RE.test(qTrim) && !lastSessions.some((s) => s.id.toLowerCase() === qTrim.toLowerCase());
-  el("customIdAddRow").style.display = showAddCustom ? "block" : "none";
+    ID_RE.test(qRaw) && !lastSessions.some((s) => s.id.toLowerCase() === qLower);
+  el("btnAddCustomId").style.display = showAddCustom ? "inline-block" : "none";
   if (showAddCustom) {
-    el("btnAddCustomId").textContent = t("addCustomId", qTrim);
+    el("btnAddCustomId").textContent = t("addCustomId", qRaw);
   }
 
-  box.innerHTML = "";
+  el("clearWorkerFilterBtn").style.display = focusedCallFilter ? "inline-block" : "none";
+  updateScopeSummaryIndicators();
+  updateScopeHeaderSortIndicators();
+
+  const masterCb = el("chkScopeMaster");
+  if (masterCb) {
+    const visibleSel = list.filter((s) => selectedSessionIds.has(s.id)).length;
+    masterCb.checked = list.length > 0 && visibleSel === list.length;
+    masterCb.indeterminate = visibleSel > 0 && visibleSel < list.length;
+  }
+
+  tbody.innerHTML = "";
   if (list.length === 0) {
-    box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--tud-muted);font-size:12px;">${esc(t("emptySessionsList"))}</div>`;
+    tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;color:var(--tud-muted);padding:20px;">${esc(t("emptySessionsList"))}</td></tr>`;
     return;
   }
 
+  const timeActive = timeState.mode !== "full";
+  const roles = t("roleLabels");
+
   for (const s of list) {
-    const isSel = selectedSessionIds.has(s.id);
+    const isParentSelected = selectedSessionIds.has(s.id);
+    const visMembers = getVisibleMembersForSession(s);
+    const includedChildren = visMembers.filter((m) => !excludedMemberIds.has(m.id));
+    const hasExcluded = isParentSelected && visMembers.length > 0 && includedChildren.length < visMembers.length;
+    const isParentChecked = isParentSelected && !hasExcluded;
+    const isParentIndet = isParentSelected && hasExcluded && includedChildren.length > 0;
+    const isDimmed = timeActive && (s.calls || 0) === 0 && (s.inFlight || 0) === 0;
     const isCur = activeRootSessionId && s.id === activeRootSessionId;
-    const isRunning = (s.activeCount || 0) > 0 || s.status === "CASCADE_RUN_STATUS_RUNNING";
-    const row = document.createElement("div");
-    row.className = "session-row" + (isSel ? " is-selected" : "");
+    const isFocused = focusedCallFilter?.type === "session" && focusedCallFilter.sessionId === s.id;
 
-    const timeLabel =
-      sessionSortBy === "created"
-        ? `${t("createdPrefix")} ${fmtShortDateTime(s.createdTs)}`
-        : `${t("updatedPrefix")} ${fmtShortDateTime(s.updatedTs)}`;
-    const sizePart = sessionSortBy === "size" ? ` · ${fmtBytes(s.dbBytes)}` : "";
-    const metaLine = `${s.id.slice(0, 8)} · ${fmtCompact(s.familyTokens || 0)} tok · ${s.memberCount || 1} ${t("membersUnit")} · ${s.familySteps || s.stepCount || 0} ${t("stepsUnit")} · ${timeLabel}${sizePart}`;
+    // Auto-expand matching sessions when filtering by search/role in tree mode
+    const matchingChildren = visMembers.filter((m) => {
+      if (scopeRoleFilter !== "all" && m.roleType !== scopeRoleFilter) return false;
+      if (qLower && !(s.id.toLowerCase().includes(qLower) || (s.title || "").toLowerCase().includes(qLower))) {
+        return memberMatchesSearch(m, qLower);
+      }
+      return true;
+    });
+    const isExpanded =
+      scopeViewMode === "tree" &&
+      (expandedSessionIds.has(s.id) || ((qLower || scopeRoleFilter !== "all") && matchingChildren.length > 0));
 
-    row.innerHTML = `
-      <input type="checkbox" ${isSel ? "checked" : ""} />
-      <div class="session-row-main">
-        <div class="session-row-top">
-          ${isRunning ? `<span class="tag-live" title="Running"></span>` : ""}
-          <span class="session-row-title" title="${esc(s.title || s.id)}">${esc(s.title || s.id)}</span>
+    const tr = document.createElement("tr");
+    tr.className =
+      "clickable tree-row-parent" +
+      (isParentSelected ? " row-in-scope" : "") +
+      (isFocused ? " row-focused" : "") +
+      (isDimmed ? " row-dimmed" : "");
+
+    const chevronHtml =
+      scopeViewMode === "tree" && visMembers.length > 0
+        ? `<button type="button" class="tree-toggle-btn" aria-label="Expand">${isExpanded ? "&#9662;" : "&#9656;"}</button>`
+        : scopeViewMode === "tree"
+          ? `<span class="tree-spacer"></span>`
+          : "";
+
+    const timeVal = scopeSortBy === "created" ? s.createdTs : s.updatedTs;
+
+    tr.innerHTML = `
+      <td style="text-align:center;"><input type="checkbox" class="scope-cb row-cb" /></td>
+      <td class="text-cell">
+        <div class="scope-name-cell">
+          ${chevronHtml}
+          <strong class="scope-row-label" title="${esc((s.title || s.id) + " (" + s.id + ")")}">${esc(s.title || s.id.slice(0, 12))}</strong>
           ${isCur ? `<span class="tag-pill tag-current">${esc(t("currentBadge"))}</span>` : ""}
-          <button type="button" class="mini-btn only-btn">${esc(t("onlyThis"))}</button>
+          <span class="tag-pill tag-count">${visMembers.length || s.memberCount || 1}</span>
+          <button type="button" class="mini-btn scope-only-btn">${esc(t("onlyThis"))}</button>
         </div>
-        <div class="session-row-meta">${esc(metaLine)}</div>
-      </div>
+      </td>
+      <td>${formatStatusCell(s.status, false, s.inFlightCall)}</td>
+      <td>${formatModelHistoryBadges(s.modelBreakdown)}</td>
+      <td class="num">${s.calls || 0}${s.inFlight ? ` <span style="color:var(--tud-accent)">(+${s.inFlight})</span>` : ""}</td>
+      <td class="num">${fmtNum(s.inputTokens || 0)}</td>
+      <td class="num">${fmtNum(s.cacheReadTokens || 0)} <span style="color:var(--tud-muted)">(${((s.cacheHitRate || 0) * 100).toFixed(0)}%)</span></td>
+      <td class="num">${fmtNum(s.outputTokens || 0)}</td>
+      <td class="num"><strong>${fmtNum(s.totalTokens || s.familyTokens || 0)}</strong></td>
+      <td class="num">${fmtDur(s.sumLlmSec || 0)}</td>
+      <td class="num">${(s.avgCallSec || 0).toFixed(1)}s / ${(s.avgTtftSec || 0).toFixed(1)}s</td>
+      <td class="num"><strong>${(s.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
+      <td class="num" style="color:var(--tud-muted)">${fmtShortDateTime(timeVal)}</td>
     `;
 
-    const cb = row.querySelector('input[type="checkbox"]');
-    const onlyBtn = row.querySelector(".only-btn");
+    const cb = tr.querySelector(".row-cb");
+    cb.checked = isParentChecked;
+    cb.indeterminate = isParentIndet;
 
-    const toggleSelection = () => {
-      if (selectedSessionIds.has(s.id)) selectedSessionIds.delete(s.id);
-      else selectedSessionIds.add(s.id);
-      onSelectionChanged(false);
-    };
-
-    row.addEventListener("click", (e) => {
-      if (e.target === onlyBtn) return;
-      if (e.target !== cb) cb.checked = !cb.checked;
-      toggleSelection();
+    cb.addEventListener("click", (e) => e.stopPropagation());
+    cb.addEventListener("change", () => {
+      if (isParentSelected && !hasExcluded) {
+        selectedSessionIds.delete(s.id);
+        for (const m of s.members || []) excludedMemberIds.delete(m.id);
+      } else {
+        selectedSessionIds.add(s.id);
+        for (const m of s.members || []) excludedMemberIds.delete(m.id);
+      }
+      onScopeSelectionChanged(true);
     });
 
+    const toggleBtn = tr.querySelector(".tree-toggle-btn");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (expandedSessionIds.has(s.id)) expandedSessionIds.delete(s.id);
+        else expandedSessionIds.add(s.id);
+        renderScopeTable();
+      });
+    }
+
+    const onlyBtn = tr.querySelector(".scope-only-btn");
     onlyBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       selectedSessionIds = new Set([s.id]);
-      onSelectionChanged(true);
-      closePopovers();
+      excludedMemberIds.clear();
+      expandedSessionIds.add(s.id);
+      onScopeSelectionChanged(true);
     });
 
-    box.appendChild(row);
+    tr.addEventListener("click", () => {
+      if (!selectedSessionIds.has(s.id)) {
+        selectedSessionIds.add(s.id);
+        for (const m of s.members || []) excludedMemberIds.delete(m.id);
+        focusedCallFilter = { type: "session", sessionId: s.id, label: s.title || s.id.slice(0, 8) };
+        onScopeSelectionChanged(true);
+        return;
+      }
+      if (isFocused) {
+        focusedCallFilter = null;
+      } else {
+        focusedCallFilter = { type: "session", sessionId: s.id, label: s.title || s.id.slice(0, 8) };
+      }
+      renderScopeTable();
+      if (lastData) renderCallsTable(lastData);
+    });
+
+    tbody.appendChild(tr);
+
+    // Render Tier-2 Child Rows when expanded in Tree mode
+    if (isExpanded && matchingChildren.length > 0) {
+      const sortedKids = [...matchingChildren].sort((a, b) => {
+        const order = { coordinator: 0, swarm_worker: 1, subagent: 2 };
+        const rd = (order[a.roleType] ?? 9) - (order[b.roleType] ?? 9);
+        return rd !== 0 ? rd : (b.totalTokens || 0) - (a.totalTokens || 0);
+      });
+
+      for (const m of sortedKids) {
+        const isChildChecked = isParentSelected && !excludedMemberIds.has(m.id);
+        const childDimmed = timeActive && (m.calls || 0) === 0 && (m.inFlight || 0) === 0;
+        const mKey = m.workerKey || `${s.id}:${m.id}`;
+        const isChildFocused = focusedCallFilter?.type === "member" && focusedCallFilter.key === mKey;
+
+        const mTr = document.createElement("tr");
+        mTr.className =
+          "clickable tree-row-child" +
+          (isChildChecked ? " row-in-scope" : "") +
+          (isChildFocused ? " row-focused" : "") +
+          (childDimmed ? " row-dimmed" : "");
+
+        mTr.innerHTML = `
+          <td style="text-align:center;"><input type="checkbox" class="scope-cb child-cb" /></td>
+          <td class="text-cell">
+            <div class="scope-name-cell">
+              <span class="tree-indent"></span>
+              <span class="scope-row-label" title="${esc(m.name)}">${esc(m.name)}</span>
+              <span class="tag-pill tag-role">${esc(roles[m.roleType] || m.roleType)}</span>
+              <button type="button" class="mini-btn scope-only-btn">${esc(t("onlyThis"))}</button>
+            </div>
+          </td>
+          <td>${formatStatusCell(m.status, m.killed, m.inFlightCall)}</td>
+          <td>${formatModelHistoryBadges(m.modelBreakdown)}</td>
+          <td class="num">${m.calls || 0}${m.inFlight ? ` <span style="color:var(--tud-accent)">(+${m.inFlight})</span>` : ""}</td>
+          <td class="num">${fmtNum(m.inputTokens || 0)}</td>
+          <td class="num">${fmtNum(m.cacheReadTokens || 0)} <span style="color:var(--tud-muted)">(${((m.cacheHitRate || 0) * 100).toFixed(0)}%)</span></td>
+          <td class="num">${fmtNum(m.outputTokens || 0)}</td>
+          <td class="num"><strong>${fmtNum(m.totalTokens || 0)}</strong></td>
+          <td class="num">${fmtDur(m.sumLlmSec || 0)}</td>
+          <td class="num">${(m.avgCallSec || 0).toFixed(1)}s / ${(m.avgTtftSec || 0).toFixed(1)}s</td>
+          <td class="num"><strong>${(m.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
+          <td class="num" style="color:var(--tud-muted)">-</td>
+        `;
+
+        const childCb = mTr.querySelector(".child-cb");
+        childCb.checked = isChildChecked;
+        childCb.addEventListener("click", (e) => e.stopPropagation());
+        childCb.addEventListener("change", () => {
+          if (childCb.checked) {
+            if (!selectedSessionIds.has(s.id)) {
+              selectedSessionIds.add(s.id);
+              for (const sib of visMembers) {
+                if (sib.id !== m.id) excludedMemberIds.add(sib.id);
+                else excludedMemberIds.delete(sib.id);
+              }
+            } else {
+              excludedMemberIds.delete(m.id);
+            }
+          } else {
+            excludedMemberIds.add(m.id);
+            const remaining = visMembers.filter((sib) => !excludedMemberIds.has(sib.id));
+            if (remaining.length === 0) {
+              selectedSessionIds.delete(s.id);
+              for (const sib of s.members || []) excludedMemberIds.delete(sib.id);
+            }
+          }
+          onScopeSelectionChanged(true);
+        });
+
+        const childOnlyBtn = mTr.querySelector(".scope-only-btn");
+        childOnlyBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectedSessionIds = new Set([s.id]);
+          excludedMemberIds.clear();
+          for (const sib of s.members || []) {
+            if (sib.id !== m.id) excludedMemberIds.add(sib.id);
+          }
+          expandedSessionIds.add(s.id);
+          onScopeSelectionChanged(true);
+        });
+
+        mTr.addEventListener("click", () => {
+          if (!selectedSessionIds.has(s.id) || excludedMemberIds.has(m.id)) {
+            selectedSessionIds.add(s.id);
+            excludedMemberIds.delete(m.id);
+          }
+          const label = selectedSessionIds.size > 1 ? `${s.title || s.id.slice(0, 8)} / ${m.name}` : m.name;
+          if (isChildFocused) {
+            focusedCallFilter = null;
+          } else {
+            focusedCallFilter = { type: "member", key: mKey, memberId: m.id, label };
+          }
+          renderScopeTable();
+          if (lastData) renderCallsTable(lastData);
+        });
+
+        tbody.appendChild(mTr);
+      }
+    }
   }
 }
 
-function onSelectionChanged(immediate) {
-  selectedWorkerKey = null;
-  selectedWorkerLabel = null;
-  resetTimeRange(false);
-  updatePickerTrigger();
-  renderSessionList();
+function getExcludedMemberIdsArray() {
+  if (excludedMemberIds.size === 0) return [];
+  const valid = [];
+  for (const s of lastSessions) {
+    if (!selectedSessionIds.has(s.id)) continue;
+    for (const m of s.members || []) {
+      if (excludedMemberIds.has(m.id)) valid.push(m.id);
+    }
+  }
+  return valid;
+}
+
+function onScopeSelectionChanged(immediate) {
+  focusedCallFilter = null;
+  updateScopeSummaryIndicators();
+  renderScopeTable();
 
   if (fetchDebounceId) clearTimeout(fetchDebounceId);
   if (immediate) {
@@ -903,13 +1266,17 @@ function onSelectionChanged(immediate) {
 
 async function loadSessionList() {
   try {
-    const res = await callServer("list_sessions", {});
+    const includeSubagents = el("includeSubagents").checked;
+    const res = await callServer("list_sessions", {
+      includeSubagents,
+      ...getTimeQueryParams(),
+    });
     lastSessions = res.sessions || [];
     if (!activeRootSessionId && res.defaultSession) {
       activeRootSessionId = res.defaultSession;
     }
-    updatePickerTrigger();
-    renderSessionList();
+    updateScopeSummaryIndicators();
+    renderScopeTable();
     return res;
   } catch {
     return null;
@@ -923,9 +1290,11 @@ async function fetchAndRender() {
     lastData = null;
     hideError();
     el("emptyBanner").style.display = "block";
-    el("dashboardBody").style.display = "none";
+    el("metricsSections").style.display = "none";
+    el("callsCard").style.display = "none";
     el("sessionTitle").textContent = t("pickerNone");
     el("sessionSubtitle").textContent = "-";
+    renderTimeToolbar(null);
     return;
   }
 
@@ -937,11 +1306,14 @@ async function fetchAndRender() {
   isFetching = true;
   pendingRefetch = false;
   el("emptyBanner").style.display = "none";
-  el("dashboardBody").style.display = "block";
+  el("metricsSections").style.display = "block";
+  el("callsCard").style.display = "block";
 
   const includeSubagents = el("includeSubagents").checked;
+  const excludeIds = getExcludedMemberIdsArray();
   const idsArr = [...selectedSessionIds];
   const isAll =
+    excludeIds.length === 0 &&
     lastSessions.length > 1 &&
     idsArr.length >= lastSessions.length &&
     lastSessions.every((s) => selectedSessionIds.has(s.id));
@@ -950,6 +1322,8 @@ async function fetchAndRender() {
     const data = await callServer("get_session_metrics", {
       ids: isAll ? "all" : idsArr,
       includeSubagents,
+      excludeMemberIds: excludeIds,
+      ...getTimeQueryParams(),
     });
     hideError();
     lastData = data;
@@ -1007,10 +1381,10 @@ function renderAll(data) {
   el("kpiBurnRate").textContent = `${fmtCompact(s.recentBurn3m.totalTokensPerMin)}/m`;
   el("kpiTimeSub").textContent = t("kpiTimeSub", fmtDur(s.wallSec), fmtDur(s.sumLlmSec));
 
-  updatePickerTrigger();
-  renderModelTable(data);
+  updateScopeSummaryIndicators();
   renderChartsAndToolbar(data);
-  renderWorkersTable(data);
+  renderModelTable(data);
+  renderScopeTable();
   renderCallsTable(data);
 }
 
@@ -1021,50 +1395,47 @@ function renderChartsAndToolbar(data) {
 }
 
 function renderTimeToolbar(data) {
-  const pts = data.callSeries || [];
-  const bounds = getDataBounds(pts);
-  const eff = getEffectiveRange(pts);
+  el("btnRangeAll").classList.toggle("active", timeState.mode === "full");
+  el("btnRange15m").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 900);
+  el("btnRange1h").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 3600);
+  el("btnRange6h").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 21600);
+  el("btnRange24h").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 86400);
+  el("btnRangeCustom").classList.toggle("active", timeState.customOpen || timeState.mode === "custom");
+
   const burstBox = el("burstChips");
   burstBox.innerHTML = "";
+  const customPanel = el("customRangePanel");
+  const subRow = el("timeSubRow");
 
-  if (!bounds || !eff) {
+  const eff = getEffectiveRange(data);
+  const bounds = getDataBounds(data);
+
+  if (!data || !eff) {
     el("rangeSummary").textContent = "";
+    customPanel.style.display = timeState.customOpen ? "flex" : "none";
+    subRow.style.display = timeState.customOpen ? "flex" : "none";
+    if (timeState.customOpen) {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const startIn = el("rangeStartInput");
+      const endIn = el("rangeEndInput");
+      if (!startIn.value) startIn.value = tsToLocalInputValue(nowSec - 3600);
+      if (!endIn.value) endIn.value = tsToLocalInputValue(nowSec);
+    }
     return;
   }
 
-  const fullSpan = bounds.maxTs - bounds.minTs;
-  const effSpan = eff.end - eff.start;
+  const pts = data.callSeries || [];
+  const totalCalls = data.fullCallCount ?? pts.length;
+  const effSpan = Math.max(1, eff.end - eff.start);
   const bucketSec = chooseBucketSec(effSpan);
   const shownCount = pts.filter((p) => p.ts >= eff.start && p.ts <= eff.end).length;
 
   el("lblTimelineNote").textContent = t("timelineNote", fmtBucketLabel(bucketSec));
-  el("rangeSummary").textContent = t("callsInRange", shownCount, pts.length, fmtBucketLabel(bucketSec));
-  el("btnRangeAll").classList.toggle("active", timeState.mode === "full");
+  el("rangeSummary").textContent = t("callsInRange", shownCount, totalCalls, fmtBucketLabel(bucketSec));
 
-  const presets = [
-    { id: "btnRange15m", sec: 900 },
-    { id: "btnRange1h", sec: 3600 },
-    { id: "btnRange6h", sec: 21600 },
-  ];
-  for (const pr of presets) {
-    const btn = el(pr.id);
-    if (fullSpan > pr.sec * 1.1) {
-      btn.style.display = "inline-block";
-      const targetStart = bounds.maxTs - pr.sec;
-      const isAct =
-        timeState.mode === "custom" &&
-        Math.abs(eff.start - targetStart) < 2 &&
-        Math.abs(eff.end - bounds.maxTs) < 2;
-      btn.classList.toggle("active", isAct);
-      btn.onclick = () => setCustomRange(bounds.maxTs - pr.sec, bounds.maxTs);
-    } else {
-      btn.style.display = "none";
-    }
-  }
-
-  const clusters = detectClusters(pts);
+  const clusters = Array.isArray(data.fullBursts) ? data.fullBursts : detectClusters(pts);
   if (clusters.length > 1) {
-    const multi = isMultiDaySpan(bounds.minTs, bounds.maxTs);
+    const multi = bounds ? isMultiDaySpan(bounds.minTs, bounds.maxTs) : false;
     clusters.forEach((cl, idx) => {
       const pad = Math.max(30, (cl.end - cl.start) * 0.05);
       const cs = cl.start - pad;
@@ -1084,6 +1455,9 @@ function renderTimeToolbar(data) {
       burstBox.appendChild(btn);
     });
   }
+
+  customPanel.style.display = timeState.customOpen ? "flex" : "none";
+  subRow.style.display = timeState.customOpen || clusters.length > 1 ? "flex" : "none";
 
   const startIn = el("rangeStartInput");
   const endIn = el("rangeEndInput");
@@ -1235,7 +1609,7 @@ function renderTimelineChart(data) {
   const box = el("timelineChart");
   const metric = el("timelineMetric").value;
   const allPts = data.callSeries || [];
-  const eff = getEffectiveRange(allPts);
+  const eff = getEffectiveRange(data);
 
   const models = data.byModel.map((m) => m.model);
   el("chartLegend").innerHTML = models
@@ -1331,7 +1705,7 @@ function renderTimelineChart(data) {
 function renderLatencyChart(data) {
   const box = el("latencyChart");
   const allPts = data.callSeries || [];
-  const eff = getEffectiveRange(allPts);
+  const eff = getEffectiveRange(data);
   if (!eff || allPts.length === 0) {
     box.innerHTML = `<div style="color:var(--tud-muted);padding:40px;text-align:center;">${esc(t("noLatencyData"))}</div>`;
     return;
@@ -1388,73 +1762,22 @@ function renderLatencyChart(data) {
   attachChartInteractions(box.querySelector("svg"), W, pad, viewStart, viewEnd, ch);
 }
 
-function renderWorkersTable(data) {
-  const tbody = el("workersTable").querySelector("tbody");
-  tbody.innerHTML = "";
-  el("clearWorkerFilterBtn").style.display = selectedWorkerKey ? "inline-block" : "none";
-  const roles = t("roleLabels");
-
-  for (const w of data.workers) {
-    const wKey = w.workerKey || `${w.rootSessionId || data.sessionId}:${w.name}`;
-    const tr = document.createElement("tr");
-    tr.className = "clickable" + (selectedWorkerKey === wKey ? " selected-row" : "");
-    tr.onclick = () => {
-      if (selectedWorkerKey === wKey) {
-        selectedWorkerKey = null;
-        selectedWorkerLabel = null;
-      } else {
-        selectedWorkerKey = wKey;
-        selectedWorkerLabel = data.isMulti ? `${w.sessionTitle} / ${w.name}` : w.name;
-      }
-      renderWorkersTable(lastData);
-      renderCallsTable(lastData);
-    };
-
-    let statusBadge = `<span class="badge st-idle">${esc(t("stIdle"))}</span>`;
-    if (w.killed) statusBadge = `<span class="badge st-killed">${esc(t("stKilled"))}</span>`;
-    else if (w.status === "CASCADE_RUN_STATUS_RUNNING") statusBadge = `<span class="badge st-running">${esc(t("stRunning"))}</span>`;
-
-    const inFlightHtml = w.inFlightCall
-      ? ` <span class="badge st-inflight">${esc(t("stInFlight", w.inFlightCall.elapsedSec.toFixed(0)))}</span>`
-      : "";
-
-    const historyBadges = w.modelBreakdown
-      .map(
-        (mb) =>
-          `<span class="badge ${modelBadgeClass(mb.model)}" title="${esc(mb.model)}: ${mb.calls} calls, ${mb.effectiveOutTokPerSec.toFixed(1)} tok/s">${esc(mb.model.replace(/^(claude|gemini|gpt)-/i, ""))} (${mb.calls})</span>`
-      )
-      .join(" ");
-
-    const sessPill = data.isMulti
-      ? `<span class="badge badge-sess" title="${esc(w.sessionTitle)}">${esc(w.sessionTitle)}</span>`
-      : "";
-
-    tr.innerHTML = `
-      <td class="text-cell"><strong>${esc(w.name)}</strong>${sessPill}</td>
-      <td class="text-cell" style="color:var(--tud-muted)">${esc(roles[w.roleType] || w.roleType)}</td>
-      <td>${statusBadge}${inFlightHtml}</td>
-      <td>${historyBadges || "-"}</td>
-      <td class="num">${w.calls}${w.inFlight ? ` (+${w.inFlight})` : ""}</td>
-      <td class="num">${fmtNum(w.inputTokens)}</td>
-      <td class="num">${fmtNum(w.cacheReadTokens)} <span style="color:var(--tud-muted)">(${(w.cacheHitRate * 100).toFixed(0)}%)</span></td>
-      <td class="num">${fmtNum(w.outputTokens)}</td>
-      <td class="num"><strong>${fmtNum(w.totalTokens)}</strong></td>
-      <td class="num">${fmtDur(w.sumLlmSec)}</td>
-      <td class="num">${w.avgCallSec.toFixed(1)}s / ${w.avgTtftSec.toFixed(1)}s</td>
-      <td class="num"><strong>${w.effectiveOutTokPerSec.toFixed(1)}</strong></td>
-    `;
-    tbody.appendChild(tr);
-  }
-}
-
 function renderCallsTable(data) {
   const tbody = el("callsTable").querySelector("tbody");
   tbody.innerHTML = "";
-  el("callsFilterTag").textContent = selectedWorkerLabel ? t("callsFilterPrefix", selectedWorkerLabel) : "";
+  el("callsFilterTag").textContent = focusedCallFilter ? t("callsFilterPrefix", focusedCallFilter.label) : "";
 
   let calls = data.recentCalls || [];
-  if (selectedWorkerKey) {
-    calls = calls.filter((c) => (c.workerKey || `${c.rootSessionId || data.sessionId}:${c.worker}`) === selectedWorkerKey);
+  if (focusedCallFilter) {
+    if (focusedCallFilter.type === "session") {
+      calls = calls.filter((c) => c.rootSessionId === focusedCallFilter.sessionId);
+    } else if (focusedCallFilter.type === "member") {
+      calls = calls.filter((c) => {
+        const key1 = c.workerKey || "";
+        const key2 = `${c.rootSessionId || data.sessionId}:${c.conversationId || c.worker}`;
+        return key1 === focusedCallFilter.key || key2 === focusedCallFilter.key || c.conversationId === focusedCallFilter.memberId;
+      });
+    }
   }
 
   for (const c of calls.slice(0, 60)) {
@@ -1506,34 +1829,17 @@ function resetTimer() {
   updateLiveBadgeText();
   if (ms > 0) {
     timerId = setInterval(async () => {
+      await loadSessionList();
       await fetchAndRender();
-      if (el("sessionPopover").classList.contains("open")) {
-        await loadSessionList();
-      }
     }, ms);
   }
 }
 
 function closePopovers() {
-  el("sessionPopover").classList.remove("open");
-  el("sessionPickerBtn").setAttribute("aria-expanded", "false");
   el("settingsPopover").classList.remove("open");
   el("settingsBtn").classList.remove("active");
   el("settingsBtn").setAttribute("aria-expanded", "false");
 }
-
-el("sessionPickerBtn").addEventListener("click", (e) => {
-  e.stopPropagation();
-  const pop = el("sessionPopover");
-  const willOpen = !pop.classList.contains("open");
-  closePopovers();
-  if (willOpen) {
-    pop.classList.add("open");
-    el("sessionPickerBtn").setAttribute("aria-expanded", "true");
-    loadSessionList();
-    setTimeout(() => el("sessionSearchInput").focus(), 20);
-  }
-});
 
 el("settingsBtn").addEventListener("click", (e) => {
   e.stopPropagation();
@@ -1547,74 +1853,145 @@ el("settingsBtn").addEventListener("click", (e) => {
   }
 });
 
-el("sessionPopover").addEventListener("click", (e) => e.stopPropagation());
 el("settingsPopover").addEventListener("click", (e) => e.stopPropagation());
-
 document.addEventListener("click", () => closePopovers());
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closePopovers();
 });
 
-el("btnCloseSessionPop").addEventListener("click", closePopovers);
-
-el("sessionSearchInput").addEventListener("input", (e) => {
-  sessionSearch = e.target.value;
-  el("sessionSearchClearBtn").style.display = sessionSearch ? "inline-block" : "none";
-  renderSessionList();
+el("scopeJumpPill").addEventListener("click", () => {
+  el("scopeTableCard").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
-el("sessionSearchClearBtn").addEventListener("click", () => {
-  sessionSearch = "";
-  el("sessionSearchInput").value = "";
-  el("sessionSearchClearBtn").style.display = "none";
-  renderSessionList();
-  el("sessionSearchInput").focus();
+document.querySelectorAll("#scopeViewToggle .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    scopeViewMode = btn.getAttribute("data-view") === "plain" ? "plain" : "tree";
+    updateSegmentedControls();
+    updateScopeSummaryIndicators();
+    renderScopeTable();
+    try {
+      await callServer("save_prefs", { scopeView: scopeViewMode });
+    } catch {
+      // ignore
+    }
+  });
+});
+
+el("btnToggleExpandAll").addEventListener("click", () => {
+  const visible = getFilteredAndSortedSessions();
+  const hasAny = visible.some((s) => expandedSessionIds.has(s.id));
+  if (hasAny) {
+    for (const s of visible) expandedSessionIds.delete(s.id);
+  } else {
+    for (const s of visible) expandedSessionIds.add(s.id);
+  }
+  updateScopeSummaryIndicators();
+  renderScopeTable();
+});
+
+el("scopeSearchInput").addEventListener("input", (e) => {
+  scopeSearch = e.target.value;
+  el("scopeSearchClearBtn").style.display = scopeSearch ? "inline-block" : "none";
+  renderScopeTable();
+});
+
+el("scopeSearchClearBtn").addEventListener("click", () => {
+  scopeSearch = "";
+  el("scopeSearchInput").value = "";
+  el("scopeSearchClearBtn").style.display = "none";
+  renderScopeTable();
+  el("scopeSearchInput").focus();
 });
 
 el("btnAddCustomId").addEventListener("click", () => {
-  const q = sessionSearch.trim();
+  const q = scopeSearch.trim();
   if (!ID_RE.test(q)) return;
   selectedSessionIds.add(q);
-  onSelectionChanged(true);
-  closePopovers();
+  onScopeSelectionChanged(true);
 });
 
-el("btnPickAll").addEventListener("click", () => {
+el("scopeStatusFilter").addEventListener("change", (e) => {
+  scopeStatusFilter = e.target.value;
+  renderScopeTable();
+});
+
+el("scopeRoleFilter").addEventListener("change", (e) => {
+  scopeRoleFilter = e.target.value;
+  renderScopeTable();
+});
+
+function setSort(col) {
+  if (scopeSortBy === col) {
+    scopeSortDir = scopeSortDir === "asc" ? "desc" : "asc";
+  } else {
+    scopeSortBy = col;
+    scopeSortDir = col === "name" ? "asc" : "desc";
+  }
+  el("scopeSortBy").value = scopeSortBy;
+  el("scopeSortDirBtn").innerHTML = scopeSortDir === "asc" ? "&#8593;" : "&#8595;";
+  el("scopeSortDirBtn").title = scopeSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
+  renderScopeTable();
+}
+
+el("scopeSortBy").addEventListener("change", (e) => {
+  scopeSortBy = e.target.value;
+  scopeSortDir = scopeSortBy === "name" ? "asc" : "desc";
+  el("scopeSortDirBtn").innerHTML = scopeSortDir === "asc" ? "&#8593;" : "&#8595;";
+  el("scopeSortDirBtn").title = scopeSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
+  renderScopeTable();
+});
+
+el("scopeSortDirBtn").addEventListener("click", () => {
+  scopeSortDir = scopeSortDir === "asc" ? "desc" : "asc";
+  el("scopeSortDirBtn").innerHTML = scopeSortDir === "asc" ? "&#8593;" : "&#8595;";
+  el("scopeSortDirBtn").title = scopeSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
+  renderScopeTable();
+});
+
+document.querySelectorAll("#scopeTable th.sort-th").forEach((th) => {
+  th.addEventListener("click", () => {
+    const col = th.getAttribute("data-sort");
+    if (col) setSort(col);
+  });
+});
+
+el("chkScopeMaster").addEventListener("change", (e) => {
   const visible = getFilteredAndSortedSessions();
-  for (const s of visible) selectedSessionIds.add(s.id);
-  onSelectionChanged(true);
+  if (e.target.checked) {
+    for (const s of visible) {
+      selectedSessionIds.add(s.id);
+      for (const m of s.members || []) excludedMemberIds.delete(m.id);
+    }
+  } else {
+    for (const s of visible) {
+      selectedSessionIds.delete(s.id);
+      for (const m of s.members || []) excludedMemberIds.delete(m.id);
+    }
+  }
+  onScopeSelectionChanged(true);
 });
 
-el("btnPickCurrent").addEventListener("click", () => {
+el("btnScopePickAll").addEventListener("click", () => {
+  const visible = getFilteredAndSortedSessions();
+  for (const s of visible) {
+    selectedSessionIds.add(s.id);
+    for (const m of s.members || []) excludedMemberIds.delete(m.id);
+  }
+  onScopeSelectionChanged(true);
+});
+
+el("btnScopePickCurrent").addEventListener("click", () => {
   if (!activeRootSessionId) return;
   selectedSessionIds = new Set([activeRootSessionId]);
-  onSelectionChanged(true);
-  closePopovers();
+  excludedMemberIds.clear();
+  expandedSessionIds.add(activeRootSessionId);
+  onScopeSelectionChanged(true);
 });
 
-el("btnPickClear").addEventListener("click", () => {
+el("btnScopePickClear").addEventListener("click", () => {
   selectedSessionIds.clear();
-  onSelectionChanged(true);
-});
-
-el("chkOnlySelected").addEventListener("change", (e) => {
-  onlySelectedFilter = e.target.checked;
-  renderSessionList();
-});
-
-el("sessionSortBy").addEventListener("change", (e) => {
-  sessionSortBy = e.target.value;
-  sessionSortDir = sessionSortBy === "name" ? "asc" : "desc";
-  el("sessionSortDirBtn").innerHTML = sessionSortDir === "asc" ? "&#8593;" : "&#8595;";
-  el("sessionSortDirBtn").title = sessionSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
-  renderSessionList();
-});
-
-el("sessionSortDirBtn").addEventListener("click", () => {
-  sessionSortDir = sessionSortDir === "asc" ? "desc" : "asc";
-  el("sessionSortDirBtn").innerHTML = sessionSortDir === "asc" ? "&#8593;" : "&#8595;";
-  el("sessionSortDirBtn").title = sessionSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
-  renderSessionList();
+  excludedMemberIds.clear();
+  onScopeSelectionChanged(true);
 });
 
 document.querySelectorAll("#themeSegmented .seg-btn").forEach((btn) => {
@@ -1654,6 +2031,14 @@ function applyManualTimeRange() {
 }
 
 el("btnRangeAll").addEventListener("click", () => resetTimeRange(true));
+el("btnRange15m").addEventListener("click", () => setPresetRange(900));
+el("btnRange1h").addEventListener("click", () => setPresetRange(3600));
+el("btnRange6h").addEventListener("click", () => setPresetRange(21600));
+el("btnRange24h").addEventListener("click", () => setPresetRange(86400));
+el("btnRangeCustom").addEventListener("click", () => {
+  timeState.customOpen = !timeState.customOpen;
+  renderTimeToolbar(lastData);
+});
 el("btnZoomIn").addEventListener("click", () => zoomRange(0.5));
 el("btnZoomOut").addEventListener("click", () => zoomRange(2.0));
 el("btnZoomReset").addEventListener("click", () => resetTimeRange(true));
@@ -1665,7 +2050,10 @@ el("rangeEndInput").addEventListener("keydown", (e) => {
   if (e.key === "Enter") applyManualTimeRange();
 });
 
-el("includeSubagents").addEventListener("change", fetchAndRender);
+el("includeSubagents").addEventListener("change", async () => {
+  await loadSessionList();
+  await fetchAndRender();
+});
 el("timelineMetric").addEventListener("change", () => lastData && renderTimelineChart(lastData));
 el("refreshRate").addEventListener("change", resetTimer);
 el("refreshNowBtn").addEventListener("click", async () => {
@@ -1673,12 +2061,9 @@ el("refreshNowBtn").addEventListener("click", async () => {
   await fetchAndRender();
 });
 el("clearWorkerFilterBtn").addEventListener("click", () => {
-  selectedWorkerKey = null;
-  selectedWorkerLabel = null;
-  if (lastData) {
-    renderWorkersTable(lastData);
-    renderCallsTable(lastData);
-  }
+  focusedCallFilter = null;
+  renderScopeTable();
+  if (lastData) renderCallsTable(lastData);
 });
 
 function applyHostContext(ctx) {
@@ -1702,14 +2087,16 @@ function applyToolOpenArgs(payload) {
   if (typeof payload.includeSubagents === "boolean") {
     el("includeSubagents").checked = payload.includeSubagents;
   }
+  excludedMemberIds.clear();
   if (payload.all && lastSessions.length > 0) {
     selectedSessionIds = new Set(lastSessions.map((s) => s.id));
   } else if (Array.isArray(payload.selectedSessionIds) && payload.selectedSessionIds.length > 0) {
     selectedSessionIds = new Set(payload.selectedSessionIds);
     activeRootSessionId = payload.selectedSessionIds[0];
+    expandedSessionIds.add(activeRootSessionId);
   }
-  updatePickerTrigger();
-  renderSessionList();
+  updateScopeSummaryIndicators();
+  renderScopeTable();
   return true;
 }
 
@@ -1726,7 +2113,7 @@ app.ontoolresult = (result) => {
   const sc = result?.structuredContent;
   if (sc && applyToolOpenArgs(sc) && initialized) {
     resetTimeRange(false);
-    fetchAndRender();
+    loadSessionList().then(() => fetchAndRender());
   }
 };
 
@@ -1745,6 +2132,9 @@ async function init() {
     if (prefs?.theme && ["auto", "dark", "light"].includes(prefs.theme)) {
       themePref = prefs.theme;
     }
+    if (prefs?.scopeView && ["tree", "plain"].includes(prefs.scopeView)) {
+      scopeViewMode = prefs.scopeView;
+    }
   } catch {
     // ignore preference load errors
   }
@@ -1755,6 +2145,7 @@ async function init() {
   if (!toolSelectionApplied && selectedSessionIds.size === 0 && lastSessions[0]?.id) {
     selectedSessionIds = new Set([lastSessions[0].id]);
     activeRootSessionId = lastSessions[0].id;
+    expandedSessionIds.add(lastSessions[0].id);
   }
 
   initialized = true;

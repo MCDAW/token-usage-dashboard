@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 
 export const VALID_LANGS = new Set(["auto", "zh", "en"]);
 export const VALID_THEMES = new Set(["auto", "dark", "light"]);
+export const VALID_SCOPE_VIEWS = new Set(["tree", "plain"]);
 export const ID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
 
 const SUBAGENT_NAMES = new Set(["browser", "research"]);
@@ -24,14 +25,17 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
 
   function readPrefs() {
     try {
-      if (!fs.existsSync(prefsPath)) return { lang: "auto", theme: "auto" };
+      if (!fs.existsSync(prefsPath)) {
+        return { lang: "auto", theme: "auto", scopeView: "tree" };
+      }
       const parsed = JSON.parse(fs.readFileSync(prefsPath, "utf8"));
       return {
         lang: VALID_LANGS.has(parsed?.lang) ? parsed.lang : "auto",
         theme: VALID_THEMES.has(parsed?.theme) ? parsed.theme : "auto",
+        scopeView: VALID_SCOPE_VIEWS.has(parsed?.scopeView) ? parsed.scopeView : "tree",
       };
     } catch {
-      return { lang: "auto", theme: "auto" };
+      return { lang: "auto", theme: "auto", scopeView: "tree" };
     }
   }
 
@@ -42,6 +46,9 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     }
     if (patch && VALID_THEMES.has(patch.theme)) {
       next.theme = patch.theme;
+    }
+    if (patch && VALID_SCOPE_VIEWS.has(patch.scopeView)) {
+      next.scopeView = patch.scopeView;
     }
     try {
       fs.mkdirSync(path.dirname(prefsPath), { recursive: true });
@@ -486,7 +493,93 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return Number.isFinite(ms) ? ms / 1000 : null;
   }
 
-  function listRootSessions() {
+  function resolveTimeWindow(options = {}, nowSec = Date.now() / 1000) {
+    if (!options || typeof options !== "object") return null;
+    const windowSec = Number(options.windowSec);
+    if (Number.isFinite(windowSec) && windowSec > 0) {
+      return { startTs: nowSec - windowSec, endTs: nowSec, windowSec };
+    }
+    const startTs = Number(options.startTs);
+    const endTs = Number(options.endTs);
+    if (Number.isFinite(startTs) && Number.isFinite(endTs) && endTs > startTs) {
+      return { startTs, endTs, windowSec: null };
+    }
+    return null;
+  }
+
+  function filterCallsByWindow(calls, win, nowSec) {
+    if (!win) return calls;
+    return calls.filter((c) => {
+      if (c.inFlight) {
+        const start = c.created || nowSec;
+        return start <= win.endTs && nowSec >= win.startTs;
+      }
+      const ts = c.created || c.completed;
+      return ts != null && ts >= win.startTs && ts <= win.endTs;
+    });
+  }
+
+  function detectBursts(calls, gapSec = 1800) {
+    const times = [];
+    for (const c of calls) {
+      if (c.inFlight) continue;
+      const ts = c.created || c.completed;
+      if (ts != null) times.push(ts);
+    }
+    if (times.length === 0) return [];
+    times.sort((a, b) => a - b);
+    const bursts = [];
+    let cur = { start: times[0], end: times[0], count: 1 };
+    for (let i = 1; i < times.length; i++) {
+      const ts = times[i];
+      if (ts - cur.end > gapSec) {
+        bursts.push(cur);
+        cur = { start: ts, end: ts, count: 1 };
+      } else {
+        cur.end = ts;
+        cur.count++;
+      }
+    }
+    bursts.push(cur);
+    return bursts;
+  }
+
+  function classifyMember(member) {
+    const isRoot = member.depth === 0;
+    const rawName = member.row?.agent_name || "";
+    const name = isRoot ? "coordinator" : rawName || member.id.slice(0, 8);
+    const roleType = isRoot
+      ? "coordinator"
+      : SUBAGENT_NAMES.has(name)
+        ? "subagent"
+        : "swarm_worker";
+    return { isRoot, name, roleType };
+  }
+
+  function summarizeCompactModels(calls, nowSec) {
+    const byM = new Map();
+    for (const c of calls) {
+      if (!byM.has(c.model)) byM.set(c.model, []);
+      byM.get(c.model).push(c);
+    }
+    return [...byM.entries()]
+      .map(([model, list]) => {
+        const s = summarizeCalls(list, nowSec);
+        return {
+          model,
+          calls: s.calls,
+          inFlight: s.inFlight,
+          firstTs: s.firstTs,
+          effectiveOutTokPerSec: s.effectiveOutTokPerSec,
+        };
+      })
+      .sort((a, b) => (a.firstTs || 0) - (b.firstTs || 0));
+  }
+
+  function listRootSessions(options = {}) {
+    const nowSec = Date.now() / 1000;
+    const includeSubagents = options?.includeSubagents !== false;
+    const win = resolveTimeWindow(options, nowSec);
     const { allRows, parentEdges } = readSummaryGraph();
     if (allRows.length === 0) return [];
 
@@ -499,35 +592,89 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       .slice(0, 100);
 
     return roots.map((r) => {
-      const family = traverseFamily(r.conversation_id, byId, childrenOf);
+      const rootId = r.conversation_id;
+      const family = traverseFamily(rootId, byId, childrenOf);
       let familySteps = 0;
-      let familyTokens = 0;
+      let allTimeTokens = 0;
       let dbBytes = 0;
       let activeCount = 0;
       let createdTs = null;
       let updatedTs = parseSqliteTimeSec(r.last_modified_time);
 
+      const members = [];
+      const rootCallsInWin = [];
+
       for (const m of family) {
-        familySteps += m.row?.step_count || 0;
-        if (m.row?.status === "CASCADE_RUN_STATUS_RUNNING" && !m.row?.killed) {
-          activeCount++;
-        }
+        const { isRoot, name, roleType } = classifyMember(m);
+        const stepCount = m.row?.step_count || 0;
+        familySteps += stepCount;
+        const isRunningMember =
+          m.row?.status === "CASCADE_RUN_STATUS_RUNNING" && !m.row?.killed;
+        if (isRunningMember) activeCount++;
+
         const modTs = parseSqliteTimeSec(m.row?.last_modified_time);
         if (modTs && (!updatedTs || modTs > updatedTs)) {
           updatedTs = modTs;
         }
-        const convData = loadConversationData(m.id, m.depth === 0);
-        familyTokens += convData.totalTokens;
+
+        const convData = loadConversationData(m.id, isRoot);
         dbBytes += convData.dbBytes;
         if (convData.firstCreatedTs && (!createdTs || convData.firstCreatedTs < createdTs)) {
           createdTs = convData.firstCreatedTs;
         }
+
+        const memberAllCalls = convData.calls.map((c) => ({
+          ...c,
+          elapsedSec:
+            c.inFlight && c.created ? Math.max(0, nowSec - c.created) : c.elapsedSec,
+        }));
+        const allStats = summarizeCalls(memberAllCalls, nowSec);
+        const filteredCalls = filterCallsByWindow(memberAllCalls, win, nowSec);
+        const winStats = summarizeCalls(filteredCalls, nowSec);
+        const inFlight = filteredCalls.find((c) => c.inFlight) || null;
+        const modelBreakdown = summarizeCompactModels(filteredCalls, nowSec);
+
+        const includedInScope = includeSubagents || roleType !== "subagent";
+        if (includedInScope) {
+          allTimeTokens += convData.totalTokens;
+          rootCallsInWin.push(...filteredCalls);
+        }
+
+        members.push({
+          id: m.id,
+          rootSessionId: rootId,
+          name,
+          workerKey: `${rootId}:${m.id}`,
+          roleType,
+          depth: m.depth,
+          parentId: m.parentId,
+          status: m.row?.status || "UNKNOWN",
+          killed: Boolean(m.row?.killed),
+          notFullyIdle: Boolean(m.row?.not_fully_idle),
+          stepCount: stepCount || convData.stepRows,
+          inFlightCall: inFlight
+            ? {
+                step: inFlight.step,
+                model: inFlight.model,
+                created: inFlight.created,
+                elapsedSec: inFlight.elapsedSec,
+              }
+            : null,
+          ...winStats,
+          allTimeTokens: allStats.totalTokens,
+          allTimeCalls: allStats.calls,
+          modelsUsed: modelBreakdown.map((x) => x.model),
+          modelBreakdown,
+        });
       }
 
       if (!createdTs) createdTs = updatedTs;
+      const rootWinStats = summarizeCalls(rootCallsInWin, nowSec);
+      const rootModelBreakdown = summarizeCompactModels(rootCallsInWin, nowSec);
+      const rootInFlight = rootCallsInWin.find((c) => c.inFlight) || null;
 
       return {
-        id: r.conversation_id,
+        id: rootId,
         title: r.title || "",
         status: r.status || "UNKNOWN",
         stepCount: r.step_count || 0,
@@ -535,12 +682,25 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         memberCount: family.length,
         activeCount,
         familySteps,
-        familyTokens,
+        familyTokens: rootWinStats.totalTokens,
+        allTimeTokens,
         dbBytes,
         createdTs,
         createdTime: createdTs ? new Date(createdTs * 1000).toISOString() : null,
         updatedTs,
         lastModifiedTime: r.last_modified_time || null,
+        inFlightCall: rootInFlight
+          ? {
+              step: rootInFlight.step,
+              model: rootInFlight.model,
+              created: rootInFlight.created,
+              elapsedSec: rootInFlight.elapsedSec,
+            }
+          : null,
+        ...rootWinStats,
+        modelsUsed: rootModelBreakdown.map((x) => x.model),
+        modelBreakdown: rootModelBreakdown,
+        members,
       };
     });
   }
@@ -644,13 +804,28 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     };
   }
 
-  function collectMultiSessionMetrics(rootIds, includeSubagents = true) {
+  function collectMultiSessionMetrics(rootIds, options = true) {
+    const opts =
+      typeof options === "boolean"
+        ? { includeSubagents: options }
+        : options && typeof options === "object"
+          ? options
+          : {};
+    const includeSubagents = opts.includeSubagents !== false;
+    const excludeSet = new Set(
+      Array.isArray(opts.excludeMemberIds)
+        ? opts.excludeMemberIds.map((x) => String(x || "").trim()).filter(Boolean)
+        : []
+    );
+
     const nowSec = Date.now() / 1000;
+    const win = resolveTimeWindow(opts, nowSec);
     const { allRows, parentEdges } = readSummaryGraph();
     const { byId, childrenOf } = buildGraphIndexes(allRows, parentEdges);
     const modelEnumMap = discoveredModelEnumMap;
 
     const rawMembers = [];
+    const unfilteredCalls = [];
     const allCalls = [];
     const seenConvIds = new Set();
     const selectedSessions = [];
@@ -674,22 +849,15 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         sessionMembers++;
 
         const id = member.id;
-        const isRoot = member.depth === 0;
-        const rawName = member.row?.agent_name || "";
-        const name = isRoot ? "coordinator" : rawName || id.slice(0, 8);
-        const workerKey = `${rootId}:${name}`;
-        const roleType = isRoot
-          ? "coordinator"
-          : SUBAGENT_NAMES.has(name)
-            ? "subagent"
-            : "swarm_worker";
+        const { isRoot, name, roleType } = classifyMember(member);
+        const workerKey = `${rootId}:${id}`;
 
         const convData = loadConversationData(id, isRoot, modelEnumMap);
         if (rootIds.length === 1 && isRoot) {
           rootEvents = convData.events;
         }
 
-        const memberCalls = convData.calls.map((c) => {
+        const rawMemberCalls = convData.calls.map((c) => {
           const elapsedSec =
             c.inFlight && c.created ? Math.max(0, nowSec - c.created) : c.elapsedSec;
           return {
@@ -703,20 +871,25 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           };
         });
 
-        if (roleType === "swarm_worker") {
-          for (const c of memberCalls) {
-            if (c.created) {
-              const prev = firstWorkerSpawnByRoot.get(rootId);
-              if (!prev || c.created < prev) {
-                firstWorkerSpawnByRoot.set(rootId, c.created);
+        const winMemberCalls = filterCallsByWindow(rawMemberCalls, win, nowSec);
+        const isIncluded = (includeSubagents || roleType !== "subagent") && !excludeSet.has(id);
+
+        if (isIncluded) {
+          unfilteredCalls.push(...rawMemberCalls);
+          allCalls.push(...winMemberCalls);
+          for (const c of winMemberCalls) {
+            if (!c.inFlight) sessionTokens += c.totalTokens;
+          }
+          if (roleType === "swarm_worker") {
+            for (const c of winMemberCalls) {
+              if (c.created) {
+                const prev = firstWorkerSpawnByRoot.get(rootId);
+                if (!prev || c.created < prev) {
+                  firstWorkerSpawnByRoot.set(rootId, c.created);
+                }
               }
             }
           }
-        }
-
-        if (includeSubagents || roleType !== "subagent") {
-          sessionTokens += convData.totalTokens;
-          allCalls.push(...memberCalls);
         }
 
         rawMembers.push({
@@ -733,7 +906,8 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           notFullyIdle: Boolean(member.row?.not_fully_idle),
           stepCount: member.row?.step_count || convData.stepRows,
           lastModifiedTime: member.row?.last_modified_time || null,
-          calls: memberCalls,
+          excluded: excludeSet.has(id),
+          calls: winMemberCalls,
         });
       }
 
@@ -747,21 +921,42 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     }
 
     const filteredMembers = rawMembers.filter(
-      (m) => includeSubagents || m.roleType !== "subagent"
+      (m) => (includeSubagents || m.roleType !== "subagent") && !m.excluded
     );
+
+    const fullCompletedTimes = [];
+    for (const c of unfilteredCalls) {
+      if (c.inFlight) continue;
+      const ts = c.created || c.completed;
+      if (ts != null) fullCompletedTimes.push(ts);
+    }
+    fullCompletedTimes.sort((a, b) => a - b);
+    let fullBounds = null;
+    if (fullCompletedTimes.length > 0) {
+      let minTs = fullCompletedTimes[0];
+      let maxTs = fullCompletedTimes[fullCompletedTimes.length - 1];
+      if (maxTs <= minTs) {
+        minTs -= 30;
+        maxTs += 30;
+      }
+      fullBounds = { minTs, maxTs };
+    }
+    const fullCallCount = fullCompletedTimes.length;
+    const fullBursts = detectBursts(unfilteredCalls, 1800);
 
     const summaryAll = summarizeCalls(allCalls, nowSec);
     const swarmCalls = allCalls.filter((c) => c.roleType !== "subagent");
     const summarySwarmOnly = summarizeCalls(swarmCalls, nowSec);
 
+    const burnRefSec = win ? Math.min(nowSec, win.endTs) : nowSec;
     const windowSec = 180;
-    const cutoff = nowSec - windowSec;
+    const cutoff = burnRefSec - windowSec;
     let recentTotalTokens = 0;
     let recentNonCachedTokens = 0;
     let recentOutputTokens = 0;
     let recentCalls = 0;
     for (const c of allCalls) {
-      if (!c.inFlight && c.completed && c.completed >= cutoff) {
+      if (!c.inFlight && c.completed && c.completed >= cutoff && c.completed <= burnRefSec) {
         recentTotalTokens += c.totalTokens;
         recentNonCachedTokens += c.input + c.output;
         recentOutputTokens += c.output;
@@ -859,46 +1054,6 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       return b.totalTokens - a.totalTokens;
     });
 
-    const buckets = new Map();
-    for (const c of allCalls) {
-      if (c.inFlight) continue;
-      const ts = c.completed || c.created;
-      if (!ts) continue;
-      const bucketTs = Math.floor(ts / 60) * 60;
-      if (!buckets.has(bucketTs)) buckets.set(bucketTs, {});
-      const b = buckets.get(bucketTs);
-      if (!b[c.model]) {
-        b[c.model] = {
-          totalTokens: 0,
-          nonCachedTokens: 0,
-          outputTokens: 0,
-          calls: 0,
-          sumDur: 0,
-        };
-      }
-      b[c.model].totalTokens += c.totalTokens;
-      b[c.model].nonCachedTokens += c.input + c.output;
-      b[c.model].outputTokens += c.output;
-      b[c.model].calls += 1;
-      b[c.model].sumDur += c.dur || 0;
-    }
-
-    const bucketKeys = [...buckets.keys()].sort((a, b) => a - b);
-    const timeline = [];
-    if (bucketKeys.length > 0) {
-      const startB = bucketKeys[0];
-      const endB = bucketKeys[bucketKeys.length - 1];
-      if (endB - startB <= 240 * 60) {
-        for (let t = startB; t <= endB; t += 60) {
-          timeline.push({ ts: t, byModel: buckets.get(t) || {} });
-        }
-      } else {
-        for (const t of bucketKeys) {
-          timeline.push({ ts: t, byModel: buckets.get(t) });
-        }
-      }
-    }
-
     const sortedCalls = [...allCalls].sort((a, b) => {
       if (a.inFlight !== b.inFlight) return a.inFlight ? -1 : 1;
       const ta = a.completed || a.created || 0;
@@ -906,26 +1061,26 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       return tb - ta;
     });
 
+    const isMulti = rootIds.length > 1;
     const callSeries = allCalls
       .filter((c) => !c.inFlight && c.created && c.dur != null)
       .sort((a, b) => a.created - b.created)
-      .map((c) => ({
-        rootSessionId: c.rootSessionId,
-        sessionTitle: c.sessionTitle,
-        worker: c.worker,
-        workerKey: c.workerKey,
-        step: c.step,
-        model: c.model,
-        ts: c.created,
-        dur: Number(c.dur.toFixed(2)),
-        ttft: c.ttft != null ? Number(c.ttft.toFixed(2)) : null,
-        out: c.output,
-        input: c.input,
-        cacheRead: c.cacheRead,
-        outPerSec: c.outPerSec != null ? Number(c.outPerSec.toFixed(1)) : 0,
-      }));
-
-    const isMulti = rootIds.length > 1;
+      .map((c) => {
+        const pt = {
+          ts: Math.round(c.created),
+          dur: Number(c.dur.toFixed(2)),
+          out: c.output,
+          input: c.input,
+          cacheRead: c.cacheRead,
+          outPerSec: c.outPerSec != null ? Number(c.outPerSec.toFixed(1)) : 0,
+          model: c.model,
+          worker: c.worker,
+          step: c.step,
+        };
+        if (c.ttft != null) pt.ttft = Number(c.ttft.toFixed(2));
+        if (isMulti && c.sessionTitle) pt.sessionTitle = c.sessionTitle.slice(0, 32);
+        return pt;
+      });
     const singleMeta = selectedSessions[0] || {};
     const anyRunning =
       activeWorkers > 0 ||
@@ -965,12 +1120,14 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       },
       byModel,
       opusBreakdown,
-      workers,
       inFlightCalls,
-      timeline,
       callSeries,
-      recentCalls: sortedCalls.slice(0, 80),
+      recentCalls: sortedCalls.slice(0, 60),
       events: rootEvents,
+      fullBounds,
+      fullCallCount,
+      fullBursts,
+      appliedRange: win,
     };
   }
 

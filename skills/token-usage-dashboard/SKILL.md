@@ -17,13 +17,16 @@ Use the `token-usage-dashboard` MCP App tools to open the interactive telemetry 
      - `includeSubagents` (boolean, default `true`): Include descendant subagents and swarm workers.
    - Always invoke with `{}` when the user simply asks to open or check the token dashboard so it opens on the most recent active session.
 
-2. **`list_sessions`** — Lists local root Antigravity sessions with workspace titles, timestamps, and user display preferences.
+2. **`list_sessions`** — Lists local root Antigravity sessions with nested member rollups, workspace titles, timestamps, and user display preferences.
+   - Optional arguments: `includeSubagents`, `windowSec`, `startTs`, `endTs`.
 
-3. **`get_session_metrics`** — Returns compact structured metrics (summary KPIs, cache hit rate, model breakdown, per-worker rollups, in-flight calls, time-series buckets, and recent LLM calls) for text analysis without opening the UI.
+3. **`get_session_metrics`** — Returns compact structured metrics (summary KPIs, cache hit rate, model breakdown, in-flight calls, time-series call points, detected bursts, and recent LLM calls) for text analysis without opening the UI.
    - Optional arguments:
      - `id` (string): Single session UUID.
      - `ids` (string): Comma-separated session UUIDs or `"all"`.
      - `includeSubagents` (boolean, default `true`).
+     - `excludeMemberIds` (string[]): Child member conversation IDs to exclude.
+     - `windowSec` (number) / `startTs` & `endTs` (number): Global time frame filter.
 
 ## Recommended Workflow
 

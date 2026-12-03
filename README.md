@@ -19,11 +19,11 @@ Real-time **MCP App** observability dashboard for **Antigravity** sessions, suba
 ## Highlights
 
 - **Interactive Antigravity MCP App (`aux_pane` & `global`)** — Renders natively inside Antigravity's side pane or fullscreen view via `ui://token-usage-dashboard/app.html` (`@modelcontextprotocol/ext-apps`), bundled into zero-runtime-dependency `dist/` artifacts.
-- **Multi-Session Aggregation Picker** — Inspect one session, select arbitrary sessions, or click **All** to aggregate telemetry across workspaces. Supports real-time keyword filtering (by title or UUID), 6 sort modes (Updated, Created, Tokens, Calls, Steps, Title), and toggleable **Include pre-research subagents**.
-- **Real-Time KPIs & In-Flight Telemetry** — Monitor total tokens, cache hit rate, non-cached tokens, output & thinking breakdown, 3-minute rolling burn rate (`tok/min`), active swarm workers, and live pulsing `IN-FLIGHT` LLM calls.
-- **Adaptive Timeline & Latency Scatter Charts** — Auto-detects sparse activity bursts with one-click **Burst** jump pills, supports drag-brush horizontal zoom, `Ctrl/⌘ + wheel` zoom, exact HH:MM / HH:MM:SS range inputs, and rich per-call tooltips (TTFT, duration, `tok/s`, input, cache read, output).
-- **Model & Swarm Worker Breakdown** — Compare model throughput (effective vs. streaming `tok/s`, median & P90 latency, median TTFT) and click any worker row to filter recent LLM calls in place.
-- **Theme & Bilingual UI** — Automatically follows your Antigravity host theme and locale, with manual overrides (`Auto / Dark / Light` and `Auto / EN / 中文`) persisted locally.
+- **Global Top Time Frame Selector** — Filter the entire dashboard at once (`All` / `Last 15m` / `Last 1h` / `Last 6h` / `Last 24h` / `Custom` date-time inputs), jump directly to auto-detected activity **Bursts**, or drag-brush / `Ctrl+wheel` zoom on charts while keeping all sessions visible below for selection.
+- **Adaptive Timeline, Latency Scatter & Model Comparison** — View stacked Token Burn trends alongside Per-Call Duration Scatter plots, with **Model Latency, Token & Throughput Comparison** directly below (comparing effective vs. streaming `tok/s`, median & P90 latency, and median TTFT across the active window).
+- **Multi-Selectable Tiered / Plain Scope Table (`Tree` vs `Plain`)** — Unified **Sessions & Workers Scope** table with live keyword search, status & role filters, 8 sort modes (via dropdown or clickable column headers), tri-state parent/member checkboxes, quick `Only` / `All` / `Current` / `Clear` actions, and one-click row focus to filter the live LLM call stream below.
+- **Real-Time KPIs & In-Flight Telemetry** — Monitor total tokens, cache hit rate, non-cached tokens, output & thinking breakdown, 3-minute rolling burn rate (`tok/min`), active workers, and live pulsing `IN-FLIGHT` LLM calls.
+- **Theme & Bilingual UI** — Automatically follows your Antigravity host theme and locale, with manual overrides (`Auto / Dark / Light` and `Auto / EN / 中文`) and preferred scope view (`Tree / Plain`) persisted locally.
 
 ## Installation
 
@@ -57,9 +57,9 @@ Antigravity invokes `open_token_dashboard` to open the interactive MCP App in th
 | Tool | Visibility | Description |
 | :--- | :--- | :--- |
 | `open_token_dashboard` | Model + App | Opens the MCP App (`aux_pane` / `global`). Supports optional `sessionId`, `sessionIds`, `all`, and `includeSubagents`. |
-| `list_sessions` | Model + App | Lists local root Antigravity sessions with workspace titles, timestamps, family counts, and token totals. |
-| `get_session_metrics` | Model + App | Returns structured KPIs, model comparisons, worker rollups, timeline buckets, and recent call telemetry. |
-| `get_prefs` / `save_prefs` | App only | Reads and persists user UI preferences (`lang`, `theme`) inside `${PLUGIN_DATA}/prefs.json`. |
+| `list_sessions` | Model + App | Lists local root Antigravity sessions and nested member rollups, supporting optional `windowSec` or `startTs`/`endTs`. |
+| `get_session_metrics` | Model + App | Returns structured KPIs, model comparisons, timeline call series, bursts, and recent call telemetry (supports `excludeMemberIds`, `windowSec`, `startTs`/`endTs`). |
+| `get_prefs` / `save_prefs` | App only | Reads and persists user UI preferences (`lang`, `theme`, `scopeView`) inside `${PLUGIN_DATA}/prefs.json`. |
 
 ## Privacy & Local-Only Telemetry
 
