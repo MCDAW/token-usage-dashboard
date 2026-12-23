@@ -125,13 +125,56 @@ const TOOLS = [
         },
         startTs: {
           type: "number",
+          description: "Optional Unix start timestamp in seconds (if endTs omitted, runs live through now).",
+        },
+        endTs: {
+          type: "number",
+          description: "Optional Unix end timestamp in seconds.",
+        },
+        onlyActiveInWindow: {
+          type: "boolean",
+          description: "When true and a time window is specified, return only sessions and members with calls in that window.",
+        },
+      },
+    },
+  },
+  {
+    name: "get_member_calls",
+    title: "Get Member LLM Calls",
+    description:
+      "Fetch live and recent LLM calls for a single session member inside the active time window (for inline Tier-3 tree expansion).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        conversationId: {
+          type: "string",
+          description: "Conversation ID of the member (coordinator, swarm worker, or subagent).",
+        },
+        rootSessionId: {
+          type: "string",
+          description: "Optional root session ID.",
+        },
+        windowSec: {
+          type: "number",
+          description: "Optional trailing time window in seconds.",
+        },
+        startTs: {
+          type: "number",
           description: "Optional Unix start timestamp in seconds.",
         },
         endTs: {
           type: "number",
           description: "Optional Unix end timestamp in seconds.",
         },
+        limit: {
+          type: "number",
+          description: "Maximum calls to return (default 30, max 250).",
+        },
       },
+      required: ["conversationId"],
+    },
+    _meta: {
+      ui: { visibility: ["app"] },
     },
   },
   {
@@ -168,7 +211,7 @@ const TOOLS = [
         },
         startTs: {
           type: "number",
-          description: "Optional Unix start timestamp in seconds.",
+          description: "Optional Unix start timestamp in seconds (if endTs omitted, runs live through now).",
         },
         endTs: {
           type: "number",
@@ -199,6 +242,7 @@ const TOOLS = [
         lang: { type: "string", enum: ["auto", "zh", "en"] },
         theme: { type: "string", enum: ["auto", "dark", "light"] },
         scopeView: { type: "string", enum: ["tree", "plain"] },
+        autoAddNew: { type: "boolean" },
       },
     },
     _meta: {
@@ -210,7 +254,7 @@ const TOOLS = [
 const server = new Server(
   {
     name: "token-usage-dashboard",
-    version: "2.1.0",
+    version: "2.2.0",
   },
   {
     capabilities: {
@@ -295,6 +339,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         windowSec: args.windowSec,
         startTs: args.startTs,
         endTs: args.endTs,
+        onlyActiveInWindow: args.onlyActiveInWindow === true,
       });
       const prefs = telemetry.readPrefs();
       const defaultSession = sessions[0]?.id || "";
@@ -310,6 +355,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         defaultSession,
         prefs,
       });
+    }
+
+    if (name === "get_member_calls") {
+      const res = telemetry.getMemberCalls({
+        conversationId: args.conversationId,
+        rootSessionId: args.rootSessionId,
+        windowSec: args.windowSec,
+        startTs: args.startTs,
+        endTs: args.endTs,
+        limit: args.limit,
+      });
+      if (res.error) return errorToolResult(res.error);
+      return jsonToolResult(`${res.calls.length} / ${res.totalInWindow} calls`, res);
     }
 
     if (name === "get_session_metrics") {
@@ -343,10 +401,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       if (args.scopeView !== undefined && !VALID_SCOPE_VIEWS.has(args.scopeView)) {
         return errorToolResult("Invalid scopeView; expected tree or plain");
       }
+      if (args.autoAddNew !== undefined && typeof args.autoAddNew !== "boolean") {
+        return errorToolResult("Invalid autoAddNew; expected boolean");
+      }
       const prefs = telemetry.writePrefs({
         lang: args.lang,
         theme: args.theme,
         scopeView: args.scopeView,
+        autoAddNew: args.autoAddNew,
       });
       return jsonToolResult(JSON.stringify({ ok: true, prefs }), { ok: true, prefs });
     }

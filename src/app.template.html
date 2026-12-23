@@ -12,6 +12,7 @@
       --tud-surface-2: #182032;
       --tud-surface-elev: #151c2c;
       --tud-surface-child: rgba(15, 23, 42, 0.55);
+      --tud-surface-call: rgba(11, 15, 23, 0.65);
       --tud-border: #253047;
       --tud-border-soft: rgba(37, 48, 71, 0.55);
       --tud-text: #e6edf7;
@@ -25,9 +26,8 @@
       --tud-bar-bg: #1e293b;
       --tud-hover-bg: rgba(56, 189, 248, 0.08);
       --tud-selected-bg: rgba(56, 189, 248, 0.13);
-      --tud-focused-bg: rgba(56, 189, 248, 0.20);
       --tud-tooltip-bg: rgba(11, 15, 23, 0.96);
-      --tud-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --tud-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
       --tud-badge-opus-fg: #fbbf24;
       --tud-badge-xhigh-fg: #d8b4fe;
       --tud-badge-high-fg: #67e8f9;
@@ -44,8 +44,9 @@
       --tud-surface-2: #f1f5f9;
       --tud-surface-elev: #ffffff;
       --tud-surface-child: #f8fafc;
+      --tud-surface-call: #f1f5f9;
       --tud-border: #cbd5e1;
-      --tud-border-soft: rgba(148, 163, 184, 0.4);
+      --tud-border-soft: rgba(148, 163, 184, 0.42);
       --tud-text: #0f172a;
       --tud-muted: #475569;
       --tud-accent: #0284c7;
@@ -57,9 +58,8 @@
       --tud-bar-bg: #e2e8f0;
       --tud-hover-bg: rgba(2, 132, 199, 0.07);
       --tud-selected-bg: rgba(2, 132, 199, 0.11);
-      --tud-focused-bg: rgba(2, 132, 199, 0.17);
       --tud-tooltip-bg: rgba(255, 255, 255, 0.98);
-      --tud-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      --tud-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
       --tud-badge-opus-fg: #b45309;
       --tud-badge-xhigh-fg: #6d28d9;
       --tud-badge-high-fg: #0e7490;
@@ -75,48 +75,48 @@
       background: var(--tud-bg) !important;
       color: var(--tud-text) !important;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      font-size: 13.5px;
-      line-height: 1.48;
+      font-size: 12.5px;
+      line-height: 1.4;
       -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 1520px;
+      max-width: 1560px;
       margin: 0 auto;
-      padding: 14px 16px 40px;
+      padding: 8px 10px 24px;
     }
 
-    /* Header */
+    /* Compact Header */
     .header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
       background: var(--tud-surface);
       border: 1px solid var(--tud-border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      margin-bottom: 10px;
+      border-radius: 10px;
+      padding: 7px 11px;
+      margin-bottom: 8px;
       position: relative;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
-      flex: 1 1 260px;
+      flex: 1 1 200px;
     }
 
     .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
+      gap: 5px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
+      font-size: 10.5px;
+      font-weight: 700;
       white-space: nowrap;
       background: rgba(52, 211, 153, 0.14);
       color: var(--tud-green);
@@ -130,8 +130,8 @@
     }
 
     .dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--tud-green);
       animation: pulse 1.6s infinite;
@@ -151,7 +151,7 @@
 
     .title-wrap h1 {
       margin: 0;
-      font-size: 15.5px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--tud-text);
       overflow: hidden;
@@ -160,7 +160,7 @@
     }
 
     .title-wrap .subtitle {
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--tud-muted);
       font-family: var(--tud-font-mono);
       overflow: hidden;
@@ -172,7 +172,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       position: relative;
     }
 
@@ -180,9 +180,9 @@
       background: var(--tud-surface-2);
       color: var(--tud-text);
       border: 1px solid var(--tud-border);
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 12.5px;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
       outline: none;
     }
 
@@ -198,7 +198,7 @@
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
     }
 
     button:hover {
@@ -216,8 +216,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 30px;
+      width: 28px;
+      height: 26px;
       padding: 0;
     }
 
@@ -230,26 +230,26 @@
     .scope-jump-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      height: 30px;
-      padding: 0 10px;
-      font-size: 12px;
+      gap: 5px;
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11.5px;
       background: var(--tud-surface-2);
       border: 1px solid var(--tud-border);
-      border-radius: 8px;
+      border-radius: 7px;
       color: var(--tud-text);
     }
 
     .scope-jump-count {
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10px;
       font-family: var(--tud-font-mono);
       background: rgba(56, 189, 248, 0.16);
       color: var(--tud-accent);
     }
 
-    /* Popover Shared */
+    /* Settings Popover */
     .popover-wrap {
       position: relative;
       display: inline-block;
@@ -262,57 +262,51 @@
       z-index: 500;
       background: var(--tud-surface-elev);
       border: 1px solid var(--tud-border);
-      border-radius: 12px;
+      border-radius: 10px;
       box-shadow: var(--tud-shadow);
       display: none;
     }
 
     .popover.open { display: block; }
 
-    /* Settings Popover */
     .settings-popover {
-      width: min(300px, calc(100vw - 32px));
-      padding: 12px 14px;
+      width: min(290px, calc(100vw - 24px));
+      padding: 10px 12px;
     }
 
-    .settings-group {
-      margin-bottom: 12px;
-    }
-
-    .settings-group:last-child {
-      margin-bottom: 0;
-    }
+    .settings-group { margin-bottom: 10px; }
+    .settings-group:last-child { margin-bottom: 0; }
 
     .settings-label {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--tud-muted);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .segmented {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
+      gap: 3px;
       background: var(--tud-surface);
       border: 1px solid var(--tud-border);
-      border-radius: 8px;
-      padding: 3px;
+      border-radius: 7px;
+      padding: 2px;
     }
 
     .segmented.segmented-2 {
       grid-template-columns: repeat(2, 1fr);
-      min-width: 148px;
+      min-width: 126px;
     }
 
     .seg-btn {
       background: transparent;
       border: 1px solid transparent;
       color: var(--tud-muted);
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11.5px;
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 11px;
       font-weight: 600;
       text-align: center;
       white-space: nowrap;
@@ -334,7 +328,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--tud-text);
       cursor: pointer;
       user-select: none;
@@ -345,16 +339,16 @@
       cursor: pointer;
     }
 
-    /* Top Global Time Toolbar */
+    /* Compact Global Top Time Toolbar */
     .time-toolbar {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       background: var(--tud-surface);
       border: 1px solid var(--tud-border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
     }
 
     .time-main-row {
@@ -362,16 +356,15 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px 10px;
     }
 
     .time-sub-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 8px;
+      gap: 6px;
+      padding-top: 6px;
       border-top: 1px solid var(--tud-border-soft);
     }
 
@@ -379,26 +372,28 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .time-toolbar-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--tud-muted);
       margin-right: 2px;
+      white-space: nowrap;
     }
 
     .chip-btn {
       background: var(--tud-surface-2);
       color: var(--tud-text);
       border: 1px solid var(--tud-border);
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 11.5px;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11px;
       font-weight: 600;
       font-family: var(--tud-font-mono);
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .chip-btn:hover {
@@ -412,16 +407,6 @@
       color: var(--tud-accent);
     }
 
-    .chip-btn.burst {
-      border-color: rgba(245, 158, 11, 0.45);
-      color: var(--tud-badge-opus-fg);
-    }
-
-    .chip-btn.burst.active {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: var(--tud-amber);
-    }
-
     .time-inputs {
       display: flex;
       flex-wrap: wrap;
@@ -433,9 +418,9 @@
       background: var(--tud-surface-2);
       color: var(--tud-text);
       border: 1px solid var(--tud-border);
-      border-radius: 7px;
-      padding: 4px 7px;
-      font-size: 11.5px;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11px;
       font-family: var(--tud-font-mono);
       outline: none;
     }
@@ -445,53 +430,81 @@
     }
 
     .range-summary {
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-family: var(--tud-font-mono);
       color: var(--tud-muted);
+      white-space: nowrap;
     }
 
-    /* KPIs & Cards */
+    /* Compact KPIs */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 620px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .kpi-card {
       background: var(--tud-surface);
       border: 1px solid var(--tud-border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-width: 0;
     }
 
     .kpi-label {
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--tud-muted);
-      margin-bottom: 5px;
+      margin-bottom: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .kpi-value {
-      font-size: 21px;
+      font-size: 17.5px;
       font-weight: 700;
       color: var(--tud-text);
       font-family: var(--tud-font-mono);
-      letter-spacing: -0.4px;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .kpi-sub {
-      margin-top: 5px;
-      font-size: 11px;
+      margin-top: 3px;
+      font-size: 10px;
       color: var(--tud-muted);
       font-family: var(--tud-font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Side-by-side Charts (stays 2-column down to 520px aux_pane!) */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .charts-grid { grid-template-columns: 1fr; }
     }
 
     .card {
       background: var(--tud-surface);
       border: 1px solid var(--tud-border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      min-width: 0;
     }
 
     .card-header {
@@ -499,26 +512,26 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 6px;
     }
 
     .card-title-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .card-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--tud-text);
       margin: 0;
     }
 
     .card-note {
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--tud-muted);
     }
 
@@ -526,21 +539,50 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .mini-btn {
-      padding: 4px 8px;
-      font-size: 11.5px;
+      padding: 3px 7px;
+      font-size: 11px;
       border-radius: 6px;
+      white-space: nowrap;
     }
 
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 175px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--tud-muted);
+      margin-top: 2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    /* Tables */
     .table-wrap { overflow-x: auto; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--tud-text);
     }
 
@@ -548,7 +590,7 @@
       text-align: left;
       color: var(--tud-muted);
       font-weight: 600;
-      padding: 7px 9px;
+      padding: 5px 7px;
       border-bottom: 1px solid var(--tud-border);
       white-space: nowrap;
       user-select: none;
@@ -559,16 +601,11 @@
       transition: color 0.12s;
     }
 
-    th.sort-th:hover {
-      color: var(--tud-text);
-    }
-
-    th.sort-th.sorted {
-      color: var(--tud-accent);
-    }
+    th.sort-th:hover { color: var(--tud-text); }
+    th.sort-th.sorted { color: var(--tud-accent); }
 
     td {
-      padding: 8px 9px;
+      padding: 5.5px 7px;
       border-bottom: 1px solid var(--tud-border-soft);
       white-space: nowrap;
       font-family: var(--tud-font-mono);
@@ -579,89 +616,173 @@
     tr.clickable { cursor: pointer; }
     tr.clickable:hover { background: var(--tud-hover-bg); }
     tr.row-in-scope { background: var(--tud-selected-bg); }
-    tr.row-focused {
-      background: var(--tud-focused-bg);
-      box-shadow: inset 3px 0 0 var(--tud-accent);
-    }
-    tr.row-dimmed td { opacity: 0.56; }
     tr.tree-row-child { background: var(--tud-surface-child); }
     tr.tree-row-child.row-in-scope { background: var(--tud-selected-bg); }
-    tr.tree-row-child.row-focused {
-      background: var(--tud-focused-bg);
-      box-shadow: inset 3px 0 0 var(--tud-accent);
+    tr.tree-row-child:hover { background: var(--tud-hover-bg); }
+    tr.tree-row-call { background: var(--tud-surface-call); }
+    tr.tree-row-call td {
+      padding: 3.5px 7px;
+      font-size: 11px;
+      border-bottom-color: rgba(139, 155, 180, 0.14);
+    }
+    tr.load-more-row td {
+      background: var(--tud-surface-call);
+      padding: 4px 7px;
+      text-align: left;
     }
 
     .num { text-align: right; }
 
-    /* Scope Table Toolbar & Tree UI */
+    /* 1-Click Filter / Sort Pills */
     .scope-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      background: var(--tud-surface-2);
+      border: 1px solid var(--tud-border-soft);
+      border-radius: 8px;
+    }
+
+    .scope-toolbar-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
-      background: var(--tud-surface-2);
-      border: 1px solid var(--tud-border-soft);
-      border-radius: 9px;
-    }
-
-    .scope-toolbar-left,
-    .scope-toolbar-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       gap: 6px;
     }
 
+    .scope-toolbar-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
     .scope-search-box {
-      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 4px;
     }
 
     .scope-search-input {
-      width: min(270px, 60vw);
-      padding: 4px 8px;
-      font-size: 12px;
-      background: var(--tud-surface);
-    }
-
-    .scope-select {
-      padding: 4px 7px;
+      width: min(230px, 55vw);
+      padding: 3px 7px;
       font-size: 11.5px;
-      border-radius: 6px;
       background: var(--tud-surface);
     }
 
+    .pill-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 7px;
+      padding: 2px;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--tud-muted);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      color: var(--tud-text);
+      background: var(--tud-hover-bg);
+      border-color: transparent;
+    }
+
+    .pill-btn.active {
+      background: var(--tud-selected-bg);
+      border-color: var(--tud-accent);
+      color: var(--tud-accent);
+    }
+
+    .pill-sep {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--tud-muted);
+      margin-right: 1px;
+      white-space: nowrap;
+    }
+
+    .auto-add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      background: var(--tud-surface-2);
+      border: 1px solid var(--tud-border);
+      color: var(--tud-muted);
+      white-space: nowrap;
+    }
+
+    .auto-add-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--tud-muted);
+      flex: none;
+    }
+
+    .auto-add-btn.active {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--tud-green);
+    }
+
+    .auto-add-btn.active .auto-add-dot {
+      background: var(--tud-green);
+    }
+
+    /* 3-Tier Tree Hierarchy UI */
     .scope-name-cell {
       display: flex;
       align-items: center;
-      gap: 6px;
-      min-width: 240px;
-      max-width: 390px;
+      gap: 5px;
+      min-width: 210px;
+      max-width: 370px;
     }
 
     .tree-indent {
       display: inline-block;
-      width: 20px;
+      width: 14px;
       flex: none;
       border-left: 1.5px dashed var(--tud-border);
-      height: 16px;
+      height: 14px;
       margin-left: 7px;
+    }
+
+    .tree-indent-2 {
+      display: inline-block;
+      width: 16px;
+      flex: none;
+      border-left: 1.5px dotted var(--tud-border);
+      height: 13px;
+      margin-left: 6px;
     }
 
     .tree-toggle-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       padding: 0;
-      border-radius: 5px;
-      font-size: 11px;
+      border-radius: 4px;
+      font-size: 10px;
       background: transparent;
       border: 1px solid transparent;
       color: var(--tud-muted);
@@ -676,15 +797,22 @@
 
     .tree-spacer {
       display: inline-block;
-      width: 20px;
+      width: 18px;
       flex: none;
+    }
+
+    .call-step-tag {
+      font-family: var(--tud-font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--tud-muted);
     }
 
     .scope-cb {
       accent-color: var(--tud-accent);
       cursor: pointer;
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       margin: 0;
       flex: none;
     }
@@ -698,9 +826,9 @@
 
     .scope-only-btn {
       opacity: 0;
-      padding: 1px 6px;
-      font-size: 10.5px;
-      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 10px;
+      border-radius: 4px;
       flex: none;
     }
 
@@ -712,9 +840,9 @@
     .tag-pill {
       display: inline-flex;
       align-items: center;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 4px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       font-family: var(--tud-font-mono);
       flex: none;
@@ -738,10 +866,10 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 10.5px;
+      gap: 3px;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      font-size: 10px;
       font-weight: 600;
       font-family: var(--tud-font-mono);
     }
@@ -755,11 +883,7 @@
       background: rgba(56, 189, 248, 0.12);
       color: var(--tud-accent);
       border: 1px solid rgba(56, 189, 248, 0.3);
-      max-width: 120px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      vertical-align: middle;
-      margin-left: 4px;
+      white-space: nowrap;
     }
 
     .st-running { background: rgba(52, 211, 153, 0.15); color: var(--tud-green); }
@@ -772,95 +896,59 @@
       animation: pulse 1.3s infinite;
     }
 
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 900px) {
-      .charts-grid { grid-template-columns: 1fr; }
-    }
-
-    .chart-box {
-      position: relative;
-      width: 100%;
-      min-height: 220px;
-    }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 11.5px;
-      color: var(--tud-muted);
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .legend-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-    }
-
     .tooltip {
       position: fixed;
       pointer-events: none;
       background: var(--tud-tooltip-bg);
       border: 1px solid var(--tud-border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 11.5px;
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 11px;
       font-family: var(--tud-font-mono);
       color: var(--tud-text);
       z-index: 9999;
       display: none;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      max-width: 340px;
+      max-width: 320px;
     }
 
     .insight-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       background: rgba(245, 158, 11, 0.08);
       border: 1px solid rgba(245, 158, 11, 0.25);
-      border-radius: 10px;
-      padding: 9px 12px;
-      margin-top: 10px;
-      font-size: 12px;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-top: 8px;
+      font-size: 11px;
     }
 
     .insight-strip strong { color: var(--tud-insight-fg); }
 
     .speed-bar-bg {
-      width: 72px;
-      height: 7px;
+      width: 58px;
+      height: 6px;
       background: var(--tud-bar-bg);
       border-radius: 999px;
       display: inline-block;
       vertical-align: middle;
-      margin-left: 5px;
+      margin-left: 4px;
       overflow: hidden;
     }
 
     .speed-bar-fill {
+      display: block;
       height: 100%;
       border-radius: 999px;
     }
 
     .error-banner, .empty-banner {
-      padding: 11px 14px;
-      border-radius: 10px;
-      margin-bottom: 12px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
       display: none;
-      font-size: 12.5px;
+      font-size: 11.5px;
     }
 
     .error-banner {
@@ -874,13 +962,20 @@
       border: 1px dashed var(--tud-border);
       color: var(--tud-muted);
       text-align: center;
-      padding: 20px;
+      padding: 14px;
+    }
+
+    .empty-actions {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 8px;
     }
 
     .chart-svg {
       user-select: none;
       cursor: crosshair;
       touch-action: none;
+      display: block;
     }
 
     .brush-rect {
@@ -925,7 +1020,7 @@
         </select>
 
         <button type="button" id="refreshNowBtn" class="icon-btn" aria-label="Refresh">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.61" />
             <path d="M13.5 2.5v2.75h-2.75" />
           </svg>
@@ -934,7 +1029,7 @@
         <!-- Settings Trigger + Popover -->
         <div class="popover-wrap" id="settingsWrap">
           <button type="button" id="settingsBtn" class="icon-btn" aria-expanded="false" aria-label="Settings">
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="8" cy="8" r="2.2" />
               <path d="M8 1.75v1.4M8 12.85v1.4M2.7 4.9l1.2.7M12.1 10.4l1.2.7M2.7 11.1l1.2-.7M12.1 5.6l1.2-.7" />
             </svg>
@@ -968,16 +1063,17 @@
       </div>
     </header>
 
-    <!-- Global Top Time Frame Bar -->
+    <!-- Global Top Time Frame Bar (default: Today) -->
     <section class="time-toolbar" id="timeToolbar">
       <div class="time-main-row">
         <div class="time-toolbar-group">
           <span class="time-toolbar-label" id="lblTimeRange"></span>
-          <button type="button" class="chip-btn" id="btnRangeAll"></button>
+          <button type="button" class="chip-btn active" id="btnRangeToday"></button>
           <button type="button" class="chip-btn" id="btnRange15m"></button>
           <button type="button" class="chip-btn" id="btnRange1h"></button>
-          <button type="button" class="chip-btn" id="btnRange6h"></button>
           <button type="button" class="chip-btn" id="btnRange24h"></button>
+          <button type="button" class="chip-btn" id="btnRange7d"></button>
+          <button type="button" class="chip-btn" id="btnRangeAll"></button>
           <button type="button" class="chip-btn" id="btnRangeCustom"></button>
         </div>
         <div class="time-toolbar-group">
@@ -988,8 +1084,7 @@
         </div>
       </div>
       <div class="time-sub-row" id="timeSubRow" style="display:none;">
-        <div id="burstChips" class="time-toolbar-group"></div>
-        <div class="time-inputs" id="customRangePanel" style="display:none;">
+        <div class="time-inputs" id="customRangePanel">
           <span class="time-toolbar-label" id="lblStartTime"></span>
           <input type="datetime-local" id="rangeStartInput" step="1" />
           <span class="time-toolbar-label" id="lblEndTime"></span>
@@ -1002,7 +1097,7 @@
     <div id="errorBanner" class="error-banner"></div>
     <div id="emptyBanner" class="empty-banner"></div>
 
-    <!-- Metrics Section (hidden only when 0 sessions selected) -->
+    <!-- Metrics Section -->
     <div id="metricsSections">
       <section class="kpi-grid">
         <div class="kpi-card">
@@ -1039,7 +1134,7 @@
               <h2 class="card-title" id="lblTimelineTitle"></h2>
               <div class="card-note" id="lblTimelineNote"></div>
             </div>
-            <select id="timelineMetric">
+            <select id="timelineMetric" style="padding:2px 6px;font-size:10.5px;">
               <option value="totalTokens" selected></option>
               <option value="nonCachedTokens"></option>
               <option value="outputTokens"></option>
@@ -1060,8 +1155,8 @@
         </div>
       </section>
 
-      <!-- Model Comparison moved directly below Charts -->
-      <section class="card" id="modelCard" style="margin-top:14px;">
+      <!-- Model Comparison directly below Side-by-Side Charts -->
+      <section class="card" id="modelCard">
         <div class="card-header">
           <div>
             <h2 class="card-title" id="lblModelSectionTitle"></h2>
@@ -1093,61 +1188,69 @@
       </section>
     </div>
 
-    <!-- Always-visible Multi-Selectable Tiered / Plain Sessions & Workers Table -->
+    <!-- Unified 3-Tier Scope Table (Sessions -> Members -> Inline LLM Calls) -->
     <section class="card" id="scopeTableCard">
       <div class="card-header">
         <div>
           <div class="card-title-row">
             <h2 class="card-title" id="lblScopeTableTitle"></h2>
-            <span class="badge badge-sess" id="scopeSelectionBadge" style="max-width:none;margin-left:0;">0 / 0</span>
+            <span class="badge badge-sess" id="scopeSelectionBadge">0 / 0</span>
           </div>
           <div class="card-note" id="lblScopeTableNote"></div>
         </div>
         <div class="card-actions">
-          <button type="button" id="clearWorkerFilterBtn" class="mini-btn btn-primary" style="display:none;"></button>
+          <button type="button" id="btnAutoAddNew" class="auto-add-btn active" aria-pressed="true">
+            <span class="auto-add-dot"></span>
+            <span id="lblAutoAddNew">Auto-add new</span>
+          </button>
           <button type="button" id="btnToggleExpandAll" class="mini-btn"></button>
           <div class="segmented segmented-2" id="scopeViewToggle" role="group">
-            <button type="button" class="seg-btn" data-view="tree" id="btnViewTree"></button>
+            <button type="button" class="seg-btn active" data-view="tree" id="btnViewTree"></button>
             <button type="button" class="seg-btn" data-view="plain" id="btnViewPlain"></button>
           </div>
         </div>
       </div>
 
+      <!-- 1-Click Filter, Sort & Search Toolbar (Zero <select> dropdowns) -->
       <div class="scope-toolbar">
-        <div class="scope-toolbar-left">
-          <div class="scope-search-box">
-            <input id="scopeSearchInput" class="scope-search-input" type="text" autocomplete="off" />
-            <button type="button" id="scopeSearchClearBtn" class="mini-btn" style="display:none;">&#10005;</button>
+        <div class="scope-toolbar-row">
+          <div class="scope-toolbar-cluster">
+            <div class="scope-search-box">
+              <input id="scopeSearchInput" class="scope-search-input" type="text" autocomplete="off" />
+              <button type="button" id="scopeSearchClearBtn" class="mini-btn" style="display:none;">&#10005;</button>
+            </div>
+            <button type="button" id="btnAddCustomId" class="mini-btn btn-primary" style="display:none;"></button>
+            <div class="pill-group" id="statusFilterPills">
+              <button type="button" class="pill-btn active" data-status="all" id="pillStatusAll"></button>
+              <button type="button" class="pill-btn" data-status="running" id="pillStatusRunning"></button>
+              <button type="button" class="pill-btn" data-status="selected" id="pillStatusSelected"></button>
+            </div>
+            <div class="pill-group" id="roleFilterPills">
+              <button type="button" class="pill-btn active" data-role="all" id="pillRoleAll"></button>
+              <button type="button" class="pill-btn" data-role="coordinator" id="pillRoleCoord"></button>
+              <button type="button" class="pill-btn" data-role="swarm_worker" id="pillRoleSwarm"></button>
+              <button type="button" class="pill-btn" data-role="subagent" id="pillRoleSub"></button>
+            </div>
           </div>
-          <button type="button" id="btnAddCustomId" class="mini-btn btn-primary" style="display:none;"></button>
-          <select id="scopeStatusFilter" class="scope-select">
-            <option value="all"></option>
-            <option value="running"></option>
-            <option value="activeInRange"></option>
-            <option value="selected"></option>
-          </select>
-          <select id="scopeRoleFilter" class="scope-select">
-            <option value="all"></option>
-            <option value="coordinator"></option>
-            <option value="swarm_worker"></option>
-            <option value="subagent"></option>
-          </select>
         </div>
-        <div class="scope-toolbar-right">
-          <select id="scopeSortBy" class="scope-select">
-            <option value="updated"></option>
-            <option value="created"></option>
-            <option value="tokens"></option>
-            <option value="calls"></option>
-            <option value="llmTime"></option>
-            <option value="size"></option>
-            <option value="steps"></option>
-            <option value="name"></option>
-          </select>
-          <button type="button" id="scopeSortDirBtn" class="mini-btn" title="Asc/Desc">&#8595;</button>
-          <button type="button" id="btnScopePickAll" class="mini-btn"></button>
-          <button type="button" id="btnScopePickCurrent" class="mini-btn" style="display:none;"></button>
-          <button type="button" id="btnScopePickClear" class="mini-btn"></button>
+
+        <div class="scope-toolbar-row">
+          <div class="scope-toolbar-cluster">
+            <span class="pill-sep" id="lblSortBy"></span>
+            <div class="pill-group" id="sortPills">
+              <button type="button" class="pill-btn active" data-sort="updated" id="pillSortUpdated"></button>
+              <button type="button" class="pill-btn" data-sort="tokens" id="pillSortTokens"></button>
+              <button type="button" class="pill-btn" data-sort="calls" id="pillSortCalls"></button>
+              <button type="button" class="pill-btn" data-sort="llmTime" id="pillSortLlmTime"></button>
+              <button type="button" class="pill-btn" data-sort="created" id="pillSortCreated"></button>
+              <button type="button" class="pill-btn" data-sort="name" id="pillSortName"></button>
+            </div>
+          </div>
+          <div class="scope-toolbar-cluster">
+            <button type="button" id="btnScopePickAll" class="mini-btn"></button>
+            <button type="button" id="btnScopePickCurrent" class="mini-btn" style="display:none;"></button>
+            <button type="button" id="btnScopePickClear" class="mini-btn"></button>
+          </div>
         </div>
       </div>
 
@@ -1155,7 +1258,7 @@
         <table id="scopeTable">
           <thead>
             <tr>
-              <th style="width:32px;text-align:center;"><input type="checkbox" id="chkScopeMaster" class="scope-cb" /></th>
+              <th style="width:28px;text-align:center;"><input type="checkbox" id="chkScopeMaster" class="scope-cb" /></th>
               <th class="sort-th" data-sort="name" id="thScopeName"></th>
               <th id="thScopeStatus"></th>
               <th id="thScopeModels"></th>
@@ -1168,35 +1271,6 @@
               <th class="num" id="thScopeAvgTtft"></th>
               <th class="num" id="thScopeSpeed"></th>
               <th class="num sort-th" data-sort="updated" id="thScopeTime"></th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="card" id="callsCard">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title"><span id="lblCallsTitle"></span> <span id="callsFilterTag" class="card-note"></span></h2>
-          <div class="card-note" id="lblCallsNote"></div>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table id="callsTable">
-          <thead>
-            <tr>
-              <th id="thCallStart"></th>
-              <th id="thCallWorker"></th>
-              <th class="num" id="thCallStep"></th>
-              <th id="thCallModel"></th>
-              <th id="thCallStatus"></th>
-              <th class="num" id="thCallInput"></th>
-              <th class="num" id="thCallCache"></th>
-              <th class="num" id="thCallOutput"></th>
-              <th class="num" id="thCallTtft"></th>
-              <th class="num" id="thCallDuration"></th>
-              <th class="num" id="thCallSpeed"></th>
             </tr>
           </thead>
           <tbody></tbody>

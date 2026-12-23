@@ -17062,16 +17062,17 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
   function readPrefs() {
     try {
       if (!fs.existsSync(prefsPath)) {
-        return { lang: "auto", theme: "auto", scopeView: "tree" };
+        return { lang: "auto", theme: "auto", scopeView: "tree", autoAddNew: true };
       }
       const parsed = JSON.parse(fs.readFileSync(prefsPath, "utf8"));
       return {
         lang: VALID_LANGS.has(parsed?.lang) ? parsed.lang : "auto",
         theme: VALID_THEMES.has(parsed?.theme) ? parsed.theme : "auto",
-        scopeView: VALID_SCOPE_VIEWS.has(parsed?.scopeView) ? parsed.scopeView : "tree"
+        scopeView: VALID_SCOPE_VIEWS.has(parsed?.scopeView) ? parsed.scopeView : "tree",
+        autoAddNew: typeof parsed?.autoAddNew === "boolean" ? parsed.autoAddNew : true
       };
     } catch {
-      return { lang: "auto", theme: "auto", scopeView: "tree" };
+      return { lang: "auto", theme: "auto", scopeView: "tree", autoAddNew: true };
     }
   }
   function writePrefs(patch) {
@@ -17084,6 +17085,9 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     }
     if (patch && VALID_SCOPE_VIEWS.has(patch.scopeView)) {
       next.scopeView = patch.scopeView;
+    }
+    if (patch && typeof patch.autoAddNew === "boolean") {
+      next.autoAddNew = patch.autoAddNew;
     }
     try {
       fs.mkdirSync(path.dirname(prefsPath), { recursive: true });
@@ -17470,12 +17474,17 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     if (!options || typeof options !== "object") return null;
     const windowSec = Number(options.windowSec);
     if (Number.isFinite(windowSec) && windowSec > 0) {
-      return { startTs: nowSec - windowSec, endTs: nowSec, windowSec };
+      return { startTs: nowSec - windowSec, endTs: nowSec, windowSec, isLive: true };
     }
-    const startTs = Number(options.startTs);
-    const endTs = Number(options.endTs);
+    const hasStart = options.startTs !== void 0 && options.startTs !== null && options.startTs !== "";
+    const hasEnd = options.endTs !== void 0 && options.endTs !== null && options.endTs !== "";
+    const startTs = hasStart ? Number(options.startTs) : NaN;
+    const endTs = hasEnd ? Number(options.endTs) : NaN;
     if (Number.isFinite(startTs) && Number.isFinite(endTs) && endTs > startTs) {
-      return { startTs, endTs, windowSec: null };
+      return { startTs, endTs, windowSec: null, isLive: false };
+    }
+    if (Number.isFinite(startTs) && !hasEnd) {
+      return { startTs, endTs: nowSec, windowSec: null, isLive: true };
     }
     return null;
   }
@@ -17489,30 +17498,6 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       const ts = c.created || c.completed;
       return ts != null && ts >= win.startTs && ts <= win.endTs;
     });
-  }
-  function detectBursts(calls, gapSec = 1800) {
-    const times = [];
-    for (const c of calls) {
-      if (c.inFlight) continue;
-      const ts = c.created || c.completed;
-      if (ts != null) times.push(ts);
-    }
-    if (times.length === 0) return [];
-    times.sort((a, b) => a - b);
-    const bursts = [];
-    let cur = { start: times[0], end: times[0], count: 1 };
-    for (let i = 1; i < times.length; i++) {
-      const ts = times[i];
-      if (ts - cur.end > gapSec) {
-        bursts.push(cur);
-        cur = { start: ts, end: ts, count: 1 };
-      } else {
-        cur.end = ts;
-        cur.count++;
-      }
-    }
-    bursts.push(cur);
-    return bursts;
   }
   function classifyMember(member) {
     const isRoot = member.depth === 0;
@@ -17541,6 +17526,7 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
   function listRootSessions(options = {}) {
     const nowSec = Date.now() / 1e3;
     const includeSubagents = options?.includeSubagents !== false;
+    const onlyActiveInWindow = options?.onlyActiveInWindow === true;
     const win = resolveTimeWindow(options, nowSec);
     const { allRows, parentEdges } = readSummaryGraph();
     if (allRows.length === 0) return [];
@@ -17548,7 +17534,7 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     const roots = allRows.filter((r) => !r.parent_conversation_id).sort(
       (a, b) => String(b.last_modified_time || "").localeCompare(String(a.last_modified_time || ""))
     ).slice(0, 100);
-    return roots.map((r) => {
+    const sessions = roots.map((r) => {
       const rootId = r.conversation_id;
       const family = traverseFamily(rootId, byId, childrenOf);
       let familySteps = 0;
@@ -17588,6 +17574,9 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           allTimeTokens += convData.totalTokens;
           rootCallsInWin.push(...filteredCalls);
         }
+        if (onlyActiveInWindow && win && winStats.calls === 0 && winStats.inFlight === 0) {
+          continue;
+        }
         members2.push({
           id: m.id,
           rootSessionId: rootId,
@@ -17600,6 +17589,7 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           killed: Boolean(m.row?.killed),
           notFullyIdle: Boolean(m.row?.not_fully_idle),
           stepCount: stepCount || convData.stepRows,
+          lastCallTs: winStats.lastTs || null,
           inFlightCall: inFlight ? {
             step: inFlight.step,
             model: inFlight.model,
@@ -17633,6 +17623,7 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         createdTime: createdTs ? new Date(createdTs * 1e3).toISOString() : null,
         updatedTs,
         lastModifiedTime: r.last_modified_time || null,
+        lastCallTs: rootWinStats.lastTs || null,
         inFlightCall: rootInFlight ? {
           step: rootInFlight.step,
           model: rootInFlight.model,
@@ -17645,6 +17636,10 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         members: members2
       };
     });
+    if (onlyActiveInWindow && win) {
+      return sessions.filter((s) => (s.calls || 0) > 0 || (s.inFlight || 0) > 0);
+    }
+    return sessions;
   }
   function percentile(sortedArr, p) {
     if (sortedArr.length === 0) return null;
@@ -17848,7 +17843,6 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       fullBounds = { minTs, maxTs };
     }
     const fullCallCount = fullCompletedTimes.length;
-    const fullBursts = detectBursts(unfilteredCalls, 1800);
     const summaryAll = summarizeCalls(allCalls, nowSec);
     const swarmCalls = allCalls.filter((c) => c.roleType !== "subagent");
     const summarySwarmOnly = summarizeCalls(swarmCalls, nowSec);
@@ -17962,6 +17956,50 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       if (isMulti && c.sessionTitle) pt.sessionTitle = c.sessionTitle.slice(0, 32);
       return pt;
     });
+    const callSeriesTotal = callSeries.length;
+    const tViewStart = win ? win.startTs : callSeriesTotal > 0 ? callSeries[0].ts : 0;
+    const tViewEnd = win ? win.endTs : callSeriesTotal > 0 ? callSeries[callSeriesTotal - 1].ts : 0;
+    const tSpan = Math.max(1, tViewEnd - tViewStart);
+    const chooseBucketSec = (spanSec) => {
+      if (spanSec <= 600) return 15;
+      if (spanSec <= 1800) return 30;
+      if (spanSec <= 7200) return 60;
+      if (spanSec <= 28800) return 300;
+      if (spanSec <= 86400) return 900;
+      if (spanSec <= 259200) return 3600;
+      if (spanSec <= 604800) return 21600;
+      return 86400;
+    };
+    const timelineBucketSec = chooseBucketSec(tSpan);
+    const tbMap = /* @__PURE__ */ new Map();
+    for (const p of callSeries) {
+      const bTs = Math.floor(p.ts / timelineBucketSec) * timelineBucketSec;
+      if (!tbMap.has(bTs)) tbMap.set(bTs, {});
+      const slot = tbMap.get(bTs);
+      if (!slot[p.model]) slot[p.model] = [0, 0, 0];
+      const arr = slot[p.model];
+      arr[0] += p.input + p.cacheRead + p.out;
+      arr[1] += p.input + p.out;
+      arr[2] += p.out;
+    }
+    const timelineBuckets = [...tbMap.entries()].sort((a, b) => a[0] - b[0]).map(([ts, byModel2]) => ({ ts, byModel: byModel2 }));
+    const MAX_CALL_SERIES = 1500;
+    let boundedCallSeries = callSeries;
+    let callSeriesSampled = false;
+    if (callSeries.length > MAX_CALL_SERIES) {
+      callSeriesSampled = true;
+      boundedCallSeries = [];
+      const stride = callSeries.length / MAX_CALL_SERIES;
+      for (let i = 0; i < MAX_CALL_SERIES; i++) {
+        const sIdx = Math.floor(i * stride);
+        const eIdx = Math.min(callSeries.length, Math.floor((i + 1) * stride));
+        let best = callSeries[sIdx];
+        for (let j = sIdx + 1; j < eIdx; j++) {
+          if (callSeries[j].dur > best.dur) best = callSeries[j];
+        }
+        boundedCallSeries.push(best);
+      }
+    }
     const singleMeta = selectedSessions[0] || {};
     const anyRunning = activeWorkers > 0 || selectedSessions.some((s) => s.status === "CASCADE_RUN_STATUS_RUNNING");
     return {
@@ -17995,13 +18033,57 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       byModel,
       opusBreakdown,
       inFlightCalls,
-      callSeries,
-      recentCalls: sortedCalls.slice(0, 60),
+      callSeries: boundedCallSeries,
+      callSeriesTotal,
+      callSeriesSampled,
+      timelineBucketSec,
+      timelineBuckets,
+      recentCalls: sortedCalls.slice(0, 15),
       events: rootEvents,
       fullBounds,
       fullCallCount,
-      fullBursts,
       appliedRange: win
+    };
+  }
+  function getMemberCalls(options = {}) {
+    const conversationId = String(options?.conversationId || "").trim();
+    if (!conversationId || !ID_RE.test(conversationId)) {
+      return { error: "Invalid conversationId format" };
+    }
+    const rootSessionId = String(options?.rootSessionId || "").trim();
+    const isRoot = rootSessionId ? conversationId === rootSessionId : false;
+    const nowSec = Date.now() / 1e3;
+    const win = resolveTimeWindow(options, nowSec);
+    const rawLimit = Number(options?.limit);
+    const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(250, Math.floor(rawLimit))) : 30;
+    const convData = loadConversationData(conversationId, isRoot);
+    const mapped = convData.calls.map((c) => ({
+      step: c.step,
+      model: c.model,
+      inFlight: c.inFlight,
+      created: c.created,
+      completed: c.completed,
+      elapsedSec: c.inFlight && c.created ? Math.max(0, nowSec - c.created) : c.elapsedSec,
+      dur: c.dur != null ? Number(c.dur.toFixed(2)) : null,
+      ttft: c.ttft != null ? Number(c.ttft.toFixed(2)) : null,
+      input: c.input,
+      cacheRead: c.cacheRead,
+      output: c.output,
+      thinking: c.thinking,
+      totalTokens: c.totalTokens,
+      outPerSec: c.outPerSec != null ? Number(c.outPerSec.toFixed(1)) : null
+    }));
+    const filtered = filterCallsByWindow(mapped, win, nowSec);
+    filtered.sort((a, b) => {
+      if (a.inFlight !== b.inFlight) return a.inFlight ? -1 : 1;
+      const ta = a.completed || a.created || 0;
+      const tb = b.completed || b.created || 0;
+      return tb - ta;
+    });
+    return {
+      conversationId,
+      totalInWindow: filtered.length,
+      calls: filtered.slice(0, limit)
     };
   }
   function resolveRequestedSessionIds(args = {}) {
@@ -18064,6 +18146,7 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     writePrefs,
     listRootSessions,
     collectMultiSessionMetrics,
+    getMemberCalls,
     resolveRootSessionId,
     resolveRequestedSessionIds,
     formatTextSummary
@@ -18170,13 +18253,55 @@ var TOOLS = [
         },
         startTs: {
           type: "number",
+          description: "Optional Unix start timestamp in seconds (if endTs omitted, runs live through now)."
+        },
+        endTs: {
+          type: "number",
+          description: "Optional Unix end timestamp in seconds."
+        },
+        onlyActiveInWindow: {
+          type: "boolean",
+          description: "When true and a time window is specified, return only sessions and members with calls in that window."
+        }
+      }
+    }
+  },
+  {
+    name: "get_member_calls",
+    title: "Get Member LLM Calls",
+    description: "Fetch live and recent LLM calls for a single session member inside the active time window (for inline Tier-3 tree expansion).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        conversationId: {
+          type: "string",
+          description: "Conversation ID of the member (coordinator, swarm worker, or subagent)."
+        },
+        rootSessionId: {
+          type: "string",
+          description: "Optional root session ID."
+        },
+        windowSec: {
+          type: "number",
+          description: "Optional trailing time window in seconds."
+        },
+        startTs: {
+          type: "number",
           description: "Optional Unix start timestamp in seconds."
         },
         endTs: {
           type: "number",
           description: "Optional Unix end timestamp in seconds."
+        },
+        limit: {
+          type: "number",
+          description: "Maximum calls to return (default 30, max 250)."
         }
-      }
+      },
+      required: ["conversationId"]
+    },
+    _meta: {
+      ui: { visibility: ["app"] }
     }
   },
   {
@@ -18212,7 +18337,7 @@ var TOOLS = [
         },
         startTs: {
           type: "number",
-          description: "Optional Unix start timestamp in seconds."
+          description: "Optional Unix start timestamp in seconds (if endTs omitted, runs live through now)."
         },
         endTs: {
           type: "number",
@@ -18242,7 +18367,8 @@ var TOOLS = [
       properties: {
         lang: { type: "string", enum: ["auto", "zh", "en"] },
         theme: { type: "string", enum: ["auto", "dark", "light"] },
-        scopeView: { type: "string", enum: ["tree", "plain"] }
+        scopeView: { type: "string", enum: ["tree", "plain"] },
+        autoAddNew: { type: "boolean" }
       }
     },
     _meta: {
@@ -18253,7 +18379,7 @@ var TOOLS = [
 var server = new Server(
   {
     name: "token-usage-dashboard",
-    version: "2.1.0"
+    version: "2.2.0"
   },
   {
     capabilities: {
@@ -18329,7 +18455,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         includeSubagents,
         windowSec: args.windowSec,
         startTs: args.startTs,
-        endTs: args.endTs
+        endTs: args.endTs,
+        onlyActiveInWindow: args.onlyActiveInWindow === true
       });
       const prefs = telemetry.readPrefs();
       const defaultSession = sessions[0]?.id || "";
@@ -18344,6 +18471,18 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         defaultSession,
         prefs
       });
+    }
+    if (name === "get_member_calls") {
+      const res = telemetry.getMemberCalls({
+        conversationId: args.conversationId,
+        rootSessionId: args.rootSessionId,
+        windowSec: args.windowSec,
+        startTs: args.startTs,
+        endTs: args.endTs,
+        limit: args.limit
+      });
+      if (res.error) return errorToolResult(res.error);
+      return jsonToolResult(`${res.calls.length} / ${res.totalInWindow} calls`, res);
     }
     if (name === "get_session_metrics") {
       const includeSubagents = args.includeSubagents !== false;
@@ -18374,10 +18513,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       if (args.scopeView !== void 0 && !VALID_SCOPE_VIEWS.has(args.scopeView)) {
         return errorToolResult("Invalid scopeView; expected tree or plain");
       }
+      if (args.autoAddNew !== void 0 && typeof args.autoAddNew !== "boolean") {
+        return errorToolResult("Invalid autoAddNew; expected boolean");
+      }
       const prefs = telemetry.writePrefs({
         lang: args.lang,
         theme: args.theme,
-        scopeView: args.scopeView
+        scopeView: args.scopeView,
+        autoAddNew: args.autoAddNew
       });
       return jsonToolResult(JSON.stringify({ ok: true, prefs }), { ok: true, prefs });
     }

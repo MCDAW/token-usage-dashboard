@@ -12,6 +12,7 @@
       --tud-surface-2: #182032;
       --tud-surface-elev: #151c2c;
       --tud-surface-child: rgba(15, 23, 42, 0.55);
+      --tud-surface-call: rgba(11, 15, 23, 0.65);
       --tud-border: #253047;
       --tud-border-soft: rgba(37, 48, 71, 0.55);
       --tud-text: #e6edf7;
@@ -25,9 +26,8 @@
       --tud-bar-bg: #1e293b;
       --tud-hover-bg: rgba(56, 189, 248, 0.08);
       --tud-selected-bg: rgba(56, 189, 248, 0.13);
-      --tud-focused-bg: rgba(56, 189, 248, 0.20);
       --tud-tooltip-bg: rgba(11, 15, 23, 0.96);
-      --tud-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --tud-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
       --tud-badge-opus-fg: #fbbf24;
       --tud-badge-xhigh-fg: #d8b4fe;
       --tud-badge-high-fg: #67e8f9;
@@ -44,8 +44,9 @@
       --tud-surface-2: #f1f5f9;
       --tud-surface-elev: #ffffff;
       --tud-surface-child: #f8fafc;
+      --tud-surface-call: #f1f5f9;
       --tud-border: #cbd5e1;
-      --tud-border-soft: rgba(148, 163, 184, 0.4);
+      --tud-border-soft: rgba(148, 163, 184, 0.42);
       --tud-text: #0f172a;
       --tud-muted: #475569;
       --tud-accent: #0284c7;
@@ -57,9 +58,8 @@
       --tud-bar-bg: #e2e8f0;
       --tud-hover-bg: rgba(2, 132, 199, 0.07);
       --tud-selected-bg: rgba(2, 132, 199, 0.11);
-      --tud-focused-bg: rgba(2, 132, 199, 0.17);
       --tud-tooltip-bg: rgba(255, 255, 255, 0.98);
-      --tud-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      --tud-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
       --tud-badge-opus-fg: #b45309;
       --tud-badge-xhigh-fg: #6d28d9;
       --tud-badge-high-fg: #0e7490;
@@ -75,48 +75,48 @@
       background: var(--tud-bg) !important;
       color: var(--tud-text) !important;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      font-size: 13.5px;
-      line-height: 1.48;
+      font-size: 12.5px;
+      line-height: 1.4;
       -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 1520px;
+      max-width: 1560px;
       margin: 0 auto;
-      padding: 14px 16px 40px;
+      padding: 8px 10px 24px;
     }
 
-    /* Header */
+    /* Compact Header */
     .header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
       background: var(--tud-surface);
       border: 1px solid var(--tud-border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      margin-bottom: 10px;
+      border-radius: 10px;
+      padding: 7px 11px;
+      margin-bottom: 8px;
       position: relative;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
-      flex: 1 1 260px;
+      flex: 1 1 200px;
     }
 
     .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
+      gap: 5px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
+      font-size: 10.5px;
+      font-weight: 700;
       white-space: nowrap;
       background: rgba(52, 211, 153, 0.14);
       color: var(--tud-green);
@@ -130,8 +130,8 @@
     }
 
     .dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--tud-green);
       animation: pulse 1.6s infinite;
@@ -151,7 +151,7 @@
 
     .title-wrap h1 {
       margin: 0;
-      font-size: 15.5px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--tud-text);
       overflow: hidden;
@@ -160,7 +160,7 @@
     }
 
     .title-wrap .subtitle {
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--tud-muted);
       font-family: var(--tud-font-mono);
       overflow: hidden;
@@ -172,7 +172,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       position: relative;
     }
 
@@ -180,9 +180,9 @@
       background: var(--tud-surface-2);
       color: var(--tud-text);
       border: 1px solid var(--tud-border);
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 12.5px;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
       outline: none;
     }
 
@@ -198,7 +198,7 @@
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
     }
 
     button:hover {
@@ -216,8 +216,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 30px;
+      width: 28px;
+      height: 26px;
       padding: 0;
     }
 
@@ -230,26 +230,26 @@
     .scope-jump-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      height: 30px;
-      padding: 0 10px;
-      font-size: 12px;
+      gap: 5px;
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11.5px;
       background: var(--tud-surface-2);
       border: 1px solid var(--tud-border);
-      border-radius: 8px;
+      border-radius: 7px;
       color: var(--tud-text);
     }
 
     .scope-jump-count {
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10px;
       font-family: var(--tud-font-mono);
       background: rgba(56, 189, 248, 0.16);
       color: var(--tud-accent);
     }
 
-    /* Popover Shared */
+    /* Settings Popover */
     .popover-wrap {
       position: relative;
       display: inline-block;
@@ -262,57 +262,51 @@
       z-index: 500;
       background: var(--tud-surface-elev);
       border: 1px solid var(--tud-border);
-      border-radius: 12px;
+      border-radius: 10px;
       box-shadow: var(--tud-shadow);
       display: none;
     }
 
     .popover.open { display: block; }
 
-    /* Settings Popover */
     .settings-popover {
-      width: min(300px, calc(100vw - 32px));
-      padding: 12px 14px;
+      width: min(290px, calc(100vw - 24px));
+      padding: 10px 12px;
     }
 
-    .settings-group {
-      margin-bottom: 12px;
-    }
-
-    .settings-group:last-child {
-      margin-bottom: 0;
-    }
+    .settings-group { margin-bottom: 10px; }
+    .settings-group:last-child { margin-bottom: 0; }
 
     .settings-label {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--tud-muted);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .segmented {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
+      gap: 3px;
       background: var(--tud-surface);
       border: 1px solid var(--tud-border);
-      border-radius: 8px;
-      padding: 3px;
+      border-radius: 7px;
+      padding: 2px;
     }
 
     .segmented.segmented-2 {
       grid-template-columns: repeat(2, 1fr);
-      min-width: 148px;
+      min-width: 126px;
     }
 
     .seg-btn {
       background: transparent;
       border: 1px solid transparent;
       color: var(--tud-muted);
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11.5px;
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 11px;
       font-weight: 600;
       text-align: center;
       white-space: nowrap;
@@ -334,7 +328,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--tud-text);
       cursor: pointer;
       user-select: none;
@@ -345,16 +339,16 @@
       cursor: pointer;
     }
 
-    /* Top Global Time Toolbar */
+    /* Compact Global Top Time Toolbar */
     .time-toolbar {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       background: var(--tud-surface);
       border: 1px solid var(--tud-border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
     }
 
     .time-main-row {
@@ -362,16 +356,15 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px 10px;
     }
 
     .time-sub-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 8px;
+      gap: 6px;
+      padding-top: 6px;
       border-top: 1px solid var(--tud-border-soft);
     }
 
@@ -379,26 +372,28 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .time-toolbar-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--tud-muted);
       margin-right: 2px;
+      white-space: nowrap;
     }
 
     .chip-btn {
       background: var(--tud-surface-2);
       color: var(--tud-text);
       border: 1px solid var(--tud-border);
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 11.5px;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11px;
       font-weight: 600;
       font-family: var(--tud-font-mono);
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .chip-btn:hover {
@@ -412,16 +407,6 @@
       color: var(--tud-accent);
     }
 
-    .chip-btn.burst {
-      border-color: rgba(245, 158, 11, 0.45);
-      color: var(--tud-badge-opus-fg);
-    }
-
-    .chip-btn.burst.active {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: var(--tud-amber);
-    }
-
     .time-inputs {
       display: flex;
       flex-wrap: wrap;
@@ -433,9 +418,9 @@
       background: var(--tud-surface-2);
       color: var(--tud-text);
       border: 1px solid var(--tud-border);
-      border-radius: 7px;
-      padding: 4px 7px;
-      font-size: 11.5px;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11px;
       font-family: var(--tud-font-mono);
       outline: none;
     }
@@ -445,53 +430,81 @@
     }
 
     .range-summary {
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-family: var(--tud-font-mono);
       color: var(--tud-muted);
+      white-space: nowrap;
     }
 
-    /* KPIs & Cards */
+    /* Compact KPIs */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 620px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .kpi-card {
       background: var(--tud-surface);
       border: 1px solid var(--tud-border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-width: 0;
     }
 
     .kpi-label {
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--tud-muted);
-      margin-bottom: 5px;
+      margin-bottom: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .kpi-value {
-      font-size: 21px;
+      font-size: 17.5px;
       font-weight: 700;
       color: var(--tud-text);
       font-family: var(--tud-font-mono);
-      letter-spacing: -0.4px;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .kpi-sub {
-      margin-top: 5px;
-      font-size: 11px;
+      margin-top: 3px;
+      font-size: 10px;
       color: var(--tud-muted);
       font-family: var(--tud-font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Side-by-side Charts (stays 2-column down to 520px aux_pane!) */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .charts-grid { grid-template-columns: 1fr; }
     }
 
     .card {
       background: var(--tud-surface);
       border: 1px solid var(--tud-border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      min-width: 0;
     }
 
     .card-header {
@@ -499,26 +512,26 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 6px;
     }
 
     .card-title-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .card-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--tud-text);
       margin: 0;
     }
 
     .card-note {
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--tud-muted);
     }
 
@@ -526,21 +539,50 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .mini-btn {
-      padding: 4px 8px;
-      font-size: 11.5px;
+      padding: 3px 7px;
+      font-size: 11px;
       border-radius: 6px;
+      white-space: nowrap;
     }
 
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 175px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--tud-muted);
+      margin-top: 2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    /* Tables */
     .table-wrap { overflow-x: auto; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--tud-text);
     }
 
@@ -548,7 +590,7 @@
       text-align: left;
       color: var(--tud-muted);
       font-weight: 600;
-      padding: 7px 9px;
+      padding: 5px 7px;
       border-bottom: 1px solid var(--tud-border);
       white-space: nowrap;
       user-select: none;
@@ -559,16 +601,11 @@
       transition: color 0.12s;
     }
 
-    th.sort-th:hover {
-      color: var(--tud-text);
-    }
-
-    th.sort-th.sorted {
-      color: var(--tud-accent);
-    }
+    th.sort-th:hover { color: var(--tud-text); }
+    th.sort-th.sorted { color: var(--tud-accent); }
 
     td {
-      padding: 8px 9px;
+      padding: 5.5px 7px;
       border-bottom: 1px solid var(--tud-border-soft);
       white-space: nowrap;
       font-family: var(--tud-font-mono);
@@ -579,89 +616,173 @@
     tr.clickable { cursor: pointer; }
     tr.clickable:hover { background: var(--tud-hover-bg); }
     tr.row-in-scope { background: var(--tud-selected-bg); }
-    tr.row-focused {
-      background: var(--tud-focused-bg);
-      box-shadow: inset 3px 0 0 var(--tud-accent);
-    }
-    tr.row-dimmed td { opacity: 0.56; }
     tr.tree-row-child { background: var(--tud-surface-child); }
     tr.tree-row-child.row-in-scope { background: var(--tud-selected-bg); }
-    tr.tree-row-child.row-focused {
-      background: var(--tud-focused-bg);
-      box-shadow: inset 3px 0 0 var(--tud-accent);
+    tr.tree-row-child:hover { background: var(--tud-hover-bg); }
+    tr.tree-row-call { background: var(--tud-surface-call); }
+    tr.tree-row-call td {
+      padding: 3.5px 7px;
+      font-size: 11px;
+      border-bottom-color: rgba(139, 155, 180, 0.14);
+    }
+    tr.load-more-row td {
+      background: var(--tud-surface-call);
+      padding: 4px 7px;
+      text-align: left;
     }
 
     .num { text-align: right; }
 
-    /* Scope Table Toolbar & Tree UI */
+    /* 1-Click Filter / Sort Pills */
     .scope-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      background: var(--tud-surface-2);
+      border: 1px solid var(--tud-border-soft);
+      border-radius: 8px;
+    }
+
+    .scope-toolbar-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
-      background: var(--tud-surface-2);
-      border: 1px solid var(--tud-border-soft);
-      border-radius: 9px;
-    }
-
-    .scope-toolbar-left,
-    .scope-toolbar-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       gap: 6px;
     }
 
+    .scope-toolbar-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
     .scope-search-box {
-      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 4px;
     }
 
     .scope-search-input {
-      width: min(270px, 60vw);
-      padding: 4px 8px;
-      font-size: 12px;
-      background: var(--tud-surface);
-    }
-
-    .scope-select {
-      padding: 4px 7px;
+      width: min(230px, 55vw);
+      padding: 3px 7px;
       font-size: 11.5px;
-      border-radius: 6px;
       background: var(--tud-surface);
     }
 
+    .pill-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      background: var(--tud-surface);
+      border: 1px solid var(--tud-border);
+      border-radius: 7px;
+      padding: 2px;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--tud-muted);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      color: var(--tud-text);
+      background: var(--tud-hover-bg);
+      border-color: transparent;
+    }
+
+    .pill-btn.active {
+      background: var(--tud-selected-bg);
+      border-color: var(--tud-accent);
+      color: var(--tud-accent);
+    }
+
+    .pill-sep {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--tud-muted);
+      margin-right: 1px;
+      white-space: nowrap;
+    }
+
+    .auto-add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      background: var(--tud-surface-2);
+      border: 1px solid var(--tud-border);
+      color: var(--tud-muted);
+      white-space: nowrap;
+    }
+
+    .auto-add-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--tud-muted);
+      flex: none;
+    }
+
+    .auto-add-btn.active {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--tud-green);
+    }
+
+    .auto-add-btn.active .auto-add-dot {
+      background: var(--tud-green);
+    }
+
+    /* 3-Tier Tree Hierarchy UI */
     .scope-name-cell {
       display: flex;
       align-items: center;
-      gap: 6px;
-      min-width: 240px;
-      max-width: 390px;
+      gap: 5px;
+      min-width: 210px;
+      max-width: 370px;
     }
 
     .tree-indent {
       display: inline-block;
-      width: 20px;
+      width: 14px;
       flex: none;
       border-left: 1.5px dashed var(--tud-border);
-      height: 16px;
+      height: 14px;
       margin-left: 7px;
+    }
+
+    .tree-indent-2 {
+      display: inline-block;
+      width: 16px;
+      flex: none;
+      border-left: 1.5px dotted var(--tud-border);
+      height: 13px;
+      margin-left: 6px;
     }
 
     .tree-toggle-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       padding: 0;
-      border-radius: 5px;
-      font-size: 11px;
+      border-radius: 4px;
+      font-size: 10px;
       background: transparent;
       border: 1px solid transparent;
       color: var(--tud-muted);
@@ -676,15 +797,22 @@
 
     .tree-spacer {
       display: inline-block;
-      width: 20px;
+      width: 18px;
       flex: none;
+    }
+
+    .call-step-tag {
+      font-family: var(--tud-font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--tud-muted);
     }
 
     .scope-cb {
       accent-color: var(--tud-accent);
       cursor: pointer;
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       margin: 0;
       flex: none;
     }
@@ -698,9 +826,9 @@
 
     .scope-only-btn {
       opacity: 0;
-      padding: 1px 6px;
-      font-size: 10.5px;
-      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 10px;
+      border-radius: 4px;
       flex: none;
     }
 
@@ -712,9 +840,9 @@
     .tag-pill {
       display: inline-flex;
       align-items: center;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 4px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       font-family: var(--tud-font-mono);
       flex: none;
@@ -738,10 +866,10 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 10.5px;
+      gap: 3px;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      font-size: 10px;
       font-weight: 600;
       font-family: var(--tud-font-mono);
     }
@@ -755,11 +883,7 @@
       background: rgba(56, 189, 248, 0.12);
       color: var(--tud-accent);
       border: 1px solid rgba(56, 189, 248, 0.3);
-      max-width: 120px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      vertical-align: middle;
-      margin-left: 4px;
+      white-space: nowrap;
     }
 
     .st-running { background: rgba(52, 211, 153, 0.15); color: var(--tud-green); }
@@ -772,95 +896,59 @@
       animation: pulse 1.3s infinite;
     }
 
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 900px) {
-      .charts-grid { grid-template-columns: 1fr; }
-    }
-
-    .chart-box {
-      position: relative;
-      width: 100%;
-      min-height: 220px;
-    }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 11.5px;
-      color: var(--tud-muted);
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .legend-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-    }
-
     .tooltip {
       position: fixed;
       pointer-events: none;
       background: var(--tud-tooltip-bg);
       border: 1px solid var(--tud-border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 11.5px;
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 11px;
       font-family: var(--tud-font-mono);
       color: var(--tud-text);
       z-index: 9999;
       display: none;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      max-width: 340px;
+      max-width: 320px;
     }
 
     .insight-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       background: rgba(245, 158, 11, 0.08);
       border: 1px solid rgba(245, 158, 11, 0.25);
-      border-radius: 10px;
-      padding: 9px 12px;
-      margin-top: 10px;
-      font-size: 12px;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-top: 8px;
+      font-size: 11px;
     }
 
     .insight-strip strong { color: var(--tud-insight-fg); }
 
     .speed-bar-bg {
-      width: 72px;
-      height: 7px;
+      width: 58px;
+      height: 6px;
       background: var(--tud-bar-bg);
       border-radius: 999px;
       display: inline-block;
       vertical-align: middle;
-      margin-left: 5px;
+      margin-left: 4px;
       overflow: hidden;
     }
 
     .speed-bar-fill {
+      display: block;
       height: 100%;
       border-radius: 999px;
     }
 
     .error-banner, .empty-banner {
-      padding: 11px 14px;
-      border-radius: 10px;
-      margin-bottom: 12px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
       display: none;
-      font-size: 12.5px;
+      font-size: 11.5px;
     }
 
     .error-banner {
@@ -874,13 +962,20 @@
       border: 1px dashed var(--tud-border);
       color: var(--tud-muted);
       text-align: center;
-      padding: 20px;
+      padding: 14px;
+    }
+
+    .empty-actions {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 8px;
     }
 
     .chart-svg {
       user-select: none;
       cursor: crosshair;
       touch-action: none;
+      display: block;
     }
 
     .brush-rect {
@@ -925,7 +1020,7 @@
         </select>
 
         <button type="button" id="refreshNowBtn" class="icon-btn" aria-label="Refresh">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.61" />
             <path d="M13.5 2.5v2.75h-2.75" />
           </svg>
@@ -934,7 +1029,7 @@
         <!-- Settings Trigger + Popover -->
         <div class="popover-wrap" id="settingsWrap">
           <button type="button" id="settingsBtn" class="icon-btn" aria-expanded="false" aria-label="Settings">
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="8" cy="8" r="2.2" />
               <path d="M8 1.75v1.4M8 12.85v1.4M2.7 4.9l1.2.7M12.1 10.4l1.2.7M2.7 11.1l1.2-.7M12.1 5.6l1.2-.7" />
             </svg>
@@ -968,16 +1063,17 @@
       </div>
     </header>
 
-    <!-- Global Top Time Frame Bar -->
+    <!-- Global Top Time Frame Bar (default: Today) -->
     <section class="time-toolbar" id="timeToolbar">
       <div class="time-main-row">
         <div class="time-toolbar-group">
           <span class="time-toolbar-label" id="lblTimeRange"></span>
-          <button type="button" class="chip-btn" id="btnRangeAll"></button>
+          <button type="button" class="chip-btn active" id="btnRangeToday"></button>
           <button type="button" class="chip-btn" id="btnRange15m"></button>
           <button type="button" class="chip-btn" id="btnRange1h"></button>
-          <button type="button" class="chip-btn" id="btnRange6h"></button>
           <button type="button" class="chip-btn" id="btnRange24h"></button>
+          <button type="button" class="chip-btn" id="btnRange7d"></button>
+          <button type="button" class="chip-btn" id="btnRangeAll"></button>
           <button type="button" class="chip-btn" id="btnRangeCustom"></button>
         </div>
         <div class="time-toolbar-group">
@@ -988,8 +1084,7 @@
         </div>
       </div>
       <div class="time-sub-row" id="timeSubRow" style="display:none;">
-        <div id="burstChips" class="time-toolbar-group"></div>
-        <div class="time-inputs" id="customRangePanel" style="display:none;">
+        <div class="time-inputs" id="customRangePanel">
           <span class="time-toolbar-label" id="lblStartTime"></span>
           <input type="datetime-local" id="rangeStartInput" step="1" />
           <span class="time-toolbar-label" id="lblEndTime"></span>
@@ -1002,7 +1097,7 @@
     <div id="errorBanner" class="error-banner"></div>
     <div id="emptyBanner" class="empty-banner"></div>
 
-    <!-- Metrics Section (hidden only when 0 sessions selected) -->
+    <!-- Metrics Section -->
     <div id="metricsSections">
       <section class="kpi-grid">
         <div class="kpi-card">
@@ -1039,7 +1134,7 @@
               <h2 class="card-title" id="lblTimelineTitle"></h2>
               <div class="card-note" id="lblTimelineNote"></div>
             </div>
-            <select id="timelineMetric">
+            <select id="timelineMetric" style="padding:2px 6px;font-size:10.5px;">
               <option value="totalTokens" selected></option>
               <option value="nonCachedTokens"></option>
               <option value="outputTokens"></option>
@@ -1060,8 +1155,8 @@
         </div>
       </section>
 
-      <!-- Model Comparison moved directly below Charts -->
-      <section class="card" id="modelCard" style="margin-top:14px;">
+      <!-- Model Comparison directly below Side-by-Side Charts -->
+      <section class="card" id="modelCard">
         <div class="card-header">
           <div>
             <h2 class="card-title" id="lblModelSectionTitle"></h2>
@@ -1093,61 +1188,69 @@
       </section>
     </div>
 
-    <!-- Always-visible Multi-Selectable Tiered / Plain Sessions & Workers Table -->
+    <!-- Unified 3-Tier Scope Table (Sessions -> Members -> Inline LLM Calls) -->
     <section class="card" id="scopeTableCard">
       <div class="card-header">
         <div>
           <div class="card-title-row">
             <h2 class="card-title" id="lblScopeTableTitle"></h2>
-            <span class="badge badge-sess" id="scopeSelectionBadge" style="max-width:none;margin-left:0;">0 / 0</span>
+            <span class="badge badge-sess" id="scopeSelectionBadge">0 / 0</span>
           </div>
           <div class="card-note" id="lblScopeTableNote"></div>
         </div>
         <div class="card-actions">
-          <button type="button" id="clearWorkerFilterBtn" class="mini-btn btn-primary" style="display:none;"></button>
+          <button type="button" id="btnAutoAddNew" class="auto-add-btn active" aria-pressed="true">
+            <span class="auto-add-dot"></span>
+            <span id="lblAutoAddNew">Auto-add new</span>
+          </button>
           <button type="button" id="btnToggleExpandAll" class="mini-btn"></button>
           <div class="segmented segmented-2" id="scopeViewToggle" role="group">
-            <button type="button" class="seg-btn" data-view="tree" id="btnViewTree"></button>
+            <button type="button" class="seg-btn active" data-view="tree" id="btnViewTree"></button>
             <button type="button" class="seg-btn" data-view="plain" id="btnViewPlain"></button>
           </div>
         </div>
       </div>
 
+      <!-- 1-Click Filter, Sort & Search Toolbar (Zero <select> dropdowns) -->
       <div class="scope-toolbar">
-        <div class="scope-toolbar-left">
-          <div class="scope-search-box">
-            <input id="scopeSearchInput" class="scope-search-input" type="text" autocomplete="off" />
-            <button type="button" id="scopeSearchClearBtn" class="mini-btn" style="display:none;">&#10005;</button>
+        <div class="scope-toolbar-row">
+          <div class="scope-toolbar-cluster">
+            <div class="scope-search-box">
+              <input id="scopeSearchInput" class="scope-search-input" type="text" autocomplete="off" />
+              <button type="button" id="scopeSearchClearBtn" class="mini-btn" style="display:none;">&#10005;</button>
+            </div>
+            <button type="button" id="btnAddCustomId" class="mini-btn btn-primary" style="display:none;"></button>
+            <div class="pill-group" id="statusFilterPills">
+              <button type="button" class="pill-btn active" data-status="all" id="pillStatusAll"></button>
+              <button type="button" class="pill-btn" data-status="running" id="pillStatusRunning"></button>
+              <button type="button" class="pill-btn" data-status="selected" id="pillStatusSelected"></button>
+            </div>
+            <div class="pill-group" id="roleFilterPills">
+              <button type="button" class="pill-btn active" data-role="all" id="pillRoleAll"></button>
+              <button type="button" class="pill-btn" data-role="coordinator" id="pillRoleCoord"></button>
+              <button type="button" class="pill-btn" data-role="swarm_worker" id="pillRoleSwarm"></button>
+              <button type="button" class="pill-btn" data-role="subagent" id="pillRoleSub"></button>
+            </div>
           </div>
-          <button type="button" id="btnAddCustomId" class="mini-btn btn-primary" style="display:none;"></button>
-          <select id="scopeStatusFilter" class="scope-select">
-            <option value="all"></option>
-            <option value="running"></option>
-            <option value="activeInRange"></option>
-            <option value="selected"></option>
-          </select>
-          <select id="scopeRoleFilter" class="scope-select">
-            <option value="all"></option>
-            <option value="coordinator"></option>
-            <option value="swarm_worker"></option>
-            <option value="subagent"></option>
-          </select>
         </div>
-        <div class="scope-toolbar-right">
-          <select id="scopeSortBy" class="scope-select">
-            <option value="updated"></option>
-            <option value="created"></option>
-            <option value="tokens"></option>
-            <option value="calls"></option>
-            <option value="llmTime"></option>
-            <option value="size"></option>
-            <option value="steps"></option>
-            <option value="name"></option>
-          </select>
-          <button type="button" id="scopeSortDirBtn" class="mini-btn" title="Asc/Desc">&#8595;</button>
-          <button type="button" id="btnScopePickAll" class="mini-btn"></button>
-          <button type="button" id="btnScopePickCurrent" class="mini-btn" style="display:none;"></button>
-          <button type="button" id="btnScopePickClear" class="mini-btn"></button>
+
+        <div class="scope-toolbar-row">
+          <div class="scope-toolbar-cluster">
+            <span class="pill-sep" id="lblSortBy"></span>
+            <div class="pill-group" id="sortPills">
+              <button type="button" class="pill-btn active" data-sort="updated" id="pillSortUpdated"></button>
+              <button type="button" class="pill-btn" data-sort="tokens" id="pillSortTokens"></button>
+              <button type="button" class="pill-btn" data-sort="calls" id="pillSortCalls"></button>
+              <button type="button" class="pill-btn" data-sort="llmTime" id="pillSortLlmTime"></button>
+              <button type="button" class="pill-btn" data-sort="created" id="pillSortCreated"></button>
+              <button type="button" class="pill-btn" data-sort="name" id="pillSortName"></button>
+            </div>
+          </div>
+          <div class="scope-toolbar-cluster">
+            <button type="button" id="btnScopePickAll" class="mini-btn"></button>
+            <button type="button" id="btnScopePickCurrent" class="mini-btn" style="display:none;"></button>
+            <button type="button" id="btnScopePickClear" class="mini-btn"></button>
+          </div>
         </div>
       </div>
 
@@ -1155,7 +1258,7 @@
         <table id="scopeTable">
           <thead>
             <tr>
-              <th style="width:32px;text-align:center;"><input type="checkbox" id="chkScopeMaster" class="scope-cb" /></th>
+              <th style="width:28px;text-align:center;"><input type="checkbox" id="chkScopeMaster" class="scope-cb" /></th>
               <th class="sort-th" data-sort="name" id="thScopeName"></th>
               <th id="thScopeStatus"></th>
               <th id="thScopeModels"></th>
@@ -1168,35 +1271,6 @@
               <th class="num" id="thScopeAvgTtft"></th>
               <th class="num" id="thScopeSpeed"></th>
               <th class="num sort-th" data-sort="updated" id="thScopeTime"></th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="card" id="callsCard">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title"><span id="lblCallsTitle"></span> <span id="callsFilterTag" class="card-note"></span></h2>
-          <div class="card-note" id="lblCallsNote"></div>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table id="callsTable">
-          <thead>
-            <tr>
-              <th id="thCallStart"></th>
-              <th id="thCallWorker"></th>
-              <th class="num" id="thCallStep"></th>
-              <th id="thCallModel"></th>
-              <th id="thCallStatus"></th>
-              <th class="num" id="thCallInput"></th>
-              <th class="num" id="thCallCache"></th>
-              <th class="num" id="thCallOutput"></th>
-              <th class="num" id="thCallTtft"></th>
-              <th class="num" id="thCallDuration"></th>
-              <th class="num" id="thCallSpeed"></th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -24963,12 +25037,12 @@ container holding the app. Specify either width or maxWidth, and either height o
     zh: {
       pageTitle: "Token \u7528\u91CF\u76D1\u63A7\u770B\u677F",
       defaultTitle: "Session & Swarm Token \u76D1\u63A7\u770B\u677F",
-      multiTitle: (n, total) => n >= total && total > 1 ? `\u5168\u90E8 ${n} \u4E2A\u4F1A\u8BDD\u6C47\u603B` : `\u5DF2\u9009 ${n} \u4E2A\u4F1A\u8BDD\u6C47\u603B`,
+      multiTitle: (n, total) => n >= total && total > 1 ? `\u5168\u90E8 ${n} \u4E2A\u6D3B\u8DC3\u4F1A\u8BDD` : `\u5DF2\u9009 ${n} \u4E2A\u4F1A\u8BDD\u6C47\u603B`,
       live: "LIVE",
       paused: "\u5DF2\u6682\u505C",
-      refresh2s: "2s \u5237\u65B0",
-      refresh5s: "5s \u5237\u65B0",
-      refresh10s: "10s \u5237\u65B0",
+      refresh2s: "2s",
+      refresh5s: "5s",
+      refresh10s: "10s",
       refreshPause: "\u6682\u505C",
       refreshNowTitle: "\u7ACB\u5373\u5237\u65B0",
       settingsTitle: "\u8BBE\u7F6E",
@@ -24982,128 +25056,117 @@ container holding the app. Specify either width or maxWidth, and either height o
       includeSubagents: "\u5305\u542B\u9884\u7814 Subagents (browser/research)",
       scopeJumpLabel: "\u4F5C\u7528\u57DF",
       pickerNone: "\u672A\u9009\u62E9\u4F1A\u8BDD",
-      emptySelectionBanner: "\u5F53\u524D\u672A\u9009\u62E9\u4EFB\u4F55\u4F1A\u8BDD\uFF0C\u8BF7\u5728\u4E0B\u65B9\u300C\u4F1A\u8BDD\u4E0E Worker \u4F5C\u7528\u57DF\u660E\u7EC6\u300D\u8868\u683C\u4E2D\u52FE\u9009\u81F3\u5C11\u4E00\u4E2A\u4F1A\u8BDD\u3002",
-      kpiTotal: "\u603B Token \u6D88\u8017 (Total)",
-      kpiNonCached: "\u975E\u7F13\u5B58\u8F93\u5165 + \u8F93\u51FA (Non-Cached)",
-      kpiOutput: "\u603B\u8F93\u51FA Token & \u8C03\u7528\u6B21\u6570",
-      kpiWorkers: "Workers / In-Flight \u5B9E\u65F6\u8C03\u7528",
-      kpiBurn: "\u8FD1 3 \u5206\u949F\u5B9E\u65F6\u901F\u7387 & \u65F6\u957F",
-      kpiTotalSub: (swarmTok, cacheTok) => `\u4EC5 Swarm: ${swarmTok} | \u542B ${cacheTok} \u7F13\u5B58`,
-      kpiCacheSub: (inp, hit) => `Input: ${inp} | \u7F13\u5B58\u547D\u4E2D: ${hit}%`,
-      kpiOutputSub: (think, calls, inflight) => `Thinking: ${think} | \u8C03\u7528: ${calls} (+${inflight} \u8FDB\u884C\u4E2D)`,
-      kpiInFlightActive: (n) => `${n} \u4E2A\u8C03\u7528\u6B63\u5728\u7B49\u5F85/\u751F\u6210\u4E2D`,
-      kpiInFlightNone: (st) => `\u5F53\u524D\u65E0 In-Flight \u8C03\u7528 (${st})`,
-      kpiTimeSub: (wall, llm) => `\u5899\u949F ${wall} | \u7D2F\u8BA1 LLM ${llm}`,
+      emptySelectionBanner: "\u5F53\u524D\u672A\u9009\u62E9\u4EFB\u4F55\u4F1A\u8BDD\uFF0C\u8BF7\u5728\u4E0B\u65B9\u300C\u4F1A\u8BDD\u4E0E Worker \u4F5C\u7528\u57DF\u660E\u7EC6\u300D\u8868\u683C\u4E2D\u52FE\u9009\u9700\u8981\u7EDF\u8BA1\u7684\u4F1A\u8BDD\u3002",
+      emptyWindowSessions: (label) => `\u5F53\u524D\u65F6\u95F4\u7A97\uFF08${label}\uFF09\u5185\u6CA1\u6709\u4EA7\u751F LLM \u8C03\u7528\u7684\u4F1A\u8BDD\u3002`,
+      switch7dBtn: "\u5207\u6362\u81F3\u8FD1 7d",
+      switchAllBtn: "\u67E5\u770B\u5168\u90E8\u5386\u53F2",
+      kpiTotal: "\u603B Token \u6D88\u8017",
+      kpiNonCached: "\u975E\u7F13\u5B58\u8F93\u5165 + \u8F93\u51FA",
+      kpiOutput: "\u8F93\u51FA Token & \u8C03\u7528",
+      kpiWorkers: "\u6D3B\u8DC3\u6210\u5458 / \u5728\u9014",
+      kpiBurn: "\u8FD1 3m \u901F\u7387 & \u65F6\u957F",
+      kpiTotalSub: (swarmTok, cacheTok) => `Swarm: ${swarmTok} | \u7F13\u5B58 ${cacheTok}`,
+      kpiCacheSub: (inp, hit) => `In: ${inp} | \u547D\u4E2D ${hit}%`,
+      kpiOutputSub: (think, calls, inflight) => `Think: ${think} | ${calls} \u6B21 (+${inflight})`,
+      kpiInFlightActive: (n) => `${n} \u4E2A\u8C03\u7528\u751F\u6210\u4E2D`,
+      kpiInFlightNone: (st) => `\u65E0\u5728\u9014 (${st})`,
+      kpiTimeSub: (wall, llm) => `\u5899\u949F ${wall} | LLM ${llm}`,
       modelSectionTitle: "\u6A21\u578B\u8017\u65F6\u3001Token \u4E0E\u901F\u5EA6\u5BF9\u6BD4",
-      modelSectionNote: "\u6CE8\uFF1A\u7AEF\u5230\u7AEF\u901F\u5EA6 = Output / \u5B8C\u6574\u8C03\u7528\u8017\u65F6 (\u542B\u9996\u5305\u7B49\u5F85/\u601D\u8003)\uFF1B\u6D41\u5F0F\u901F\u5EA6 = Output / \u9996\u5305\u5230\u7ED3\u675F\u8017\u65F6",
+      modelSectionNote: "\u7AEF\u5230\u7AEF\u901F\u5EA6 = Output / \u603B\u8017\u65F6 (\u542B TTFT)\uFF1B\u6D41\u5F0F\u901F\u5EA6 = Output / \u9996\u5305\u540E\u8017\u65F6",
       thModel: "\u6A21\u578B",
-      thModelCalls: "\u8C03\u7528 (\u8FDB\u884C\u4E2D)",
-      thModelWindow: "\u65F6\u95F4\u7A97\u53E3 (\u5899\u949F)",
-      thModelLlmTime: "\u7D2F\u8BA1 LLM \u8017\u65F6",
-      thModelInput: "\u975E\u7F13\u5B58 Input",
-      thModelCache: "Cache Read (\u547D\u4E2D\u7387)",
-      thModelOutput: "Output (Thinking)",
+      thModelCalls: "\u8C03\u7528",
+      thModelWindow: "\u65F6\u95F4\u7A97\u53E3",
+      thModelLlmTime: "LLM \u8017\u65F6",
+      thModelInput: "\u975E\u7F13\u5B58 In",
+      thModelCache: "Cache Read (\u547D\u4E2D)",
+      thModelOutput: "Output (Think)",
       thModelTotal: "\u603B Token",
-      thModelLatency: "\u5747\u503C / P50 / P90 \u8017\u65F6",
-      thModelTtft: "\u5E73\u5747 TTFT \u7B49\u5F85",
+      thModelLatency: "\u5747 / P50 / P90",
+      thModelTtft: "\u5E73\u5747 TTFT",
       thModelEffSpeed: "\u7AEF\u5230\u7AEF tok/s",
       thModelStreamSpeed: "\u6D41\u5F0F tok/s",
       opusInsightPrefix: "Opus \u9636\u6BB5\u62C6\u89E3\uFF1A",
-      opusPreSwarm: (wall, calls, tok) => `\u524D\u671F\u89C4\u5212 (Coordinator): <strong>${wall}</strong> \u5899\u949F \xB7 ${calls} \u6B21\u8C03\u7528 \xB7 <strong>${tok}</strong> tokens`,
-      opusSwarmBurst: (wall, llm, calls, tok, spd) => `Swarm \u5E76\u53D1\u7206\u53D1: <strong>${wall}</strong> \u5899\u949F (\u7D2F\u8BA1\u8BA1\u7B97 ${llm}) \xB7 ${calls} \u6B21\u8C03\u7528 \xB7 <strong>${tok}</strong> tokens (${spd} tok/s)`,
+      opusPreSwarm: (wall, calls, tok) => `\u524D\u671F\u89C4\u5212: <strong>${wall}</strong> \xB7 ${calls} \u6B21 \xB7 <strong>${tok}</strong> tok`,
+      opusSwarmBurst: (wall, llm, calls, tok, spd) => `Swarm \u5E76\u53D1: <strong>${wall}</strong> (\u8BA1\u7B97 ${llm}) \xB7 ${calls} \u6B21 \xB7 <strong>${tok}</strong> tok (${spd} tok/s)`,
       timelineTitle: "Token \u6D88\u8017\u8D8B\u52BF",
-      timelineNote: (b2) => `\u6309\u6A21\u578B\u5806\u53E0 (${b2} \u7C92\u5EA6) \xB7 \u62D6\u62FD\u9009\u533A\u5168\u5C40\u7F29\u653E / \u53CC\u51FB\u91CD\u7F6E`,
-      metricTotal: "Total Tokens",
-      metricNonCached: "Non-Cached (Input + Output)",
-      metricOutput: "Output Tokens",
-      noTimelineData: "\u5F53\u524D\u65F6\u95F4\u7A97\u53E3\u5185\u65E0\u8C03\u7528\u6570\u636E",
+      timelineNote: (b2) => `\u5806\u53E0 (${b2}) \xB7 \u62D6\u62FD\u7F29\u653E / \u53CC\u51FB\u91CD\u7F6E`,
+      metricTotal: "Total",
+      metricNonCached: "Non-Cached",
+      metricOutput: "Output",
+      noTimelineData: "\u5F53\u524D\u65F6\u95F4\u7A97\u65E0\u8C03\u7528\u6570\u636E",
       latencyTitle: "\u5355\u6B21\u8C03\u7528\u8017\u65F6\u5206\u5E03 (\u79D2)",
-      latencyNote: "\u62D6\u62FD\u6846\u9009\u65F6\u95F4\u6BB5 / Ctrl+\u6EDA\u8F6E\u7F29\u653E / \u53CC\u51FB\u91CD\u7F6E",
-      noLatencyData: "\u5F53\u524D\u65F6\u95F4\u7A97\u53E3\u5185\u65E0\u8C03\u7528\u6570\u636E",
-      timeRangeLabel: "\u5168\u5C40\u65F6\u95F4\u7A97:",
+      latencyNote: "\u62D6\u62FD\u6846\u9009 / Ctrl+\u6EDA\u8F6E\u7F29\u653E / \u53CC\u51FB\u91CD\u7F6E",
+      noLatencyData: "\u5F53\u524D\u65F6\u95F4\u7A97\u65E0\u8C03\u7528\u6570\u636E",
+      timeRangeLabel: "\u65F6\u95F4:",
+      todayRange: "\u4ECA\u65E5",
+      last15m: "15m",
+      last1h: "1h",
+      last24h: "24h",
+      last7d: "7d",
       allRange: "\u5168\u90E8",
-      last15m: "\u8FD1 15m",
-      last1h: "\u8FD1 1h",
-      last6h: "\u8FD1 6h",
-      last24h: "\u8FD1 24h",
       customRange: "\u81EA\u5B9A\u4E49",
-      burstLabel: (idx, s, e) => `\u6D3B\u8DC3\u6BB5 ${idx} (${s}~${e})`,
-      zoomIn: "\u653E\u5927 +",
-      zoomOut: "\u7F29\u5C0F -",
+      zoomIn: "+",
+      zoomOut: "-",
       resetZoom: "\u91CD\u7F6E",
       startTime: "\u8D77",
       endTime: "\u6B62",
       applyTime: "\u5E94\u7528",
-      callsInRange: (shown, total, b2) => `\u7A97\u53E3\u5185 ${shown} / ${total} \u6B21\u8C03\u7528 \xB7 \u5206\u7247 ${b2}`,
+      callsInRange: (shown, total, b2) => `${shown}/${total} \u6B21 \xB7 ${b2}`,
       invalidRangeErr: "\u8BF7\u586B\u5199\u6709\u6548\u7684\u8D77\u6B62\u65F6\u95F4\uFF08\u5F00\u59CB\u65F6\u95F4\u9700\u65E9\u4E8E\u7ED3\u675F\u65F6\u95F4\uFF09",
       scopeTableTitle: "\u4F1A\u8BDD\u4E0E Worker \u4F5C\u7528\u57DF\u660E\u7EC6",
-      scopeTableNote: "\u52FE\u9009\u884C\u53EF\u5C06\u5BF9\u5E94\u4F1A\u8BDD\u6216\u6210\u5458\u7EB3\u5165\u4E0A\u65B9\u6240\u6709\u6307\u6807\uFF1B\u70B9\u51FB\u884C\u4E3B\u4F53\u53EF\u7B5B\u9009\u4E0B\u65B9\u8C03\u7528\u6D41",
+      scopeTableNote: "\u4EC5\u5217\u51FA\u5F53\u524D\u65F6\u95F4\u7A97\u5185\u6709\u8C03\u7528\u7684\u4F1A\u8BDD\u4E0E\u6210\u5458\uFF1B\u5C55\u5F00\u6210\u5458\u53EF\u76F4\u770B\u5B9E\u65F6 & \u6700\u8FD1 LLM \u8C03\u7528\u6D41",
+      autoAddNew: "\u81EA\u52A8\u52A0\u5165\u65B0\u4F1A\u8BDD",
       viewTree: "\u5C42\u7EA7\u6811",
       viewPlain: "\u5E73\u94FA\u4F1A\u8BDD",
       expandAll: "\u5168\u90E8\u5C55\u5F00",
       collapseAll: "\u5168\u90E8\u6298\u53E0",
-      scopeBadge: (sel, tot, mem) => `\u5DF2\u9009 ${sel} / ${tot} \u4F1A\u8BDD \xB7 ${mem} \u6210\u5458`,
-      scopeSearchPlaceholder: "\u6309\u4F1A\u8BDD\u540D\u3001ID\u3001Worker \u6216\u6A21\u578B\u7B5B\u9009...",
-      addCustomId: (id) => `+ \u6DFB\u52A0\u5E76\u9009\u4E2D ${id}`,
-      filterAll: "\u5168\u90E8\u72B6\u6001",
-      filterRunning: "\u4EC5\u8FD0\u884C\u4E2D",
-      filterActiveInRange: "\u4EC5\u7A97\u53E3\u5185\u6709\u6D3B\u52A8",
-      filterSelected: "\u4EC5\u5DF2\u52FE\u9009",
+      scopeBadge: (sel, tot, mem) => `\u5DF2\u9009 ${sel}/${tot} \u4F1A\u8BDD \xB7 ${mem} \u6210\u5458`,
+      scopeSearchPlaceholder: "\u641C\u7D22\u4F1A\u8BDD\u3001ID\u3001Worker\u3001\u6A21\u578B...",
+      addCustomId: (id) => `+ \u6DFB\u52A0 ${id}`,
+      filterAll: "\u5168\u90E8",
+      filterRunning: "\u8FD0\u884C\u4E2D",
+      filterSelected: "\u5DF2\u52FE\u9009",
       roleAll: "\u5168\u90E8\u89D2\u8272",
-      sortUpdated: "\u6309\u66F4\u65B0\u65F6\u95F4",
-      sortCreated: "\u6309\u5F00\u542F\u65F6\u95F4",
-      sortTokens: "\u6309\u7A97\u53E3 Token",
-      sortCalls: "\u6309\u7A97\u53E3\u8C03\u7528",
-      sortLlmTime: "\u6309 LLM \u8017\u65F6",
-      sortSize: "\u6309\u6570\u636E\u5927\u5C0F",
-      sortSteps: "\u6309\u6B65\u6570",
-      sortName: "\u6309\u540D\u79F0",
-      sortDirAsc: "\u5347\u5E8F",
-      sortDirDesc: "\u964D\u5E8F",
-      pickAll: "\u5168\u9009\u53EF\u89C1",
+      roleCoord: "\u534F\u8C03\u5668",
+      roleSwarm: "Swarm",
+      roleSub: "Subagent",
+      sortByLabel: "\u6392\u5E8F:",
+      sortUpdated: "\u66F4\u65B0",
+      sortTokens: "Token",
+      sortCalls: "\u8C03\u7528",
+      sortLlmTime: "LLM \u8017\u65F6",
+      sortCreated: "\u5F00\u542F",
+      sortName: "\u540D\u79F0",
+      pickAll: "\u5168\u9009",
       pickCurrent: "\u4EC5\u5F53\u524D",
       pickClear: "\u6E05\u7A7A",
       onlyThis: "\u4EC5\u770B",
       currentBadge: "\u5F53\u524D",
-      membersUnit: "\u6210\u5458",
-      stepsUnit: "\u6B65",
       emptySessionsList: "\u6CA1\u6709\u5339\u914D\u7684\u4F1A\u8BDD\u6216\u6210\u5458",
-      clearFilter: "\u6E05\u9664\u8C03\u7528\u7B5B\u9009",
-      thScopeName: "\u4F1A\u8BDD / \u6210\u5458",
-      thScopeStatus: "\u72B6\u6001 / \u5F53\u524D\u8C03\u7528",
-      thScopeModels: "\u6A21\u578B\u5386\u7A0B",
+      loadingCalls: "\u6B63\u5728\u52A0\u8F7D\u8C03\u7528\u660E\u7EC6...",
+      noMemberCalls: "\u5F53\u524D\u65F6\u95F4\u7A97\u5185\u65E0\u8C03\u7528\u8BB0\u5F55",
+      loadMoreCalls: (shown, total) => `\u663E\u793A\u5168\u90E8 ${total} \u6761\u8C03\u7528\uFF08\u5F53\u524D\u5DF2\u663E\u793A ${shown} \u6761\uFF09`,
+      thScopeName: "\u4F1A\u8BDD / \u6210\u5458 / \u8C03\u7528",
+      thScopeStatus: "\u72B6\u6001",
+      thScopeModels: "\u6A21\u578B",
       thScopeCalls: "\u8C03\u7528",
-      thScopeInput: "\u975E\u7F13\u5B58 Input",
-      thScopeCache: "Cache Read (\u547D\u4E2D)",
+      thScopeInput: "Input",
+      thScopeCache: "Cache (\u547D\u4E2D)",
       thScopeOutput: "Output",
       thScopeTotal: "\u603B Token",
-      thScopeLlmTime: "LLM \u8017\u65F6",
+      thScopeLlmTime: "LLM / \u8017\u65F6",
       thScopeAvgTtft: "\u5747\u8017\u65F6 / TTFT",
-      thScopeSpeed: "\u7AEF\u5230\u7AEF tok/s",
-      thScopeTime: "\u66F4\u65B0\u65F6\u95F4",
-      roleLabels: { coordinator: "\u534F\u8C03\u5668", swarm_worker: "Swarm Worker", subagent: "Subagent" },
+      thScopeSpeed: "tok/s",
+      thScopeTime: "\u65F6\u95F4",
+      roleLabels: { coordinator: "\u534F\u8C03\u5668", swarm_worker: "Swarm", subagent: "Subagent" },
       stRunning: "\u8FD0\u884C\u4E2D",
       stIdle: "\u7A7A\u95F2",
       stKilled: "\u5DF2\u7ED3\u675F",
-      stInFlight: (sec) => `\u8FDB\u884C\u4E2D ${sec}s`,
-      callsTitle: "\u5B9E\u65F6 & \u6700\u8FD1 LLM \u8C03\u7528\u6D41",
-      callsFilterPrefix: (w2) => `(\u7B5B\u9009: ${w2})`,
-      callsNote: "In-Flight \u8C03\u7528\u4F1A\u5B9E\u65F6\u9012\u589E\u8BA1\u65F6\uFF0C\u5B8C\u6210\u540E\u81EA\u52A8\u8BA1\u7B97\u51C6\u786E Token \u4E0E\u901F\u5EA6",
-      thCallStart: "\u5F00\u59CB\u65F6\u95F4",
-      thCallWorker: "Worker",
-      thCallStep: "Step",
-      thCallModel: "\u6A21\u578B",
-      thCallStatus: "\u72B6\u6001",
-      thCallInput: "Input",
-      thCallCache: "Cache Read",
-      thCallOutput: "Output (Think)",
-      thCallTtft: "TTFT \u7B49\u5F85",
-      thCallDuration: "\u603B\u8017\u65F6",
-      thCallSpeed: "\u7AEF\u5230\u7AEF tok/s",
+      stInFlight: (sec) => `${sec}s`,
       callRunning: "\u8FDB\u884C\u4E2D",
       callDone: "\u5DF2\u5B8C\u6210",
-      subMembers: (total, swarm, sub, upd) => `\u6210\u5458: ${total} (Swarm: ${swarm}, Subagents: ${sub}) | \u66F4\u65B0\u4E8E ${upd}`,
-      subMulti: (cnt, members2, upd) => `${cnt} \u4E2A\u4F1A\u8BDD \xB7 ${members2} \u4E2A\u6210\u5458 | \u66F4\u65B0\u4E8E ${upd}`,
+      subMembers: (total, swarm, sub, upd) => `${total} \u6210\u5458 (Swarm ${swarm}, Sub ${sub}) | ${upd}`,
+      subMulti: (cnt, members2, upd) => `${cnt} \u4F1A\u8BDD \xB7 ${members2} \u6210\u5458 | ${upd}`,
       tipDot: (p2, timeStr, isMulti) => `${isMulti ? `[${p2.sessionTitle}] ` : ""}${p2.worker} #${p2.step} (${p2.model})
 \u5F00\u59CB: ${timeStr} | \u8017\u65F6: ${p2.dur}s (TTFT ${p2.ttft ?? "-"}s)
 Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
@@ -25112,12 +25175,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     en: {
       pageTitle: "Token Usage Dashboard",
       defaultTitle: "Session & Swarm Token Dashboard",
-      multiTitle: (n, total) => n >= total && total > 1 ? `All ${n} Sessions` : `${n} Sessions Combined`,
+      multiTitle: (n, total) => n >= total && total > 1 ? `All ${n} Active Sessions` : `${n} Sessions Combined`,
       live: "LIVE",
       paused: "PAUSED",
-      refresh2s: "2s poll",
-      refresh5s: "5s poll",
-      refresh10s: "10s poll",
+      refresh2s: "2s",
+      refresh5s: "5s",
+      refresh10s: "10s",
       refreshPause: "Paused",
       refreshNowTitle: "Refresh now",
       settingsTitle: "Settings",
@@ -25132,127 +25195,116 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       scopeJumpLabel: "Scope",
       pickerNone: "No session selected",
       emptySelectionBanner: "No sessions selected. Check one or more sessions in the Sessions & Workers Scope table below.",
+      emptyWindowSessions: (label) => `No sessions had LLM calls in the selected time frame (${label}).`,
+      switch7dBtn: "Switch to 7d",
+      switchAllBtn: "View All Time",
       kpiTotal: "Total Tokens",
-      kpiNonCached: "Non-Cached (Input + Output)",
-      kpiOutput: "Output Tokens & Calls",
-      kpiWorkers: "Workers / In-Flight Calls",
-      kpiBurn: "3m Burn Rate & Duration",
-      kpiTotalSub: (swarmTok, cacheTok) => `Swarm-only: ${swarmTok} | Cached: ${cacheTok}`,
-      kpiCacheSub: (inp, hit) => `Input: ${inp} | Cache Hit: ${hit}%`,
-      kpiOutputSub: (think, calls, inflight) => `Thinking: ${think} | Calls: ${calls} (+${inflight} running)`,
-      kpiInFlightActive: (n) => `${n} call(s) waiting or streaming`,
-      kpiInFlightNone: (st) => `No in-flight calls (${st})`,
-      kpiTimeSub: (wall, llm) => `Wall ${wall} | Sum LLM ${llm}`,
+      kpiNonCached: "Non-Cached (In+Out)",
+      kpiOutput: "Output & Calls",
+      kpiWorkers: "Active / In-Flight",
+      kpiBurn: "3m Burn & Duration",
+      kpiTotalSub: (swarmTok, cacheTok) => `Swarm: ${swarmTok} | Cache ${cacheTok}`,
+      kpiCacheSub: (inp, hit) => `In: ${inp} | Hit ${hit}%`,
+      kpiOutputSub: (think, calls, inflight) => `Think: ${think} | ${calls} (+${inflight})`,
+      kpiInFlightActive: (n) => `${n} call(s) streaming`,
+      kpiInFlightNone: (st) => `Idle (${st})`,
+      kpiTimeSub: (wall, llm) => `Wall ${wall} | LLM ${llm}`,
       modelSectionTitle: "Model Latency, Token & Throughput Comparison",
-      modelSectionNote: "Effective speed = Output / total call duration (incl. TTFT); Stream speed = Output / first-token-to-end duration",
+      modelSectionNote: "Eff = Output / total dur (incl. TTFT); Stream = Output / post-TTFT dur",
       thModel: "Model",
-      thModelCalls: "Calls (Active)",
-      thModelWindow: "Time Window (Wall)",
-      thModelLlmTime: "Sum LLM Time",
+      thModelCalls: "Calls",
+      thModelWindow: "Window",
+      thModelLlmTime: "LLM Time",
       thModelInput: "Non-Cached In",
-      thModelCache: "Cache Read (Hit %)",
-      thModelOutput: "Output (Thinking)",
+      thModelCache: "Cache Read (Hit)",
+      thModelOutput: "Output (Think)",
       thModelTotal: "Total Tokens",
-      thModelLatency: "Avg / P50 / P90 Dur",
+      thModelLatency: "Avg / P50 / P90",
       thModelTtft: "Avg TTFT",
       thModelEffSpeed: "Eff tok/s",
       thModelStreamSpeed: "Stream tok/s",
       opusInsightPrefix: "Opus Phases:",
-      opusPreSwarm: (wall, calls, tok) => `Pre-Swarm (Coordinator): <strong>${wall}</strong> wall \xB7 ${calls} calls \xB7 <strong>${tok}</strong> tokens`,
-      opusSwarmBurst: (wall, llm, calls, tok, spd) => `Swarm Burst: <strong>${wall}</strong> wall (${llm} compute) \xB7 ${calls} calls \xB7 <strong>${tok}</strong> tokens (${spd} tok/s)`,
+      opusPreSwarm: (wall, calls, tok) => `Pre-Swarm: <strong>${wall}</strong> \xB7 ${calls} calls \xB7 <strong>${tok}</strong> tok`,
+      opusSwarmBurst: (wall, llm, calls, tok, spd) => `Swarm Burst: <strong>${wall}</strong> (${llm} compute) \xB7 ${calls} calls \xB7 <strong>${tok}</strong> tok (${spd} tok/s)`,
       timelineTitle: "Token Burn Trend",
-      timelineNote: (b2) => `Stacked by model (${b2} buckets) \xB7 Drag to zoom globally / Dbl-click reset`,
-      metricTotal: "Total Tokens",
-      metricNonCached: "Non-Cached (Input + Output)",
-      metricOutput: "Output Tokens",
-      noTimelineData: "No calls in selected time range",
-      latencyTitle: "Per-Call Duration Distribution (s)",
-      latencyNote: "Drag to brush range / Ctrl+wheel zoom / Dbl-click reset",
-      noLatencyData: "No calls in selected time range",
-      timeRangeLabel: "Time Frame:",
+      timelineNote: (b2) => `Stacked (${b2}) \xB7 Drag zoom / Dbl-click reset`,
+      metricTotal: "Total",
+      metricNonCached: "Non-Cached",
+      metricOutput: "Output",
+      noTimelineData: "No calls in selected range",
+      latencyTitle: "Per-Call Duration (s)",
+      latencyNote: "Drag brush / Ctrl+wheel / Dbl-click reset",
+      noLatencyData: "No calls in selected range",
+      timeRangeLabel: "Range:",
+      todayRange: "Today",
+      last15m: "15m",
+      last1h: "1h",
+      last24h: "24h",
+      last7d: "7d",
       allRange: "All",
-      last15m: "Last 15m",
-      last1h: "Last 1h",
-      last6h: "Last 6h",
-      last24h: "Last 24h",
       customRange: "Custom",
-      burstLabel: (idx, s, e) => `Burst ${idx} (${s}~${e})`,
-      zoomIn: "Zoom +",
-      zoomOut: "Zoom -",
+      zoomIn: "+",
+      zoomOut: "-",
       resetZoom: "Reset",
       startTime: "From",
       endTime: "To",
       applyTime: "Apply",
-      callsInRange: (shown, total, b2) => `${shown} / ${total} calls in view \xB7 ${b2} buckets`,
+      callsInRange: (shown, total, b2) => `${shown}/${total} calls \xB7 ${b2}`,
       invalidRangeErr: "Enter a valid start and end time (start must be before end)",
       scopeTableTitle: "Sessions & Workers Scope",
-      scopeTableNote: "Check sessions or workers to include in all metrics above; click any row to filter recent calls below",
+      scopeTableNote: "Shows only sessions & members active in the selected time frame; click a member to expand live & recent LLM calls",
+      autoAddNew: "Auto-add new",
       viewTree: "Tree",
       viewPlain: "Plain",
       expandAll: "Expand All",
       collapseAll: "Collapse All",
-      scopeBadge: (sel, tot, mem) => `${sel} / ${tot} sessions \xB7 ${mem} members`,
-      scopeSearchPlaceholder: "Filter by session, ID, worker, or model...",
-      addCustomId: (id) => `+ Add & select ${id}`,
-      filterAll: "All status",
-      filterRunning: "Running only",
-      filterActiveInRange: "Active in range",
-      filterSelected: "Selected only",
+      scopeBadge: (sel, tot, mem) => `${sel}/${tot} sessions \xB7 ${mem} members`,
+      scopeSearchPlaceholder: "Search session, ID, worker, model...",
+      addCustomId: (id) => `+ Add ${id}`,
+      filterAll: "All",
+      filterRunning: "Running",
+      filterSelected: "Selected",
       roleAll: "All roles",
-      sortUpdated: "Updated time",
-      sortCreated: "Started time",
-      sortTokens: "Window tokens",
-      sortCalls: "Window calls",
-      sortLlmTime: "LLM time",
-      sortSize: "DB size",
-      sortSteps: "Steps",
+      roleCoord: "Coord",
+      roleSwarm: "Swarm",
+      roleSub: "Sub",
+      sortByLabel: "Sort:",
+      sortUpdated: "Updated",
+      sortTokens: "Tokens",
+      sortCalls: "Calls",
+      sortLlmTime: "LLM Time",
+      sortCreated: "Started",
       sortName: "Name",
-      sortDirAsc: "Ascending",
-      sortDirDesc: "Descending",
-      pickAll: "Select all",
-      pickCurrent: "Current only",
+      pickAll: "All",
+      pickCurrent: "Current",
       pickClear: "Clear",
       onlyThis: "Only",
       currentBadge: "Current",
-      membersUnit: "members",
-      stepsUnit: "steps",
       emptySessionsList: "No matching sessions or members",
-      clearFilter: "Clear Call Filter",
-      thScopeName: "Session / Member",
-      thScopeStatus: "Status / Active Call",
-      thScopeModels: "Model History",
+      loadingCalls: "Loading calls...",
+      noMemberCalls: "No calls in selected time frame",
+      loadMoreCalls: (shown, total) => `Show all ${total} calls (${shown} shown)`,
+      thScopeName: "Session / Member / Call",
+      thScopeStatus: "Status",
+      thScopeModels: "Models",
       thScopeCalls: "Calls",
       thScopeInput: "Input",
-      thScopeCache: "Cache Read (Hit)",
+      thScopeCache: "Cache (Hit)",
       thScopeOutput: "Output",
       thScopeTotal: "Total Tokens",
-      thScopeLlmTime: "LLM Time",
+      thScopeLlmTime: "LLM / Dur",
       thScopeAvgTtft: "Avg / TTFT",
-      thScopeSpeed: "Eff tok/s",
-      thScopeTime: "Updated",
-      roleLabels: { coordinator: "Coordinator", swarm_worker: "Swarm Worker", subagent: "Subagent" },
+      thScopeSpeed: "tok/s",
+      thScopeTime: "Time",
+      roleLabels: { coordinator: "Coord", swarm_worker: "Swarm", subagent: "Sub" },
       stRunning: "RUNNING",
       stIdle: "IDLE",
       stKilled: "KILLED",
-      stInFlight: (sec) => `IN-FLIGHT ${sec}s`,
-      callsTitle: "Live & Recent LLM Calls",
-      callsFilterPrefix: (w2) => `(Filtered: ${w2})`,
-      callsNote: "In-flight calls tick live and resolve exact tokens & speed on completion",
-      thCallStart: "Start",
-      thCallWorker: "Worker",
-      thCallStep: "Step",
-      thCallModel: "Model",
-      thCallStatus: "Status",
-      thCallInput: "Input",
-      thCallCache: "Cache Read",
-      thCallOutput: "Output (Think)",
-      thCallTtft: "TTFT",
-      thCallDuration: "Duration",
-      thCallSpeed: "Eff tok/s",
+      stInFlight: (sec) => `${sec}s`,
       callRunning: "RUNNING",
       callDone: "DONE",
-      subMembers: (total, swarm, sub, upd) => `Members: ${total} (Swarm: ${swarm}, Subagents: ${sub}) | Updated: ${upd}`,
-      subMulti: (cnt, members2, upd) => `${cnt} sessions \xB7 ${members2} members | Updated: ${upd}`,
+      subMembers: (total, swarm, sub, upd) => `${total} members (Swarm ${swarm}, Sub ${sub}) | ${upd}`,
+      subMulti: (cnt, members2, upd) => `${cnt} sessions \xB7 ${members2} members | ${upd}`,
       tipDot: (p2, timeStr, isMulti) => `${isMulti ? `[${p2.sessionTitle}] ` : ""}${p2.worker} #${p2.step} (${p2.model})
 Start: ${timeStr} | Dur: ${p2.dur}s (TTFT ${p2.ttft ?? "-"}s)
 Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
@@ -25271,17 +25323,20 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   ];
   var ID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
   var el = (id) => document.getElementById(id);
-  var app = new i({ name: "Token Usage Dashboard", version: "2.1.0" }, {});
+  var app = new i({ name: "Token Usage Dashboard", version: "2.2.0" }, {});
   var hostTheme = null;
   var hostLocale = null;
   var langPref = "auto";
   var themePref = "auto";
   var scopeViewMode = "tree";
+  var autoAddNew = true;
   var activeRootSessionId = "";
   var selectedSessionIds = /* @__PURE__ */ new Set();
+  var manuallyDeselectedSessionIds = /* @__PURE__ */ new Set();
   var excludedMemberIds = /* @__PURE__ */ new Set();
   var expandedSessionIds = /* @__PURE__ */ new Set();
-  var focusedCallFilter = null;
+  var expandedMemberIds = /* @__PURE__ */ new Set();
+  var memberCallsCache = /* @__PURE__ */ new Map();
   var lastData = null;
   var lastSessions = [];
   var timerId = null;
@@ -25297,15 +25352,30 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   var scopeSortBy = "updated";
   var scopeSortDir = "desc";
   var timeState = {
-    mode: "full",
-    // "full" | "preset" | "custom"
+    mode: "today",
+    // "today" | "preset" | "custom" | "full"
     presetSec: null,
     start: null,
     end: null,
     customOpen: false
   };
   var MIN_ZOOM_SPAN_SEC = 30;
-  var CLUSTER_GAP_SEC = 1800;
+  function getLocalTodayStartSec() {
+    const now = /* @__PURE__ */ new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    return Math.floor(midnight.getTime() / 1e3);
+  }
+  function getActiveTimeLabel() {
+    if (timeState.mode === "today") return t("todayRange");
+    if (timeState.mode === "preset") {
+      if (timeState.presetSec === 900) return t("last15m");
+      if (timeState.presetSec === 3600) return t("last1h");
+      if (timeState.presetSec === 86400) return t("last24h");
+      if (timeState.presetSec === 604800) return t("last7d");
+    }
+    if (timeState.mode === "custom") return t("customRange");
+    return t("allRange");
+  }
   function detectSystemLang() {
     const langs = [
       hostLocale,
@@ -25329,12 +25399,8 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     return typeof val === "function" ? val(...args) : val;
   }
   function detectHostOrSystemTheme() {
-    if (hostTheme === "light" || hostTheme === "dark") {
-      return hostTheme;
-    }
-    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
-      return "light";
-    }
+    if (hostTheme === "light" || hostTheme === "dark") return hostTheme;
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
     return "dark";
   }
   function syncTheme() {
@@ -25353,9 +25419,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       const errText = res?.content?.[0]?.text || `Tool ${name} failed`;
       throw new Error(errText);
     }
-    if (res?.structuredContent !== void 0) {
-      return res.structuredContent;
-    }
+    if (res?.structuredContent !== void 0) return res.structuredContent;
     const txt = res?.content?.[0]?.text;
     if (txt) {
       try {
@@ -25374,9 +25438,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     if (s.includes("high") || s.includes("pro") || s.includes("sonnet")) return "#22d3ee";
     if (s.includes("flash") || s.includes("lite") || s.includes("haiku")) return "#34d399";
     let hash2 = 0;
-    for (let i2 = 0; i2 < s.length; i2++) {
-      hash2 = hash2 * 31 + s.charCodeAt(i2) | 0;
-    }
+    for (let i2 = 0; i2 < s.length; i2++) hash2 = hash2 * 31 + s.charCodeAt(i2) | 0;
     return MODEL_PALETTE[Math.abs(hash2) % MODEL_PALETTE.length];
   }
   function modelBadgeClass(m) {
@@ -25422,6 +25484,9 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function getTimeQueryParams() {
+    if (timeState.mode === "today") {
+      return { startTs: getLocalTodayStartSec() };
+    }
     if (timeState.mode === "preset" && Number.isFinite(timeState.presetSec) && timeState.presetSec > 0) {
       return { windowSec: timeState.presetSec };
     }
@@ -25436,18 +25501,27 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const run = async () => {
       await loadSessionList();
       await fetchAndRender();
+      await refreshExpandedMemberCalls();
     };
-    if (immediate) {
-      run();
-    } else {
-      timeRefreshDebounceId = setTimeout(run, 140);
-    }
+    if (immediate) run();
+    else timeRefreshDebounceId = setTimeout(run, 120);
+  }
+  function setTodayRange(refresh = true) {
+    timeState.mode = "today";
+    timeState.presetSec = null;
+    timeState.start = null;
+    timeState.end = null;
+    timeState.customOpen = false;
+    if (lastData) renderChartsAndToolbar(lastData);
+    else renderTimeToolbar(null);
+    if (refresh) scheduleGlobalTimeRefresh(true);
   }
   function resetTimeRange(refresh = true) {
     timeState.mode = "full";
     timeState.presetSec = null;
     timeState.start = null;
     timeState.end = null;
+    timeState.customOpen = false;
     if (lastData) renderChartsAndToolbar(lastData);
     else renderTimeToolbar(null);
     if (refresh) scheduleGlobalTimeRefresh(true);
@@ -25496,6 +25570,9 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   }
   function getEffectiveRange(data) {
     const nowSec = data?.nowSec || Date.now() / 1e3;
+    if (timeState.mode === "today") {
+      return { start: getLocalTodayStartSec(), end: nowSec };
+    }
     if (timeState.mode === "preset" && Number.isFinite(timeState.presetSec) && timeState.presetSec > 0) {
       return { start: nowSec - timeState.presetSec, end: nowSec };
     }
@@ -25536,23 +25613,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       }
     }
     setCustomRange(nextStart, nextEnd);
-  }
-  function detectClusters(pts) {
-    if (!pts || pts.length === 0) return [];
-    const clusters = [];
-    let cur = { start: pts[0].ts, end: pts[0].ts, count: 1 };
-    for (let i2 = 1; i2 < pts.length; i2++) {
-      const ts = pts[i2].ts;
-      if (ts - cur.end > CLUSTER_GAP_SEC) {
-        clusters.push(cur);
-        cur = { start: ts, end: ts, count: 1 };
-      } else {
-        cur.end = ts;
-        cur.count++;
-      }
-    }
-    clusters.push(cur);
-    return clusters;
   }
   function chooseBucketSec(spanSec) {
     if (spanSec <= 600) return 15;
@@ -25606,6 +25666,35 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     document.querySelectorAll("#scopeViewToggle .seg-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-view") === scopeViewMode);
     });
+    const autoBtn = el("btnAutoAddNew");
+    if (autoBtn) {
+      autoBtn.classList.toggle("active", autoAddNew);
+      autoBtn.setAttribute("aria-pressed", String(autoAddNew));
+    }
+  }
+  function updateFilterAndSortPills() {
+    document.querySelectorAll("#statusFilterPills .pill-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-status") === scopeStatusFilter);
+    });
+    document.querySelectorAll("#roleFilterPills .pill-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-role") === scopeRoleFilter);
+    });
+    const dirArrow = scopeSortDir === "asc" ? " \u2191" : " \u2193";
+    const sortLabels = {
+      updated: t("sortUpdated"),
+      tokens: t("sortTokens"),
+      calls: t("sortCalls"),
+      llmTime: t("sortLlmTime"),
+      created: t("sortCreated"),
+      name: t("sortName")
+    };
+    document.querySelectorAll("#sortPills .pill-btn").forEach((btn) => {
+      const col = btn.getAttribute("data-sort");
+      const isAct = col === scopeSortBy;
+      btn.classList.toggle("active", isAct);
+      btn.textContent = (sortLabels[col] || col) + (isAct ? dirArrow : "");
+    });
+    updateScopeHeaderSortIndicators();
   }
   function applyStaticTranslations() {
     const lang = resolvedLang();
@@ -25633,11 +25722,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     el("lblKpiWorkers").textContent = t("kpiWorkers");
     el("lblKpiBurn").textContent = t("kpiBurn");
     el("lblTimeRange").textContent = t("timeRangeLabel");
-    el("btnRangeAll").textContent = t("allRange");
+    el("btnRangeToday").textContent = t("todayRange");
     el("btnRange15m").textContent = t("last15m");
     el("btnRange1h").textContent = t("last1h");
-    el("btnRange6h").textContent = t("last6h");
     el("btnRange24h").textContent = t("last24h");
+    el("btnRange7d").textContent = t("last7d");
+    el("btnRangeAll").textContent = t("allRange");
     el("btnRangeCustom").textContent = t("customRange");
     el("btnZoomIn").textContent = t("zoomIn");
     el("btnZoomOut").textContent = t("zoomOut");
@@ -25669,31 +25759,18 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     el("thModelStreamSpeed").textContent = t("thModelStreamSpeed");
     el("lblScopeTableTitle").textContent = t("scopeTableTitle");
     el("lblScopeTableNote").textContent = t("scopeTableNote");
+    el("lblAutoAddNew").textContent = t("autoAddNew");
     el("btnViewTree").textContent = t("viewTree");
     el("btnViewPlain").textContent = t("viewPlain");
-    el("clearWorkerFilterBtn").textContent = t("clearFilter");
     el("scopeSearchInput").placeholder = t("scopeSearchPlaceholder");
-    const stOpts = el("scopeStatusFilter").options;
-    stOpts[0].textContent = t("filterAll");
-    stOpts[1].textContent = t("filterRunning");
-    stOpts[2].textContent = t("filterActiveInRange");
-    stOpts[3].textContent = t("filterSelected");
-    const rRoleOpts = el("scopeRoleFilter").options;
-    rRoleOpts[0].textContent = t("roleAll");
-    rRoleOpts[1].textContent = t("roleLabels").coordinator;
-    rRoleOpts[2].textContent = t("roleLabels").swarm_worker;
-    rRoleOpts[3].textContent = t("roleLabels").subagent;
-    const sOpts = el("scopeSortBy").options;
-    sOpts[0].textContent = t("sortUpdated");
-    sOpts[1].textContent = t("sortCreated");
-    sOpts[2].textContent = t("sortTokens");
-    sOpts[3].textContent = t("sortCalls");
-    sOpts[4].textContent = t("sortLlmTime");
-    sOpts[5].textContent = t("sortSize");
-    sOpts[6].textContent = t("sortSteps");
-    sOpts[7].textContent = t("sortName");
-    el("scopeSortDirBtn").innerHTML = scopeSortDir === "asc" ? "&#8593;" : "&#8595;";
-    el("scopeSortDirBtn").title = scopeSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
+    el("pillStatusAll").textContent = t("filterAll");
+    el("pillStatusRunning").textContent = t("filterRunning");
+    el("pillStatusSelected").textContent = t("filterSelected");
+    el("pillRoleAll").textContent = t("roleAll");
+    el("pillRoleCoord").textContent = t("roleCoord");
+    el("pillRoleSwarm").textContent = t("roleSwarm");
+    el("pillRoleSub").textContent = t("roleSub");
+    el("lblSortBy").textContent = t("sortByLabel");
     el("btnScopePickAll").textContent = t("pickAll");
     el("btnScopePickCurrent").textContent = t("pickCurrent");
     el("btnScopePickClear").textContent = t("pickClear");
@@ -25704,22 +25781,9 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     el("thScopeOutput").textContent = t("thScopeOutput");
     el("thScopeAvgTtft").textContent = t("thScopeAvgTtft");
     el("thScopeSpeed").textContent = t("thScopeSpeed");
-    updateScopeHeaderSortIndicators();
-    el("lblCallsTitle").textContent = t("callsTitle");
-    el("lblCallsNote").textContent = t("callsNote");
-    el("thCallStart").textContent = t("thCallStart");
-    el("thCallWorker").textContent = t("thCallWorker");
-    el("thCallStep").textContent = t("thCallStep");
-    el("thCallModel").textContent = t("thCallModel");
-    el("thCallStatus").textContent = t("thCallStatus");
-    el("thCallInput").textContent = t("thCallInput");
-    el("thCallCache").textContent = t("thCallCache");
-    el("thCallOutput").textContent = t("thCallOutput");
-    el("thCallTtft").textContent = t("thCallTtft");
-    el("thCallDuration").textContent = t("thCallDuration");
-    el("thCallSpeed").textContent = t("thCallSpeed");
     el("emptyBanner").textContent = t("emptySelectionBanner");
     updateSegmentedControls();
+    updateFilterAndSortPills();
     updateLiveBadgeText();
     updateScopeSummaryIndicators();
     renderScopeTable();
@@ -25732,7 +25796,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     el("thScopeTotal").textContent = t("thScopeTotal") + arrow("tokens");
     el("thScopeLlmTime").textContent = t("thScopeLlmTime") + arrow("llmTime");
     const timeKey = scopeSortBy === "created" ? "created" : "updated";
-    el("thScopeTime").textContent = (scopeSortBy === "created" ? t("sortCreated").replace(/^按/, "") : t("thScopeTime")) + arrow(timeKey);
+    el("thScopeTime").textContent = (scopeSortBy === "created" ? t("sortCreated") : t("thScopeTime")) + arrow(timeKey);
     document.querySelectorAll("#scopeTable th.sort-th").forEach((th) => {
       const col = th.getAttribute("data-sort");
       const isSorted = col === scopeSortBy || col === "updated" && scopeSortBy === "created";
@@ -25760,39 +25824,51 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     if (members2.length === 0) return 1;
     return members2.filter((m) => !excludedMemberIds.has(m.id)).length;
   }
+  function getActiveSelectedIds() {
+    const present = new Set(lastSessions.map((s) => s.id));
+    const ids = [];
+    for (const id of selectedSessionIds) {
+      if (present.has(id) || ID_RE.test(id) && lastSessions.length === 0) {
+        ids.push(id);
+      }
+    }
+    return ids;
+  }
+  function reconcileAutoAdd(sessions) {
+    if (!autoAddNew) return;
+    for (const s of sessions) {
+      if (!manuallyDeselectedSessionIds.has(s.id)) {
+        selectedSessionIds.add(s.id);
+      }
+    }
+  }
   function updateScopeSummaryIndicators() {
-    const selSess = selectedSessionIds.size;
+    const activeSel = getActiveSelectedIds().length;
     const totSess = lastSessions.length;
     let selMembers = 0;
     for (const s of lastSessions) {
-      if (selectedSessionIds.has(s.id)) {
-        selMembers += countSelectedMembersForSession(s);
-      }
+      if (selectedSessionIds.has(s.id)) selMembers += countSelectedMembersForSession(s);
     }
-    el("scopeJumpCount").textContent = `${selSess}/${totSess}`;
-    el("scopeSelectionBadge").textContent = t("scopeBadge", selSess, totSess, selMembers);
+    el("scopeJumpCount").textContent = `${activeSel}/${totSess}`;
+    el("scopeSelectionBadge").textContent = t("scopeBadge", activeSel, totSess, selMembers);
     el("btnScopePickCurrent").style.display = activeRootSessionId ? "inline-block" : "none";
     el("btnToggleExpandAll").style.display = scopeViewMode === "tree" ? "inline-block" : "none";
-    el("scopeRoleFilter").style.display = scopeViewMode === "tree" ? "inline-block" : "none";
+    el("roleFilterPills").style.display = scopeViewMode === "tree" ? "inline-flex" : "none";
     const hasExpanded = lastSessions.some((s) => expandedSessionIds.has(s.id));
     el("btnToggleExpandAll").textContent = hasExpanded ? t("collapseAll") : t("expandAll");
-  }
-  function sessionMatchesSearch(s, q2) {
-    if (!q2) return true;
-    if (s.id.toLowerCase().includes(q2) || (s.title || "").toLowerCase().includes(q2)) {
-      return true;
-    }
-    if ((s.modelsUsed || []).some((m) => m.toLowerCase().includes(q2))) {
-      return true;
-    }
-    if (scopeViewMode === "tree") {
-      return getVisibleMembersForSession(s).some((m) => memberMatchesSearch(m, q2));
-    }
-    return false;
   }
   function memberMatchesSearch(m, q2) {
     if (!q2) return true;
     return m.id.toLowerCase().includes(q2) || (m.name || "").toLowerCase().includes(q2) || (m.roleType || "").toLowerCase().includes(q2) || (m.modelsUsed || []).some((mod) => mod.toLowerCase().includes(q2));
+  }
+  function sessionMatchesSearch(s, q2) {
+    if (!q2) return true;
+    if (s.id.toLowerCase().includes(q2) || (s.title || "").toLowerCase().includes(q2)) return true;
+    if ((s.modelsUsed || []).some((m) => m.toLowerCase().includes(q2))) return true;
+    if (scopeViewMode === "tree") {
+      return getVisibleMembersForSession(s).some((m) => memberMatchesSearch(m, q2));
+    }
+    return false;
   }
   function getFilteredAndSortedSessions() {
     const q2 = scopeSearch.trim().toLowerCase();
@@ -25801,9 +25877,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       if (scopeStatusFilter === "running") {
         const isRun = (s.activeCount || 0) > 0 || s.status === "CASCADE_RUN_STATUS_RUNNING" || (s.inFlight || 0) > 0;
         if (!isRun) return false;
-      }
-      if (scopeStatusFilter === "activeInRange") {
-        if ((s.calls || 0) <= 0 && (s.inFlight || 0) <= 0) return false;
       }
       return sessionMatchesSearch(s, q2);
     });
@@ -25814,8 +25887,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       if (scopeSortBy === "tokens") return dir * ((a.familyTokens || 0) - (b2.familyTokens || 0));
       if (scopeSortBy === "calls") return dir * ((a.calls || 0) - (b2.calls || 0));
       if (scopeSortBy === "llmTime") return dir * ((a.sumLlmSec || 0) - (b2.sumLlmSec || 0));
-      if (scopeSortBy === "size") return dir * ((a.dbBytes || 0) - (b2.dbBytes || 0));
-      if (scopeSortBy === "steps") return dir * ((a.familySteps || a.stepCount || 0) - (b2.familySteps || b2.stepCount || 0));
       return dir * ((a.updatedTs || 0) - (b2.updatedTs || 0));
     });
     return list;
@@ -25833,6 +25904,46 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       (mb) => `<span class="badge ${modelBadgeClass(mb.model)}" title="${esc2(mb.model)}: ${mb.calls} calls, ${(mb.effectiveOutTokPerSec || 0).toFixed(1)} tok/s">${esc2(mb.model.replace(/^(claude|gemini|gpt)-/i, ""))} (${mb.calls})</span>`
     ).join(" ");
   }
+  async function fetchMemberCalls(memberId, rootSessionId, showAll = false) {
+    const prev = memberCallsCache.get(memberId);
+    const effectiveShowAll = showAll || Boolean(prev?.showAll);
+    if (!prev) {
+      memberCallsCache.set(memberId, { loading: true, totalInWindow: 0, calls: [], showAll: effectiveShowAll });
+      renderScopeTable();
+    }
+    try {
+      const res = await callServer("get_member_calls", {
+        conversationId: memberId,
+        rootSessionId,
+        limit: effectiveShowAll ? 200 : 30,
+        ...getTimeQueryParams()
+      });
+      memberCallsCache.set(memberId, {
+        loading: false,
+        totalInWindow: res.totalInWindow || 0,
+        calls: res.calls || [],
+        showAll: effectiveShowAll
+      });
+    } catch {
+      memberCallsCache.set(memberId, { loading: false, totalInWindow: 0, calls: [], showAll: effectiveShowAll });
+    }
+    renderScopeTable();
+  }
+  async function refreshExpandedMemberCalls() {
+    if (expandedMemberIds.size === 0) return;
+    const targets = [];
+    for (const s of lastSessions) {
+      for (const m of s.members || []) {
+        if (expandedMemberIds.has(m.id)) {
+          targets.push({ memberId: m.id, rootSessionId: s.id });
+        }
+      }
+    }
+    for (let i2 = 0; i2 < targets.length; i2 += 2) {
+      const batch = targets.slice(i2, i2 + 2);
+      await Promise.all(batch.map((x) => fetchMemberCalls(x.memberId, x.rootSessionId)));
+    }
+  }
   function renderScopeTable() {
     const tbody = el("scopeTable")?.querySelector("tbody");
     if (!tbody) return;
@@ -25841,12 +25952,9 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const qLower = qRaw.toLowerCase();
     const showAddCustom = ID_RE.test(qRaw) && !lastSessions.some((s) => s.id.toLowerCase() === qLower);
     el("btnAddCustomId").style.display = showAddCustom ? "inline-block" : "none";
-    if (showAddCustom) {
-      el("btnAddCustomId").textContent = t("addCustomId", qRaw);
-    }
-    el("clearWorkerFilterBtn").style.display = focusedCallFilter ? "inline-block" : "none";
+    if (showAddCustom) el("btnAddCustomId").textContent = t("addCustomId", qRaw);
     updateScopeSummaryIndicators();
-    updateScopeHeaderSortIndicators();
+    updateFilterAndSortPills();
     const masterCb = el("chkScopeMaster");
     if (masterCb) {
       const visibleSel = list.filter((s) => selectedSessionIds.has(s.id)).length;
@@ -25854,11 +25962,25 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       masterCb.indeterminate = visibleSel > 0 && visibleSel < list.length;
     }
     tbody.innerHTML = "";
-    if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;color:var(--tud-muted);padding:20px;">${esc2(t("emptySessionsList"))}</td></tr>`;
+    if (lastSessions.length === 0) {
+      tbody.innerHTML = `
+      <tr>
+        <td colspan="13" style="text-align:center;color:var(--tud-muted);padding:18px;">
+          <div>${esc2(t("emptyWindowSessions", getActiveTimeLabel()))}</div>
+          <div class="empty-actions">
+            <button type="button" class="mini-btn btn-primary" id="btnEmptySwitch7d">${esc2(t("switch7dBtn"))}</button>
+            <button type="button" class="mini-btn" id="btnEmptySwitchAll">${esc2(t("switchAllBtn"))}</button>
+          </div>
+        </td>
+      </tr>`;
+      tbody.querySelector("#btnEmptySwitch7d")?.addEventListener("click", () => setPresetRange(604800));
+      tbody.querySelector("#btnEmptySwitchAll")?.addEventListener("click", () => resetTimeRange(true));
       return;
     }
-    const timeActive = timeState.mode !== "full";
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;color:var(--tud-muted);padding:16px;">${esc2(t("emptySessionsList"))}</td></tr>`;
+      return;
+    }
     const roles = t("roleLabels");
     for (const s of list) {
       const isParentSelected = selectedSessionIds.has(s.id);
@@ -25867,9 +25989,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       const hasExcluded = isParentSelected && visMembers.length > 0 && includedChildren.length < visMembers.length;
       const isParentChecked = isParentSelected && !hasExcluded;
       const isParentIndet = isParentSelected && hasExcluded && includedChildren.length > 0;
-      const isDimmed = timeActive && (s.calls || 0) === 0 && (s.inFlight || 0) === 0;
       const isCur = activeRootSessionId && s.id === activeRootSessionId;
-      const isFocused = focusedCallFilter?.type === "session" && focusedCallFilter.sessionId === s.id;
       const matchingChildren = visMembers.filter((m) => {
         if (scopeRoleFilter !== "all" && m.roleType !== scopeRoleFilter) return false;
         if (qLower && !(s.id.toLowerCase().includes(qLower) || (s.title || "").toLowerCase().includes(qLower))) {
@@ -25879,9 +25999,9 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       });
       const isExpanded = scopeViewMode === "tree" && (expandedSessionIds.has(s.id) || (qLower || scopeRoleFilter !== "all") && matchingChildren.length > 0);
       const tr = document.createElement("tr");
-      tr.className = "clickable tree-row-parent" + (isParentSelected ? " row-in-scope" : "") + (isFocused ? " row-focused" : "") + (isDimmed ? " row-dimmed" : "");
+      tr.className = "clickable tree-row-parent" + (isParentSelected ? " row-in-scope" : "");
       const chevronHtml = scopeViewMode === "tree" && visMembers.length > 0 ? `<button type="button" class="tree-toggle-btn" aria-label="Expand">${isExpanded ? "&#9662;" : "&#9656;"}</button>` : scopeViewMode === "tree" ? `<span class="tree-spacer"></span>` : "";
-      const timeVal = scopeSortBy === "created" ? s.createdTs : s.updatedTs;
+      const timeVal = scopeSortBy === "created" ? s.createdTs : s.lastCallTs || s.updatedTs;
       tr.innerHTML = `
       <td style="text-align:center;"><input type="checkbox" class="scope-cb row-cb" /></td>
       <td class="text-cell">
@@ -25889,7 +26009,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
           ${chevronHtml}
           <strong class="scope-row-label" title="${esc2((s.title || s.id) + " (" + s.id + ")")}">${esc2(s.title || s.id.slice(0, 12))}</strong>
           ${isCur ? `<span class="tag-pill tag-current">${esc2(t("currentBadge"))}</span>` : ""}
-          <span class="tag-pill tag-count">${visMembers.length || s.memberCount || 1}</span>
+          <span class="tag-pill tag-count">${visMembers.length}</span>
           <button type="button" class="mini-btn scope-only-btn">${esc2(t("onlyThis"))}</button>
         </div>
       </td>
@@ -25912,45 +26032,38 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       cb.addEventListener("change", () => {
         if (isParentSelected && !hasExcluded) {
           selectedSessionIds.delete(s.id);
+          manuallyDeselectedSessionIds.add(s.id);
           for (const m of s.members || []) excludedMemberIds.delete(m.id);
         } else {
           selectedSessionIds.add(s.id);
+          manuallyDeselectedSessionIds.delete(s.id);
           for (const m of s.members || []) excludedMemberIds.delete(m.id);
         }
         onScopeSelectionChanged(true);
       });
-      const toggleBtn = tr.querySelector(".tree-toggle-btn");
-      if (toggleBtn) {
-        toggleBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (expandedSessionIds.has(s.id)) expandedSessionIds.delete(s.id);
-          else expandedSessionIds.add(s.id);
-          renderScopeTable();
-        });
-      }
-      const onlyBtn = tr.querySelector(".scope-only-btn");
-      onlyBtn.addEventListener("click", (e) => {
+      const toggleExpandSession = () => {
+        if (scopeViewMode !== "tree" || visMembers.length === 0) return;
+        if (expandedSessionIds.has(s.id)) expandedSessionIds.delete(s.id);
+        else expandedSessionIds.add(s.id);
+        renderScopeTable();
+      };
+      tr.querySelector(".tree-toggle-btn")?.addEventListener("click", (e) => {
         e.stopPropagation();
+        toggleExpandSession();
+      });
+      tr.querySelector(".scope-only-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        for (const other of lastSessions) {
+          if (other.id !== s.id) manuallyDeselectedSessionIds.add(other.id);
+        }
+        manuallyDeselectedSessionIds.delete(s.id);
         selectedSessionIds = /* @__PURE__ */ new Set([s.id]);
         excludedMemberIds.clear();
         expandedSessionIds.add(s.id);
         onScopeSelectionChanged(true);
       });
       tr.addEventListener("click", () => {
-        if (!selectedSessionIds.has(s.id)) {
-          selectedSessionIds.add(s.id);
-          for (const m of s.members || []) excludedMemberIds.delete(m.id);
-          focusedCallFilter = { type: "session", sessionId: s.id, label: s.title || s.id.slice(0, 8) };
-          onScopeSelectionChanged(true);
-          return;
-        }
-        if (isFocused) {
-          focusedCallFilter = null;
-        } else {
-          focusedCallFilter = { type: "session", sessionId: s.id, label: s.title || s.id.slice(0, 8) };
-        }
-        renderScopeTable();
-        if (lastData) renderCallsTable(lastData);
+        toggleExpandSession();
       });
       tbody.appendChild(tr);
       if (isExpanded && matchingChildren.length > 0) {
@@ -25961,16 +26074,15 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
         });
         for (const m of sortedKids) {
           const isChildChecked = isParentSelected && !excludedMemberIds.has(m.id);
-          const childDimmed = timeActive && (m.calls || 0) === 0 && (m.inFlight || 0) === 0;
-          const mKey = m.workerKey || `${s.id}:${m.id}`;
-          const isChildFocused = focusedCallFilter?.type === "member" && focusedCallFilter.key === mKey;
+          const isMemberExp = expandedMemberIds.has(m.id);
           const mTr = document.createElement("tr");
-          mTr.className = "clickable tree-row-child" + (isChildChecked ? " row-in-scope" : "") + (isChildFocused ? " row-focused" : "") + (childDimmed ? " row-dimmed" : "");
+          mTr.className = "clickable tree-row-child" + (isChildChecked ? " row-in-scope" : "");
           mTr.innerHTML = `
           <td style="text-align:center;"><input type="checkbox" class="scope-cb child-cb" /></td>
           <td class="text-cell">
             <div class="scope-name-cell">
               <span class="tree-indent"></span>
+              <button type="button" class="tree-toggle-btn mem-toggle-btn" aria-label="Expand calls">${isMemberExp ? "&#9662;" : "&#9656;"}</button>
               <span class="scope-row-label" title="${esc2(m.name)}">${esc2(m.name)}</span>
               <span class="tag-pill tag-role">${esc2(roles[m.roleType] || m.roleType)}</span>
               <button type="button" class="mini-btn scope-only-btn">${esc2(t("onlyThis"))}</button>
@@ -25986,7 +26098,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
           <td class="num">${fmtDur(m.sumLlmSec || 0)}</td>
           <td class="num">${(m.avgCallSec || 0).toFixed(1)}s / ${(m.avgTtftSec || 0).toFixed(1)}s</td>
           <td class="num"><strong>${(m.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
-          <td class="num" style="color:var(--tud-muted)">-</td>
+          <td class="num" style="color:var(--tud-muted)">${m.lastCallTs ? fmtTime(m.lastCallTs) : "-"}</td>
         `;
           const childCb = mTr.querySelector(".child-cb");
           childCb.checked = isChildChecked;
@@ -25995,6 +26107,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
             if (childCb.checked) {
               if (!selectedSessionIds.has(s.id)) {
                 selectedSessionIds.add(s.id);
+                manuallyDeselectedSessionIds.delete(s.id);
                 for (const sib of visMembers) {
                   if (sib.id !== m.id) excludedMemberIds.add(sib.id);
                   else excludedMemberIds.delete(sib.id);
@@ -26007,37 +26120,101 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
               const remaining = visMembers.filter((sib) => !excludedMemberIds.has(sib.id));
               if (remaining.length === 0) {
                 selectedSessionIds.delete(s.id);
+                manuallyDeselectedSessionIds.add(s.id);
                 for (const sib of s.members || []) excludedMemberIds.delete(sib.id);
               }
             }
             onScopeSelectionChanged(true);
           });
-          const childOnlyBtn = mTr.querySelector(".scope-only-btn");
-          childOnlyBtn.addEventListener("click", (e) => {
+          const toggleMemberCalls = () => {
+            if (expandedMemberIds.has(m.id)) {
+              expandedMemberIds.delete(m.id);
+              renderScopeTable();
+            } else {
+              expandedMemberIds.add(m.id);
+              fetchMemberCalls(m.id, s.id, false);
+            }
+          };
+          mTr.querySelector(".mem-toggle-btn").addEventListener("click", (e) => {
             e.stopPropagation();
+            toggleMemberCalls();
+          });
+          mTr.querySelector(".scope-only-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            for (const other of lastSessions) {
+              if (other.id !== s.id) manuallyDeselectedSessionIds.add(other.id);
+            }
+            manuallyDeselectedSessionIds.delete(s.id);
             selectedSessionIds = /* @__PURE__ */ new Set([s.id]);
             excludedMemberIds.clear();
             for (const sib of s.members || []) {
               if (sib.id !== m.id) excludedMemberIds.add(sib.id);
             }
             expandedSessionIds.add(s.id);
+            expandedMemberIds.add(m.id);
+            fetchMemberCalls(m.id, s.id, false);
             onScopeSelectionChanged(true);
           });
-          mTr.addEventListener("click", () => {
-            if (!selectedSessionIds.has(s.id) || excludedMemberIds.has(m.id)) {
-              selectedSessionIds.add(s.id);
-              excludedMemberIds.delete(m.id);
-            }
-            const label = selectedSessionIds.size > 1 ? `${s.title || s.id.slice(0, 8)} / ${m.name}` : m.name;
-            if (isChildFocused) {
-              focusedCallFilter = null;
-            } else {
-              focusedCallFilter = { type: "member", key: mKey, memberId: m.id, label };
-            }
-            renderScopeTable();
-            if (lastData) renderCallsTable(lastData);
-          });
+          mTr.addEventListener("click", toggleMemberCalls);
           tbody.appendChild(mTr);
+          if (isMemberExp) {
+            const cached2 = memberCallsCache.get(m.id);
+            if (!cached2 || cached2.loading) {
+              const loadTr = document.createElement("tr");
+              loadTr.className = "tree-row-call";
+              loadTr.innerHTML = `<td></td><td colspan="12" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("loadingCalls"))}</td>`;
+              tbody.appendChild(loadTr);
+            } else if (!cached2.calls || cached2.calls.length === 0) {
+              const noneTr = document.createElement("tr");
+              noneTr.className = "tree-row-call";
+              noneTr.innerHTML = `<td></td><td colspan="12" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("noMemberCalls"))}</td>`;
+              tbody.appendChild(noneTr);
+            } else {
+              for (const c of cached2.calls) {
+                const hitPct = c.input + c.cacheRead > 0 ? Math.round(c.cacheRead / (c.input + c.cacheRead) * 100) : 0;
+                const stHtml = c.inFlight ? `<span class="badge st-inflight">${esc2(t("callRunning"))}</span>` : `<span class="badge st-idle">${esc2(t("callDone"))}</span>`;
+                const durText = c.inFlight ? `<span style="color:var(--tud-accent)">${c.elapsedSec != null ? c.elapsedSec.toFixed(1) + "s..." : "-"}</span>` : c.dur != null ? c.dur.toFixed(2) + "s" : "-";
+                const cTr = document.createElement("tr");
+                cTr.className = "tree-row-call";
+                cTr.innerHTML = `
+                <td></td>
+                <td class="text-cell">
+                  <div class="scope-name-cell">
+                    <span class="tree-indent"></span>
+                    <span class="tree-indent-2"></span>
+                    <span class="call-step-tag">#${c.step}</span>
+                  </div>
+                </td>
+                <td>${stHtml}</td>
+                <td><span class="badge ${modelBadgeClass(c.model)}">${esc2(c.model)}</span></td>
+                <td class="num" style="color:var(--tud-muted)">1</td>
+                <td class="num">${fmtNum(c.input)}</td>
+                <td class="num">${fmtNum(c.cacheRead)} <span style="color:var(--tud-muted)">(${hitPct}%)</span></td>
+                <td class="num">${fmtNum(c.output)}${c.thinking ? ` <span style="color:var(--tud-muted)">(${c.thinking})</span>` : ""}</td>
+                <td class="num">${fmtNum(c.totalTokens)}</td>
+                <td class="num">${durText}</td>
+                <td class="num">${c.ttft != null ? c.ttft.toFixed(2) + "s" : "-"}</td>
+                <td class="num">${c.outPerSec != null ? c.outPerSec.toFixed(1) : "-"}</td>
+                <td class="num" style="color:var(--tud-muted)">${fmtTime(c.created)}</td>
+              `;
+                tbody.appendChild(cTr);
+              }
+              if (cached2.totalInWindow > cached2.calls.length) {
+                const moreTr = document.createElement("tr");
+                moreTr.className = "load-more-row";
+                moreTr.innerHTML = `
+                <td></td>
+                <td colspan="12" style="padding-left:38px;">
+                  <button type="button" class="mini-btn btn-primary btn-load-more">${esc2(t("loadMoreCalls", cached2.calls.length, cached2.totalInWindow))}</button>
+                </td>`;
+                moreTr.querySelector(".btn-load-more").addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  fetchMemberCalls(m.id, s.id, true);
+                });
+                tbody.appendChild(moreTr);
+              }
+            }
+          }
         }
       }
     }
@@ -26054,27 +26231,25 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     return valid;
   }
   function onScopeSelectionChanged(immediate) {
-    focusedCallFilter = null;
     updateScopeSummaryIndicators();
     renderScopeTable();
     if (fetchDebounceId) clearTimeout(fetchDebounceId);
-    if (immediate) {
-      fetchAndRender();
-    } else {
-      fetchDebounceId = setTimeout(fetchAndRender, 120);
-    }
+    if (immediate) fetchAndRender();
+    else fetchDebounceId = setTimeout(fetchAndRender, 120);
   }
   async function loadSessionList() {
     try {
       const includeSubagents = el("includeSubagents").checked;
       const res = await callServer("list_sessions", {
         includeSubagents,
+        onlyActiveInWindow: timeState.mode !== "full",
         ...getTimeQueryParams()
       });
       lastSessions = res.sessions || [];
       if (!activeRootSessionId && res.defaultSession) {
         activeRootSessionId = res.defaultSession;
       }
+      reconcileAutoAdd(lastSessions);
       updateScopeSummaryIndicators();
       renderScopeTable();
       return res;
@@ -26084,14 +26259,14 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   }
   async function fetchAndRender() {
     if (!initialized) return;
-    if (selectedSessionIds.size === 0) {
+    const activeIds = getActiveSelectedIds();
+    if (activeIds.length === 0) {
       lastData = null;
       hideError();
-      el("emptyBanner").style.display = "block";
+      el("emptyBanner").style.display = lastSessions.length > 0 ? "block" : "none";
       el("metricsSections").style.display = "none";
-      el("callsCard").style.display = "none";
-      el("sessionTitle").textContent = t("pickerNone");
-      el("sessionSubtitle").textContent = "-";
+      el("sessionTitle").textContent = lastSessions.length === 0 ? t("defaultTitle") : t("pickerNone");
+      el("sessionSubtitle").textContent = lastSessions.length === 0 ? getActiveTimeLabel() : "-";
       renderTimeToolbar(null);
       return;
     }
@@ -26103,14 +26278,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     pendingRefetch = false;
     el("emptyBanner").style.display = "none";
     el("metricsSections").style.display = "block";
-    el("callsCard").style.display = "block";
     const includeSubagents = el("includeSubagents").checked;
     const excludeIds = getExcludedMemberIdsArray();
-    const idsArr = [...selectedSessionIds];
-    const isAll = excludeIds.length === 0 && lastSessions.length > 1 && idsArr.length >= lastSessions.length && lastSessions.every((s) => selectedSessionIds.has(s.id));
+    const isAll = excludeIds.length === 0 && timeState.mode === "full" && lastSessions.length > 1 && activeIds.length >= lastSessions.length && lastSessions.every((s) => selectedSessionIds.has(s.id));
     try {
       const data = await callServer("get_session_metrics", {
-        ids: isAll ? "all" : idsArr,
+        ids: isAll ? "all" : activeIds,
         includeSubagents,
         excludeMemberIds: excludeIds,
         ...getTimeQueryParams()
@@ -26161,7 +26334,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     renderChartsAndToolbar(data);
     renderModelTable(data);
     renderScopeTable();
-    renderCallsTable(data);
   }
   function renderChartsAndToolbar(data) {
     renderTimeToolbar(data);
@@ -26169,59 +26341,32 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     renderLatencyChart(data);
   }
   function renderTimeToolbar(data) {
-    el("btnRangeAll").classList.toggle("active", timeState.mode === "full");
+    el("btnRangeToday").classList.toggle("active", timeState.mode === "today");
     el("btnRange15m").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 900);
     el("btnRange1h").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 3600);
-    el("btnRange6h").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 21600);
     el("btnRange24h").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 86400);
+    el("btnRange7d").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 604800);
+    el("btnRangeAll").classList.toggle("active", timeState.mode === "full");
     el("btnRangeCustom").classList.toggle("active", timeState.customOpen || timeState.mode === "custom");
-    const burstBox = el("burstChips");
-    burstBox.innerHTML = "";
-    const customPanel = el("customRangePanel");
     const subRow = el("timeSubRow");
+    subRow.style.display = timeState.customOpen ? "flex" : "none";
     const eff = getEffectiveRange(data);
-    const bounds = getDataBounds(data);
     if (!data || !eff) {
       el("rangeSummary").textContent = "";
-      customPanel.style.display = timeState.customOpen ? "flex" : "none";
-      subRow.style.display = timeState.customOpen ? "flex" : "none";
       if (timeState.customOpen) {
         const nowSec = Math.floor(Date.now() / 1e3);
-        const startIn2 = el("rangeStartInput");
-        const endIn2 = el("rangeEndInput");
-        if (!startIn2.value) startIn2.value = tsToLocalInputValue(nowSec - 3600);
-        if (!endIn2.value) endIn2.value = tsToLocalInputValue(nowSec);
+        if (!el("rangeStartInput").value) el("rangeStartInput").value = tsToLocalInputValue(getLocalTodayStartSec());
+        if (!el("rangeEndInput").value) el("rangeEndInput").value = tsToLocalInputValue(nowSec);
       }
       return;
     }
     const pts = data.callSeries || [];
-    const totalCalls = data.fullCallCount ?? pts.length;
+    const totalCalls = data.fullCallCount ?? data.callSeriesTotal ?? pts.length;
     const effSpan = Math.max(1, eff.end - eff.start);
-    const bucketSec = chooseBucketSec(effSpan);
-    const shownCount = pts.filter((p2) => p2.ts >= eff.start && p2.ts <= eff.end).length;
+    const bucketSec = data.timelineBucketSec || chooseBucketSec(effSpan);
+    const shownCount = data.callSeriesSampled && data.appliedRange && Math.abs(eff.start - data.appliedRange.startTs) < 2 && Math.abs(eff.end - data.appliedRange.endTs) < 2 ? data.callSeriesTotal ?? pts.length : pts.filter((p2) => p2.ts >= eff.start && p2.ts <= eff.end).length;
     el("lblTimelineNote").textContent = t("timelineNote", fmtBucketLabel(bucketSec));
     el("rangeSummary").textContent = t("callsInRange", shownCount, totalCalls, fmtBucketLabel(bucketSec));
-    const clusters = Array.isArray(data.fullBursts) ? data.fullBursts : detectClusters(pts);
-    if (clusters.length > 1) {
-      const multi = bounds ? isMultiDaySpan(bounds.minTs, bounds.maxTs) : false;
-      clusters.forEach((cl, idx) => {
-        const pad = Math.max(30, (cl.end - cl.start) * 0.05);
-        const cs = cl.start - pad;
-        const ce = cl.end + pad;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip-btn burst";
-        const isAct = timeState.mode === "custom" && Math.abs(eff.start - cs) < 2 && Math.abs(eff.end - ce) < 2;
-        btn.classList.toggle("active", isAct);
-        const sLabel = fmtAxisTime(cl.start, cl.end - cl.start, multi);
-        const eLabel = fmtAxisTime(cl.end, cl.end - cl.start, multi);
-        btn.textContent = `${t("burstLabel", idx + 1, sLabel, eLabel)} \xB7 ${cl.count}`;
-        btn.onclick = () => setCustomRange(cs, ce);
-        burstBox.appendChild(btn);
-      });
-    }
-    customPanel.style.display = timeState.customOpen ? "flex" : "none";
-    subRow.style.display = timeState.customOpen || clusters.length > 1 ? "flex" : "none";
     const startIn = el("rangeStartInput");
     const endIn = el("rangeEndInput");
     if (document.activeElement !== startIn) startIn.value = tsToLocalInputValue(eff.start);
@@ -26284,7 +26429,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     svg.addEventListener("dblclick", (e) => {
       e.preventDefault();
       hideTip();
-      resetTimeRange(true);
+      setTodayRange(true);
     });
     svg.addEventListener(
       "wheel",
@@ -26359,43 +26504,56 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const models = data.byModel.map((m) => m.model);
     el("chartLegend").innerHTML = models.map((m) => `<span class="legend-item"><span class="legend-swatch" style="background:${modelColor(m)}"></span>${esc2(m)}</span>`).join("");
     if (!eff || allPts.length === 0) {
-      box.innerHTML = `<div style="color:var(--tud-muted);padding:40px;text-align:center;">${esc2(t("noTimelineData"))}</div>`;
+      box.innerHTML = `<div style="color:var(--tud-muted);padding:34px 12px;text-align:center;">${esc2(t("noTimelineData"))}</div>`;
       return;
     }
     const viewStart = eff.start;
     const viewEnd = eff.end;
     const span = Math.max(1, viewEnd - viewStart);
-    const bucketSec = chooseBucketSec(span);
+    const useServerBuckets = Array.isArray(data.timelineBuckets) && data.timelineBuckets.length > 0 && (!data.appliedRange || Math.abs(viewStart - data.appliedRange.startTs) < 5 && Math.abs(viewEnd - data.appliedRange.endTs) < 5);
+    const bucketSec = useServerBuckets ? data.timelineBucketSec || chooseBucketSec(span) : chooseBucketSec(span);
     const multi = isMultiDaySpan(viewStart, viewEnd);
     const pts = allPts.filter((p2) => p2.ts >= viewStart && p2.ts <= viewEnd);
-    const W2 = 680;
-    const H2 = 220;
-    const pad = { top: 14, right: 16, bottom: 28, left: 54 };
+    const W2 = 620;
+    const H2 = 175;
+    const pad = { top: 10, right: 12, bottom: 24, left: 48 };
     const cw = W2 - pad.left - pad.right;
     const ch = H2 - pad.top - pad.bottom;
-    if (pts.length === 0) {
-      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}"><text x="${W2 / 2}" y="${H2 / 2}" text-anchor="middle" fill="var(--tud-muted)" font-size="12">${esc2(t("noTimelineData"))}</text></svg>`;
+    if (!useServerBuckets && pts.length === 0) {
+      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}"><text x="${W2 / 2}" y="${H2 / 2}" text-anchor="middle" fill="var(--tud-muted)" font-size="11.5">${esc2(t("noTimelineData"))}</text></svg>`;
       attachChartInteractions(box.querySelector("svg"), W2, pad, viewStart, viewEnd, ch);
       return;
     }
-    const bucketMap = /* @__PURE__ */ new Map();
-    for (const p2 of pts) {
-      const bTs = Math.floor(p2.ts / bucketSec) * bucketSec;
-      if (!bucketMap.has(bTs)) bucketMap.set(bTs, {});
-      const slot = bucketMap.get(bTs);
-      const val = metric === "outputTokens" ? p2.out : metric === "nonCachedTokens" ? p2.input + p2.out : p2.input + p2.cacheRead + p2.out;
-      slot[p2.model] = (slot[p2.model] || 0) + val;
+    let buckets = [];
+    if (useServerBuckets) {
+      const valIdx = metric === "outputTokens" ? 2 : metric === "nonCachedTokens" ? 1 : 0;
+      buckets = data.timelineBuckets.map((b2) => {
+        const byModel = {};
+        for (const [m, arr] of Object.entries(b2.byModel || {})) {
+          byModel[m] = Array.isArray(arr) ? arr[valIdx] || 0 : 0;
+        }
+        return { ts: b2.ts, byModel };
+      });
+    } else {
+      const bucketMap = /* @__PURE__ */ new Map();
+      for (const p2 of pts) {
+        const bTs = Math.floor(p2.ts / bucketSec) * bucketSec;
+        if (!bucketMap.has(bTs)) bucketMap.set(bTs, {});
+        const slot = bucketMap.get(bTs);
+        const val = metric === "outputTokens" ? p2.out : metric === "nonCachedTokens" ? p2.input + p2.out : p2.input + p2.cacheRead + p2.out;
+        slot[p2.model] = (slot[p2.model] || 0) + val;
+      }
+      buckets = [...bucketMap.entries()].sort((a, b2) => a[0] - b2[0]).map(([ts, byModel]) => ({ ts, byModel }));
     }
-    const buckets = [...bucketMap.entries()].sort((a, b2) => a[0] - b2[0]).map(([ts, byModel]) => ({ ts, byModel }));
     const totals = buckets.map((b2) => models.reduce((acc, m) => acc + (b2.byModel[m] || 0), 0));
     const maxVal = Math.max(10, ...totals);
-    const barW = Math.max(3, Math.min(28, bucketSec / span * cw - 1.5));
+    const barW = Math.max(3, Math.min(26, bucketSec / span * cw - 1.5));
     let svg = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}" style="overflow:visible;">`;
     for (let g2 = 0; g2 <= 4; g2++) {
       const y = pad.top + ch * g2 / 4;
       const val = maxVal * (1 - g2 / 4);
       svg += `<line x1="${pad.left}" y1="${y}" x2="${W2 - pad.right}" y2="${y}" stroke="var(--tud-border)" stroke-dasharray="3 3" />`;
-      svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="var(--tud-muted)" font-size="10" font-family="monospace">${fmtCompact(val)}</text>`;
+      svg += `<text x="${pad.left - 6}" y="${y + 3.5}" text-anchor="end" fill="var(--tud-muted)" font-size="10" font-family="monospace">${fmtCompact(val)}</text>`;
     }
     for (const b2 of buckets) {
       const bStart = Math.max(viewStart, b2.ts);
@@ -26415,7 +26573,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     for (let i2 = 0; i2 <= 4; i2++) {
       const ts = viewStart + span * i2 / 4;
       const x = pad.left + cw * i2 / 4;
-      svg += `<text x="${x.toFixed(1)}" y="${H2 - 6}" text-anchor="middle" fill="var(--tud-muted)" font-size="10" font-family="monospace">${esc2(fmtAxisTime(ts, span, multi))}</text>`;
+      svg += `<text x="${x.toFixed(1)}" y="${H2 - 5}" text-anchor="middle" fill="var(--tud-muted)" font-size="10" font-family="monospace">${esc2(fmtAxisTime(ts, span, multi))}</text>`;
     }
     svg += `</svg>`;
     box.innerHTML = svg;
@@ -26430,7 +26588,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const allPts = data.callSeries || [];
     const eff = getEffectiveRange(data);
     if (!eff || allPts.length === 0) {
-      box.innerHTML = `<div style="color:var(--tud-muted);padding:40px;text-align:center;">${esc2(t("noLatencyData"))}</div>`;
+      box.innerHTML = `<div style="color:var(--tud-muted);padding:34px 12px;text-align:center;">${esc2(t("noLatencyData"))}</div>`;
       return;
     }
     const viewStart = eff.start;
@@ -26438,13 +26596,13 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const span = Math.max(1, viewEnd - viewStart);
     const multi = isMultiDaySpan(viewStart, viewEnd);
     const pts = allPts.filter((p2) => p2.ts >= viewStart && p2.ts <= viewEnd);
-    const W2 = 680;
-    const H2 = 220;
-    const pad = { top: 14, right: 16, bottom: 28, left: 46 };
+    const W2 = 620;
+    const H2 = 175;
+    const pad = { top: 10, right: 12, bottom: 24, left: 40 };
     const cw = W2 - pad.left - pad.right;
     const ch = H2 - pad.top - pad.bottom;
     if (pts.length === 0) {
-      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}"><text x="${W2 / 2}" y="${H2 / 2}" text-anchor="middle" fill="var(--tud-muted)" font-size="12">${esc2(t("noLatencyData"))}</text></svg>`;
+      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}"><text x="${W2 / 2}" y="${H2 / 2}" text-anchor="middle" fill="var(--tud-muted)" font-size="11.5">${esc2(t("noLatencyData"))}</text></svg>`;
       attachChartInteractions(box.querySelector("svg"), W2, pad, viewStart, viewEnd, ch);
       return;
     }
@@ -26454,18 +26612,18 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       const y = pad.top + ch * g2 / 4;
       const val = maxDur * (1 - g2 / 4);
       svg += `<line x1="${pad.left}" y1="${y}" x2="${W2 - pad.right}" y2="${y}" stroke="var(--tud-border)" stroke-dasharray="3 3" />`;
-      svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="var(--tud-muted)" font-size="10" font-family="monospace">${val.toFixed(0)}s</text>`;
+      svg += `<text x="${pad.left - 6}" y="${y + 3.5}" text-anchor="end" fill="var(--tud-muted)" font-size="10" font-family="monospace">${val.toFixed(0)}s</text>`;
     }
     for (const p2 of pts) {
       const x = pad.left + (p2.ts - viewStart) / span * cw;
       const y = pad.top + ch - p2.dur / maxDur * ch;
       const tip = t("tipDot", p2, fmtTooltipTime(p2.ts, multi), data.isMulti);
-      svg += `<circle class="cdot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${modelColor(p2.model)}" fill-opacity="0.82" stroke="var(--tud-bg)" stroke-width="0.8" data-tip="${esc2(tip)}"></circle>`;
+      svg += `<circle class="cdot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${modelColor(p2.model)}" fill-opacity="0.84" stroke="var(--tud-bg)" stroke-width="0.7" data-tip="${esc2(tip)}"></circle>`;
     }
     for (let i2 = 0; i2 <= 4; i2++) {
       const ts = viewStart + span * i2 / 4;
       const x = pad.left + cw * i2 / 4;
-      svg += `<text x="${x.toFixed(1)}" y="${H2 - 6}" text-anchor="middle" fill="var(--tud-muted)" font-size="10" font-family="monospace">${esc2(fmtAxisTime(ts, span, multi))}</text>`;
+      svg += `<text x="${x.toFixed(1)}" y="${H2 - 5}" text-anchor="middle" fill="var(--tud-muted)" font-size="10" font-family="monospace">${esc2(fmtAxisTime(ts, span, multi))}</text>`;
     }
     svg += `</svg>`;
     box.innerHTML = svg;
@@ -26475,49 +26633,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     });
     attachChartInteractions(box.querySelector("svg"), W2, pad, viewStart, viewEnd, ch);
   }
-  function renderCallsTable(data) {
-    const tbody = el("callsTable").querySelector("tbody");
-    tbody.innerHTML = "";
-    el("callsFilterTag").textContent = focusedCallFilter ? t("callsFilterPrefix", focusedCallFilter.label) : "";
-    let calls = data.recentCalls || [];
-    if (focusedCallFilter) {
-      if (focusedCallFilter.type === "session") {
-        calls = calls.filter((c) => c.rootSessionId === focusedCallFilter.sessionId);
-      } else if (focusedCallFilter.type === "member") {
-        calls = calls.filter((c) => {
-          const key1 = c.workerKey || "";
-          const key2 = `${c.rootSessionId || data.sessionId}:${c.conversationId || c.worker}`;
-          return key1 === focusedCallFilter.key || key2 === focusedCallFilter.key || c.conversationId === focusedCallFilter.memberId;
-        });
-      }
-    }
-    for (const c of calls.slice(0, 60)) {
-      const tr = document.createElement("tr");
-      const stHtml = c.inFlight ? `<span class="badge st-inflight">${esc2(t("callRunning"))}</span>` : `<span class="badge st-idle">${esc2(t("callDone"))}</span>`;
-      const durText = c.inFlight ? `<span style="color:var(--tud-accent)">${c.elapsedSec != null ? c.elapsedSec.toFixed(1) + "s..." : "-"}</span>` : c.dur != null ? c.dur.toFixed(2) + "s" : "-";
-      const sessPill = data.isMulti ? `<span class="badge badge-sess" title="${esc2(c.sessionTitle)}">${esc2(c.sessionTitle)}</span>` : "";
-      tr.innerHTML = `
-      <td>${fmtTime(c.created)}</td>
-      <td class="text-cell"><strong>${esc2(c.worker)}</strong>${sessPill}</td>
-      <td class="num">#${c.step}</td>
-      <td><span class="badge ${modelBadgeClass(c.model)}">${esc2(c.model)}</span></td>
-      <td>${stHtml}</td>
-      <td class="num">${fmtNum(c.input)}</td>
-      <td class="num">${fmtNum(c.cacheRead)}</td>
-      <td class="num">${fmtNum(c.output)}${c.thinking ? ` <span style="color:var(--tud-muted)">(${c.thinking})</span>` : ""}</td>
-      <td class="num">${c.ttft != null ? c.ttft.toFixed(2) + "s" : "-"}</td>
-      <td class="num">${durText}</td>
-      <td class="num">${c.outPerSec != null ? c.outPerSec.toFixed(1) : "-"}</td>
-    `;
-      tbody.appendChild(tr);
-    }
-  }
   function showTip(e, html) {
     const tip = el("tooltip");
     tip.innerHTML = html;
     tip.style.display = "block";
-    tip.style.left = Math.min(window.innerWidth - 350, e.clientX + 12) + "px";
-    tip.style.top = Math.min(window.innerHeight - 100, e.clientY + 12) + "px";
+    tip.style.left = Math.min(window.innerWidth - 330, e.clientX + 12) + "px";
+    tip.style.top = Math.min(window.innerHeight - 90, e.clientY + 12) + "px";
   }
   function hideTip() {
     el("tooltip").style.display = "none";
@@ -26530,6 +26651,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       timerId = setInterval(async () => {
         await loadSessionList();
         await fetchAndRender();
+        await refreshExpandedMemberCalls();
       }, ms);
     }
   }
@@ -26557,6 +26679,19 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   el("scopeJumpPill").addEventListener("click", () => {
     el("scopeTableCard").scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  el("btnAutoAddNew").addEventListener("click", async () => {
+    autoAddNew = !autoAddNew;
+    if (autoAddNew) {
+      reconcileAutoAdd(lastSessions);
+      onScopeSelectionChanged(true);
+    } else {
+      updateSegmentedControls();
+    }
+    try {
+      await callServer("save_prefs", { autoAddNew });
+    } catch {
+    }
+  });
   document.querySelectorAll("#scopeViewToggle .seg-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       scopeViewMode = btn.getAttribute("data-view") === "plain" ? "plain" : "tree";
@@ -26574,6 +26709,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const hasAny = visible.some((s) => expandedSessionIds.has(s.id));
     if (hasAny) {
       for (const s of visible) expandedSessionIds.delete(s.id);
+      expandedMemberIds.clear();
     } else {
       for (const s of visible) expandedSessionIds.add(s.id);
     }
@@ -26596,15 +26732,22 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const q2 = scopeSearch.trim();
     if (!ID_RE.test(q2)) return;
     selectedSessionIds.add(q2);
+    manuallyDeselectedSessionIds.delete(q2);
     onScopeSelectionChanged(true);
   });
-  el("scopeStatusFilter").addEventListener("change", (e) => {
-    scopeStatusFilter = e.target.value;
-    renderScopeTable();
+  document.querySelectorAll("#statusFilterPills .pill-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      scopeStatusFilter = btn.getAttribute("data-status") || "all";
+      updateFilterAndSortPills();
+      renderScopeTable();
+    });
   });
-  el("scopeRoleFilter").addEventListener("change", (e) => {
-    scopeRoleFilter = e.target.value;
-    renderScopeTable();
+  document.querySelectorAll("#roleFilterPills .pill-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      scopeRoleFilter = btn.getAttribute("data-role") || "all";
+      updateFilterAndSortPills();
+      renderScopeTable();
+    });
   });
   function setSort(col) {
     if (scopeSortBy === col) {
@@ -26613,23 +26756,14 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       scopeSortBy = col;
       scopeSortDir = col === "name" ? "asc" : "desc";
     }
-    el("scopeSortBy").value = scopeSortBy;
-    el("scopeSortDirBtn").innerHTML = scopeSortDir === "asc" ? "&#8593;" : "&#8595;";
-    el("scopeSortDirBtn").title = scopeSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
+    updateFilterAndSortPills();
     renderScopeTable();
   }
-  el("scopeSortBy").addEventListener("change", (e) => {
-    scopeSortBy = e.target.value;
-    scopeSortDir = scopeSortBy === "name" ? "asc" : "desc";
-    el("scopeSortDirBtn").innerHTML = scopeSortDir === "asc" ? "&#8593;" : "&#8595;";
-    el("scopeSortDirBtn").title = scopeSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
-    renderScopeTable();
-  });
-  el("scopeSortDirBtn").addEventListener("click", () => {
-    scopeSortDir = scopeSortDir === "asc" ? "desc" : "asc";
-    el("scopeSortDirBtn").innerHTML = scopeSortDir === "asc" ? "&#8593;" : "&#8595;";
-    el("scopeSortDirBtn").title = scopeSortDir === "asc" ? t("sortDirAsc") : t("sortDirDesc");
-    renderScopeTable();
+  document.querySelectorAll("#sortPills .pill-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const col = btn.getAttribute("data-sort");
+      if (col) setSort(col);
+    });
   });
   document.querySelectorAll("#scopeTable th.sort-th").forEach((th) => {
     th.addEventListener("click", () => {
@@ -26642,11 +26776,13 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     if (e.target.checked) {
       for (const s of visible) {
         selectedSessionIds.add(s.id);
+        manuallyDeselectedSessionIds.delete(s.id);
         for (const m of s.members || []) excludedMemberIds.delete(m.id);
       }
     } else {
       for (const s of visible) {
         selectedSessionIds.delete(s.id);
+        manuallyDeselectedSessionIds.add(s.id);
         for (const m of s.members || []) excludedMemberIds.delete(m.id);
       }
     }
@@ -26656,18 +26792,24 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const visible = getFilteredAndSortedSessions();
     for (const s of visible) {
       selectedSessionIds.add(s.id);
+      manuallyDeselectedSessionIds.delete(s.id);
       for (const m of s.members || []) excludedMemberIds.delete(m.id);
     }
     onScopeSelectionChanged(true);
   });
   el("btnScopePickCurrent").addEventListener("click", () => {
     if (!activeRootSessionId) return;
+    for (const s of lastSessions) {
+      if (s.id !== activeRootSessionId) manuallyDeselectedSessionIds.add(s.id);
+    }
+    manuallyDeselectedSessionIds.delete(activeRootSessionId);
     selectedSessionIds = /* @__PURE__ */ new Set([activeRootSessionId]);
     excludedMemberIds.clear();
     expandedSessionIds.add(activeRootSessionId);
     onScopeSelectionChanged(true);
   });
   el("btnScopePickClear").addEventListener("click", () => {
+    for (const s of lastSessions) manuallyDeselectedSessionIds.add(s.id);
     selectedSessionIds.clear();
     excludedMemberIds.clear();
     onScopeSelectionChanged(true);
@@ -26703,18 +26845,19 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     hideError();
     setCustomRange(s, e);
   }
-  el("btnRangeAll").addEventListener("click", () => resetTimeRange(true));
+  el("btnRangeToday").addEventListener("click", () => setTodayRange(true));
   el("btnRange15m").addEventListener("click", () => setPresetRange(900));
   el("btnRange1h").addEventListener("click", () => setPresetRange(3600));
-  el("btnRange6h").addEventListener("click", () => setPresetRange(21600));
   el("btnRange24h").addEventListener("click", () => setPresetRange(86400));
+  el("btnRange7d").addEventListener("click", () => setPresetRange(604800));
+  el("btnRangeAll").addEventListener("click", () => resetTimeRange(true));
   el("btnRangeCustom").addEventListener("click", () => {
     timeState.customOpen = !timeState.customOpen;
     renderTimeToolbar(lastData);
   });
   el("btnZoomIn").addEventListener("click", () => zoomRange(0.5));
   el("btnZoomOut").addEventListener("click", () => zoomRange(2));
-  el("btnZoomReset").addEventListener("click", () => resetTimeRange(true));
+  el("btnZoomReset").addEventListener("click", () => setTodayRange(true));
   el("btnApplyRange").addEventListener("click", applyManualTimeRange);
   el("rangeStartInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") applyManualTimeRange();
@@ -26731,38 +26874,37 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   el("refreshNowBtn").addEventListener("click", async () => {
     await loadSessionList();
     await fetchAndRender();
-  });
-  el("clearWorkerFilterBtn").addEventListener("click", () => {
-    focusedCallFilter = null;
-    renderScopeTable();
-    if (lastData) renderCallsTable(lastData);
+    await refreshExpandedMemberCalls();
   });
   function applyHostContext(ctx) {
     if (!ctx) return;
-    if (ctx.theme === "light" || ctx.theme === "dark") {
-      hostTheme = ctx.theme;
-    }
-    if (typeof ctx.locale === "string" && ctx.locale) {
-      hostLocale = ctx.locale;
-    }
+    if (ctx.theme === "light" || ctx.theme === "dark") hostTheme = ctx.theme;
+    if (typeof ctx.locale === "string" && ctx.locale) hostLocale = ctx.locale;
     syncTheme();
     if (initialized) {
       applyStaticTranslations();
       if (lastData) renderAll(lastData);
     }
   }
-  function applyToolOpenArgs(payload) {
+  async function applyToolOpenArgs(payload) {
     if (!payload || payload.mode !== "open") return false;
     toolSelectionApplied = true;
     if (typeof payload.includeSubagents === "boolean") {
       el("includeSubagents").checked = payload.includeSubagents;
     }
     excludedMemberIds.clear();
-    if (payload.all && lastSessions.length > 0) {
+    if (payload.all) {
+      timeState.mode = "full";
+      await loadSessionList();
       selectedSessionIds = new Set(lastSessions.map((s) => s.id));
     } else if (Array.isArray(payload.selectedSessionIds) && payload.selectedSessionIds.length > 0) {
-      selectedSessionIds = new Set(payload.selectedSessionIds);
-      activeRootSessionId = payload.selectedSessionIds[0];
+      const requested = payload.selectedSessionIds;
+      activeRootSessionId = requested[0];
+      if (lastSessions.length === 0 || !requested.every((id) => lastSessions.some((s) => s.id === id))) {
+        timeState.mode = "full";
+        await loadSessionList();
+      }
+      selectedSessionIds = new Set(requested);
       expandedSessionIds.add(activeRootSessionId);
     }
     updateScopeSummaryIndicators();
@@ -26777,9 +26919,10 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   };
   app.ontoolresult = (result) => {
     const sc = result?.structuredContent;
-    if (sc && applyToolOpenArgs(sc) && initialized) {
-      resetTimeRange(false);
-      loadSessionList().then(() => fetchAndRender());
+    if (sc && initialized) {
+      applyToolOpenArgs(sc).then((applied) => {
+        if (applied) fetchAndRender();
+      });
     }
   };
   async function init() {
@@ -26789,15 +26932,10 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     applyHostContext(app.getHostContext());
     try {
       const prefs = await callServer("get_prefs", {});
-      if (prefs?.lang && ["auto", "zh", "en"].includes(prefs.lang)) {
-        langPref = prefs.lang;
-      }
-      if (prefs?.theme && ["auto", "dark", "light"].includes(prefs.theme)) {
-        themePref = prefs.theme;
-      }
-      if (prefs?.scopeView && ["tree", "plain"].includes(prefs.scopeView)) {
-        scopeViewMode = prefs.scopeView;
-      }
+      if (prefs?.lang && ["auto", "zh", "en"].includes(prefs.lang)) langPref = prefs.lang;
+      if (prefs?.theme && ["auto", "dark", "light"].includes(prefs.theme)) themePref = prefs.theme;
+      if (prefs?.scopeView && ["tree", "plain"].includes(prefs.scopeView)) scopeViewMode = prefs.scopeView;
+      if (typeof prefs?.autoAddNew === "boolean") autoAddNew = prefs.autoAddNew;
     } catch {
     }
     syncTheme();
@@ -26805,6 +26943,8 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     if (!toolSelectionApplied && selectedSessionIds.size === 0 && lastSessions[0]?.id) {
       selectedSessionIds = /* @__PURE__ */ new Set([lastSessions[0].id]);
       activeRootSessionId = lastSessions[0].id;
+    }
+    if (lastSessions[0]?.id) {
       expandedSessionIds.add(lastSessions[0].id);
     }
     initialized = true;

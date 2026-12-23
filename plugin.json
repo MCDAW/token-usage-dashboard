@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "token-usage-dashboard",
   "displayName": "Token Usage Dashboard",
-  "description": "Real-time MCP App dashboard for Antigravity session, subagent, and swarm worker token usage, cache hit rate, TTFT, latency, and throughput, with global time-frame filtering, interactive Tree/Plain session scope selection, adaptive zoom charts, and EN/ZH i18n.",
-  "version": "2.1.0",
+  "description": "Compact real-time MCP App dashboard for Antigravity session, subagent, and swarm worker token usage, cache hit rate, TTFT, latency, and throughput, defaulting to Today with 1-click filters, auto-add new sessions, and inline 3-tier call streaming.",
+  "version": "2.2.0",
   "logo": "assets/logo.svg",
   "author": {
     "name": "mcdaw",

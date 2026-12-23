@@ -4,7 +4,7 @@
 
 # Token Usage Dashboard
 
-Real-time **MCP App** observability dashboard for **Antigravity** sessions, subagents, and swarm workers — tracking token consumption, cache hit rate, TTFT, streaming speed, latency, and active bursts.
+Compact real-time **MCP App** observability dashboard for **Antigravity** sessions, subagents, and swarm workers — tracking token consumption, cache hit rate, TTFT, streaming speed, and per-call latency.
 
 <p>
   <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
@@ -19,11 +19,11 @@ Real-time **MCP App** observability dashboard for **Antigravity** sessions, suba
 ## Highlights
 
 - **Interactive Antigravity MCP App (`aux_pane` & `global`)** — Renders natively inside Antigravity's side pane or fullscreen view via `ui://token-usage-dashboard/app.html` (`@modelcontextprotocol/ext-apps`), bundled into zero-runtime-dependency `dist/` artifacts.
-- **Global Top Time Frame Selector** — Filter the entire dashboard at once (`All` / `Last 15m` / `Last 1h` / `Last 6h` / `Last 24h` / `Custom` date-time inputs), jump directly to auto-detected activity **Bursts**, or drag-brush / `Ctrl+wheel` zoom on charts while keeping all sessions visible below for selection.
-- **Adaptive Timeline, Latency Scatter & Model Comparison** — View stacked Token Burn trends alongside Per-Call Duration Scatter plots, with **Model Latency, Token & Throughput Comparison** directly below (comparing effective vs. streaming `tok/s`, median & P90 latency, and median TTFT across the active window).
-- **Multi-Selectable Tiered / Plain Scope Table (`Tree` vs `Plain`)** — Unified **Sessions & Workers Scope** table with live keyword search, status & role filters, 8 sort modes (via dropdown or clickable column headers), tri-state parent/member checkboxes, quick `Only` / `All` / `Current` / `Clear` actions, and one-click row focus to filter the live LLM call stream below.
-- **Real-Time KPIs & In-Flight Telemetry** — Monitor total tokens, cache hit rate, non-cached tokens, output & thinking breakdown, 3-minute rolling burn rate (`tok/min`), active workers, and live pulsing `IN-FLIGHT` LLM calls.
-- **Theme & Bilingual UI** — Automatically follows your Antigravity host theme and locale, with manual overrides (`Auto / Dark / Light` and `Auto / EN / 中文`) and preferred scope view (`Tree / Plain`) persisted locally.
+- **Compact Side-by-Side Layout** — Designed to stay crisp even inside Antigravity's narrow `aux_pane`: 5-column KPI row, side-by-side **Token Burn Trend** & **Per-Call Duration** charts, and **Model Latency, Token & Throughput Comparison** directly below.
+- **Global Top Time Frame Selector (`Today` Default)** — Defaults to **`Today`** (local midnight through live `now`), followed by **`15m`**, **`1h`**, **`24h`**, **`7d`**, **`All`**, and **`Custom`** date-time inputs. Changing the frame globally updates KPIs, charts, model comparisons, and scopes the table to only sessions active in that window.
+- **Unified 3-Tier Scope & Calls Table (`Tree` vs `Plain`)** — Merges **Sessions → Workers/Subagents → Inline Live & Recent LLM Calls** into a single compact expandable table. Includes **1-click filter & sort pills** (zero dropdown menus), search, tri-state checkboxes, quick `Only` / `All` / `Current` / `Clear` actions, and an **`Auto-add new`** toggle (**ON** by default) so new sessions join metrics automatically.
+- **Bounded High-Scale Telemetry** — Computes exact server-side timeline buckets and peak-preserving scatter sampling so even 75+ sessions and 15,000+ historical calls stay well below the 1 MiB MCP payload limit.
+- **Theme & Bilingual UI** — Automatically follows your Antigravity host theme and locale, with manual overrides (`Auto / Dark / Light` and `Auto / EN / 中文`), preferred scope view (`Tree / Plain`), and `Auto-add new` persisted locally.
 
 ## Installation
 
@@ -57,9 +57,10 @@ Antigravity invokes `open_token_dashboard` to open the interactive MCP App in th
 | Tool | Visibility | Description |
 | :--- | :--- | :--- |
 | `open_token_dashboard` | Model + App | Opens the MCP App (`aux_pane` / `global`). Supports optional `sessionId`, `sessionIds`, `all`, and `includeSubagents`. |
-| `list_sessions` | Model + App | Lists local root Antigravity sessions and nested member rollups, supporting optional `windowSec` or `startTs`/`endTs`. |
-| `get_session_metrics` | Model + App | Returns structured KPIs, model comparisons, timeline call series, bursts, and recent call telemetry (supports `excludeMemberIds`, `windowSec`, `startTs`/`endTs`). |
-| `get_prefs` / `save_prefs` | App only | Reads and persists user UI preferences (`lang`, `theme`, `scopeView`) inside `${PLUGIN_DATA}/prefs.json`. |
+| `list_sessions` | Model + App | Lists root Antigravity sessions and nested member rollups, supporting `onlyActiveInWindow`, `windowSec`, `startTs`, and `endTs`. |
+| `get_session_metrics` | Model + App | Returns structured KPIs, model comparisons, exact `timelineBuckets`, peak-sampled `callSeries` (when > 1,500 calls), and bounds (supports `excludeMemberIds`, `windowSec`, `startTs`/`endTs`). |
+| `get_member_calls` | App only | Lazy-loads live & recent LLM calls for a single member inside the active time window (inline Tier-3 tree expansion). |
+| `get_prefs` / `save_prefs` | App only | Reads and persists user UI preferences (`lang`, `theme`, `scopeView`, `autoAddNew`) inside `${PLUGIN_DATA}/prefs.json`. |
 
 ## Privacy & Local-Only Telemetry
 
