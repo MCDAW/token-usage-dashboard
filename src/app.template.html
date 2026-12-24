@@ -832,6 +832,26 @@
       flex: none;
     }
 
+    .open-conv-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 21px;
+      padding: 0;
+      border-radius: 5px;
+      font-size: 12px;
+      line-height: 1;
+      color: var(--tud-accent);
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+    }
+
+    .open-conv-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--tud-accent);
+    }
+
     tr:hover .scope-only-btn,
     .scope-only-btn:focus {
       opacity: 1;
@@ -1211,7 +1231,7 @@
         </div>
       </div>
 
-      <!-- 1-Click Filter, Sort & Search Toolbar (Zero <select> dropdowns) -->
+      <!-- 1-Click Filter & Search Toolbar (Zero <select> dropdowns; click table headers to sort) -->
       <div class="scope-toolbar">
         <div class="scope-toolbar-row">
           <div class="scope-toolbar-cluster">
@@ -1230,20 +1250,6 @@
               <button type="button" class="pill-btn" data-role="coordinator" id="pillRoleCoord"></button>
               <button type="button" class="pill-btn" data-role="swarm_worker" id="pillRoleSwarm"></button>
               <button type="button" class="pill-btn" data-role="subagent" id="pillRoleSub"></button>
-            </div>
-          </div>
-        </div>
-
-        <div class="scope-toolbar-row">
-          <div class="scope-toolbar-cluster">
-            <span class="pill-sep" id="lblSortBy"></span>
-            <div class="pill-group" id="sortPills">
-              <button type="button" class="pill-btn active" data-sort="updated" id="pillSortUpdated"></button>
-              <button type="button" class="pill-btn" data-sort="tokens" id="pillSortTokens"></button>
-              <button type="button" class="pill-btn" data-sort="calls" id="pillSortCalls"></button>
-              <button type="button" class="pill-btn" data-sort="llmTime" id="pillSortLlmTime"></button>
-              <button type="button" class="pill-btn" data-sort="created" id="pillSortCreated"></button>
-              <button type="button" class="pill-btn" data-sort="name" id="pillSortName"></button>
             </div>
           </div>
           <div class="scope-toolbar-cluster">
@@ -1271,6 +1277,7 @@
               <th class="num" id="thScopeAvgTtft"></th>
               <th class="num" id="thScopeSpeed"></th>
               <th class="num sort-th" data-sort="updated" id="thScopeTime"></th>
+              <th style="width:38px;text-align:center;" id="thScopeOpen"></th>
             </tr>
           </thead>
           <tbody></tbody>

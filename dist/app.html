@@ -832,6 +832,26 @@
       flex: none;
     }
 
+    .open-conv-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 21px;
+      padding: 0;
+      border-radius: 5px;
+      font-size: 12px;
+      line-height: 1;
+      color: var(--tud-accent);
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+    }
+
+    .open-conv-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--tud-accent);
+    }
+
     tr:hover .scope-only-btn,
     .scope-only-btn:focus {
       opacity: 1;
@@ -1211,7 +1231,7 @@
         </div>
       </div>
 
-      <!-- 1-Click Filter, Sort & Search Toolbar (Zero <select> dropdowns) -->
+      <!-- 1-Click Filter & Search Toolbar (Zero <select> dropdowns; click table headers to sort) -->
       <div class="scope-toolbar">
         <div class="scope-toolbar-row">
           <div class="scope-toolbar-cluster">
@@ -1230,20 +1250,6 @@
               <button type="button" class="pill-btn" data-role="coordinator" id="pillRoleCoord"></button>
               <button type="button" class="pill-btn" data-role="swarm_worker" id="pillRoleSwarm"></button>
               <button type="button" class="pill-btn" data-role="subagent" id="pillRoleSub"></button>
-            </div>
-          </div>
-        </div>
-
-        <div class="scope-toolbar-row">
-          <div class="scope-toolbar-cluster">
-            <span class="pill-sep" id="lblSortBy"></span>
-            <div class="pill-group" id="sortPills">
-              <button type="button" class="pill-btn active" data-sort="updated" id="pillSortUpdated"></button>
-              <button type="button" class="pill-btn" data-sort="tokens" id="pillSortTokens"></button>
-              <button type="button" class="pill-btn" data-sort="calls" id="pillSortCalls"></button>
-              <button type="button" class="pill-btn" data-sort="llmTime" id="pillSortLlmTime"></button>
-              <button type="button" class="pill-btn" data-sort="created" id="pillSortCreated"></button>
-              <button type="button" class="pill-btn" data-sort="name" id="pillSortName"></button>
             </div>
           </div>
           <div class="scope-toolbar-cluster">
@@ -1271,6 +1277,7 @@
               <th class="num" id="thScopeAvgTtft"></th>
               <th class="num" id="thScopeSpeed"></th>
               <th class="num sort-th" data-sort="updated" id="thScopeTime"></th>
+              <th style="width:38px;text-align:center;" id="thScopeOpen"></th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -25158,6 +25165,8 @@ container holding the app. Specify either width or maxWidth, and either height o
       thScopeAvgTtft: "\u5747\u8017\u65F6 / TTFT",
       thScopeSpeed: "tok/s",
       thScopeTime: "\u65F6\u95F4",
+      thScopeOpen: "\u6253\u5F00",
+      openConvTitle: "\u5728 Antigravity \u4E2D\u6253\u5F00\u6B64\u4F1A\u8BDD",
       roleLabels: { coordinator: "\u534F\u8C03\u5668", swarm_worker: "Swarm", subagent: "Subagent" },
       stRunning: "\u8FD0\u884C\u4E2D",
       stIdle: "\u7A7A\u95F2",
@@ -25296,6 +25305,8 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       thScopeAvgTtft: "Avg / TTFT",
       thScopeSpeed: "tok/s",
       thScopeTime: "Time",
+      thScopeOpen: "Open",
+      openConvTitle: "Open this conversation in Antigravity",
       roleLabels: { coordinator: "Coord", swarm_worker: "Swarm", subagent: "Sub" },
       stRunning: "RUNNING",
       stIdle: "IDLE",
@@ -25672,27 +25683,27 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       autoBtn.setAttribute("aria-pressed", String(autoAddNew));
     }
   }
+  function openConversation(convId) {
+    if (!convId) return;
+    const url2 = `conversation://${convId}`;
+    try {
+      if (typeof app.openLink === "function") {
+        app.openLink({ url: url2 });
+        return;
+      }
+    } catch {
+    }
+    try {
+      window.open(url2, "_blank");
+    } catch {
+    }
+  }
   function updateFilterAndSortPills() {
     document.querySelectorAll("#statusFilterPills .pill-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-status") === scopeStatusFilter);
     });
     document.querySelectorAll("#roleFilterPills .pill-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-role") === scopeRoleFilter);
-    });
-    const dirArrow = scopeSortDir === "asc" ? " \u2191" : " \u2193";
-    const sortLabels = {
-      updated: t("sortUpdated"),
-      tokens: t("sortTokens"),
-      calls: t("sortCalls"),
-      llmTime: t("sortLlmTime"),
-      created: t("sortCreated"),
-      name: t("sortName")
-    };
-    document.querySelectorAll("#sortPills .pill-btn").forEach((btn) => {
-      const col = btn.getAttribute("data-sort");
-      const isAct = col === scopeSortBy;
-      btn.classList.toggle("active", isAct);
-      btn.textContent = (sortLabels[col] || col) + (isAct ? dirArrow : "");
     });
     updateScopeHeaderSortIndicators();
   }
@@ -25770,7 +25781,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     el("pillRoleCoord").textContent = t("roleCoord");
     el("pillRoleSwarm").textContent = t("roleSwarm");
     el("pillRoleSub").textContent = t("roleSub");
-    el("lblSortBy").textContent = t("sortByLabel");
     el("btnScopePickAll").textContent = t("pickAll");
     el("btnScopePickCurrent").textContent = t("pickCurrent");
     el("btnScopePickClear").textContent = t("pickClear");
@@ -25781,6 +25791,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     el("thScopeOutput").textContent = t("thScopeOutput");
     el("thScopeAvgTtft").textContent = t("thScopeAvgTtft");
     el("thScopeSpeed").textContent = t("thScopeSpeed");
+    el("thScopeOpen").textContent = t("thScopeOpen");
     el("emptyBanner").textContent = t("emptySelectionBanner");
     updateSegmentedControls();
     updateFilterAndSortPills();
@@ -25965,7 +25976,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     if (lastSessions.length === 0) {
       tbody.innerHTML = `
       <tr>
-        <td colspan="13" style="text-align:center;color:var(--tud-muted);padding:18px;">
+        <td colspan="14" style="text-align:center;color:var(--tud-muted);padding:18px;">
           <div>${esc2(t("emptyWindowSessions", getActiveTimeLabel()))}</div>
           <div class="empty-actions">
             <button type="button" class="mini-btn btn-primary" id="btnEmptySwitch7d">${esc2(t("switch7dBtn"))}</button>
@@ -25978,7 +25989,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       return;
     }
     if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;color:var(--tud-muted);padding:16px;">${esc2(t("emptySessionsList"))}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="14" style="text-align:center;color:var(--tud-muted);padding:16px;">${esc2(t("emptySessionsList"))}</td></tr>`;
       return;
     }
     const roles = t("roleLabels");
@@ -26024,7 +26035,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       <td class="num">${(s.avgCallSec || 0).toFixed(1)}s / ${(s.avgTtftSec || 0).toFixed(1)}s</td>
       <td class="num"><strong>${(s.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
       <td class="num" style="color:var(--tud-muted)">${fmtShortDateTime(timeVal)}</td>
+      <td style="text-align:center;"><button type="button" class="open-conv-btn" title="${esc2(t("openConvTitle"))}" aria-label="${esc2(t("openConvTitle"))}">&#8599;</button></td>
     `;
+      tr.querySelector(".open-conv-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        openConversation(s.id);
+      });
       const cb = tr.querySelector(".row-cb");
       cb.checked = isParentChecked;
       cb.indeterminate = isParentIndet;
@@ -26099,7 +26115,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
           <td class="num">${(m.avgCallSec || 0).toFixed(1)}s / ${(m.avgTtftSec || 0).toFixed(1)}s</td>
           <td class="num"><strong>${(m.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
           <td class="num" style="color:var(--tud-muted)">${m.lastCallTs ? fmtTime(m.lastCallTs) : "-"}</td>
+          <td style="text-align:center;"><button type="button" class="open-conv-btn" title="${esc2(t("openConvTitle"))}" aria-label="${esc2(t("openConvTitle"))}">&#8599;</button></td>
         `;
+          mTr.querySelector(".open-conv-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            openConversation(m.id);
+          });
           const childCb = mTr.querySelector(".child-cb");
           childCb.checked = isChildChecked;
           childCb.addEventListener("click", (e) => e.stopPropagation());
@@ -26162,12 +26183,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
             if (!cached2 || cached2.loading) {
               const loadTr = document.createElement("tr");
               loadTr.className = "tree-row-call";
-              loadTr.innerHTML = `<td></td><td colspan="12" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("loadingCalls"))}</td>`;
+              loadTr.innerHTML = `<td></td><td colspan="13" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("loadingCalls"))}</td>`;
               tbody.appendChild(loadTr);
             } else if (!cached2.calls || cached2.calls.length === 0) {
               const noneTr = document.createElement("tr");
               noneTr.className = "tree-row-call";
-              noneTr.innerHTML = `<td></td><td colspan="12" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("noMemberCalls"))}</td>`;
+              noneTr.innerHTML = `<td></td><td colspan="13" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("noMemberCalls"))}</td>`;
               tbody.appendChild(noneTr);
             } else {
               for (const c of cached2.calls) {
@@ -26196,6 +26217,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
                 <td class="num">${c.ttft != null ? c.ttft.toFixed(2) + "s" : "-"}</td>
                 <td class="num">${c.outPerSec != null ? c.outPerSec.toFixed(1) : "-"}</td>
                 <td class="num" style="color:var(--tud-muted)">${fmtTime(c.created)}</td>
+                <td></td>
               `;
                 tbody.appendChild(cTr);
               }
@@ -26204,7 +26226,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
                 moreTr.className = "load-more-row";
                 moreTr.innerHTML = `
                 <td></td>
-                <td colspan="12" style="padding-left:38px;">
+                <td colspan="13" style="padding-left:38px;">
                   <button type="button" class="mini-btn btn-primary btn-load-more">${esc2(t("loadMoreCalls", cached2.calls.length, cached2.totalInWindow))}</button>
                 </td>`;
                 moreTr.querySelector(".btn-load-more").addEventListener("click", (e) => {
@@ -26759,12 +26781,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     updateFilterAndSortPills();
     renderScopeTable();
   }
-  document.querySelectorAll("#sortPills .pill-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const col = btn.getAttribute("data-sort");
-      if (col) setSort(col);
-    });
-  });
   document.querySelectorAll("#scopeTable th.sort-th").forEach((th) => {
     th.addEventListener("click", () => {
       const col = th.getAttribute("data-sort");
