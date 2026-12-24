@@ -662,6 +662,15 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       const rootWinStats = summarizeCalls(rootCallsInWin, nowSec);
       const rootModelBreakdown = summarizeCompactModels(rootCallsInWin, nowSec);
       const rootInFlight = rootCallsInWin.find((c) => c.inFlight) || null;
+      let maxMemberContextTokens = 0;
+      for (const mem of members) {
+        if (includeSubagents || mem.roleType !== "subagent") {
+          if ((mem.lastContextTokens || 0) > maxMemberContextTokens) {
+            maxMemberContextTokens = mem.lastContextTokens || 0;
+          }
+        }
+      }
+      const contextTokens = maxMemberContextTokens || rootWinStats.lastContextTokens || 0;
 
       return {
         id: rootId,
@@ -674,6 +683,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         familySteps,
         familyTokens: rootWinStats.totalTokens,
         allTimeTokens,
+        contextTokens,
         dbBytes,
         createdTs,
         createdTime: createdTs ? new Date(createdTs * 1000).toISOString() : null,
@@ -726,6 +736,9 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     let streamOutSum = 0;
     let minTs = Infinity;
     let maxTs = -Infinity;
+    let lastCtxTs = -Infinity;
+    let lastContextTokens = 0;
+    let maxContextTokens = 0;
     const durations = [];
     const ttfts = [];
 
@@ -740,6 +753,12 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       }
 
       callsCompleted++;
+      const ctxSize = (c.input || 0) + (c.cacheRead || 0);
+      if (ctxSize > maxContextTokens) maxContextTokens = ctxSize;
+      if (endTs && endTs >= lastCtxTs) {
+        lastCtxTs = endTs;
+        lastContextTokens = ctxSize;
+      }
       inputTokens += c.input;
       cacheReadTokens += c.cacheRead;
       outputTokens += c.output;
@@ -783,6 +802,8 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       totalTokens,
       nonCachedTokens,
       cacheHitRate,
+      lastContextTokens,
+      maxContextTokens,
       firstTs: isFinite(minTs) ? minTs : null,
       lastTs: isFinite(maxTs) ? maxTs : null,
       wallSec,

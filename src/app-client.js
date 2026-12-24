@@ -121,6 +121,7 @@ const I18N = {
     thScopeCache: "Cache (命中)",
     thScopeOutput: "Output",
     thScopeTotal: "总 Token",
+    thScopeContext: "上下文",
     thScopeLlmTime: "LLM / 耗时",
     thScopeAvgTtft: "均耗时 / TTFT",
     thScopeSpeed: "tok/s",
@@ -257,6 +258,7 @@ const I18N = {
     thScopeCache: "Cache (Hit)",
     thScopeOutput: "Output",
     thScopeTotal: "Total Tokens",
+    thScopeContext: "Context",
     thScopeLlmTime: "LLM / Dur",
     thScopeAvgTtft: "Avg / TTFT",
     thScopeSpeed: "tok/s",
@@ -829,6 +831,7 @@ function updateScopeHeaderSortIndicators() {
   el("thScopeName").textContent = t("thScopeName") + arrow("name");
   el("thScopeCalls").textContent = t("thScopeCalls") + arrow("calls");
   el("thScopeTotal").textContent = t("thScopeTotal") + arrow("tokens");
+  el("thScopeContext").textContent = t("thScopeContext") + arrow("context");
   el("thScopeLlmTime").textContent = t("thScopeLlmTime") + arrow("llmTime");
   const timeKey = scopeSortBy === "created" ? "created" : "updated";
   el("thScopeTime").textContent = (scopeSortBy === "created" ? t("sortCreated") : t("thScopeTime")) + arrow(timeKey);
@@ -937,6 +940,7 @@ function getFilteredAndSortedSessions() {
     if (scopeSortBy === "name") return dir * (a.title || a.id).localeCompare(b.title || b.id);
     if (scopeSortBy === "created") return dir * ((a.createdTs || 0) - (b.createdTs || 0));
     if (scopeSortBy === "tokens") return dir * ((a.familyTokens || 0) - (b.familyTokens || 0));
+    if (scopeSortBy === "context") return dir * ((a.contextTokens || 0) - (b.contextTokens || 0));
     if (scopeSortBy === "calls") return dir * ((a.calls || 0) - (b.calls || 0));
     if (scopeSortBy === "llmTime") return dir * ((a.sumLlmSec || 0) - (b.sumLlmSec || 0));
     return dir * ((a.updatedTs || 0) - (b.updatedTs || 0));
@@ -1007,6 +1011,13 @@ async function refreshExpandedMemberCalls() {
   }
 }
 
+function fmtContextCell(tokens) {
+  const n = Number(tokens) || 0;
+  if (n <= 0) return `<span style="color:var(--tud-muted)">-</span>`;
+  const cls = n >= 150000 ? "ctx-red" : n >= 100000 ? "ctx-yellow" : "ctx-green";
+  return `<span class="ctx-pill ${cls}">${fmtNum(n)}</span>`;
+}
+
 function renderScopeTable() {
   const tbody = el("scopeTable")?.querySelector("tbody");
   if (!tbody) return;
@@ -1032,7 +1043,7 @@ function renderScopeTable() {
   if (lastSessions.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="13" style="text-align:center;color:var(--tud-muted);padding:18px;">
+        <td colspan="14" style="text-align:center;color:var(--tud-muted);padding:18px;">
           <div>${esc(t("emptyWindowSessions", getActiveTimeLabel()))}</div>
           <div class="empty-actions">
             <button type="button" class="mini-btn btn-primary" id="btnEmptySwitch7d">${esc(t("switch7dBtn"))}</button>
@@ -1046,7 +1057,7 @@ function renderScopeTable() {
   }
 
   if (list.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;color:var(--tud-muted);padding:16px;">${esc(t("emptySessionsList"))}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="14" style="text-align:center;color:var(--tud-muted);padding:16px;">${esc(t("emptySessionsList"))}</td></tr>`;
     return;
   }
 
@@ -1102,6 +1113,7 @@ function renderScopeTable() {
       <td class="num">${fmtNum(s.cacheReadTokens || 0)} <span style="color:var(--tud-muted)">(${((s.cacheHitRate || 0) * 100).toFixed(0)}%)</span></td>
       <td class="num">${fmtNum(s.outputTokens || 0)}</td>
       <td class="num"><strong>${fmtNum(s.totalTokens || s.familyTokens || 0)}</strong></td>
+      <td class="num">${fmtContextCell(s.contextTokens || s.lastContextTokens || 0)}</td>
       <td class="num">${fmtDur(s.sumLlmSec || 0)}</td>
       <td class="num">${(s.avgCallSec || 0).toFixed(1)}s / ${(s.avgTtftSec || 0).toFixed(1)}s</td>
       <td class="num"><strong>${(s.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
@@ -1188,6 +1200,7 @@ function renderScopeTable() {
           <td class="num">${fmtNum(m.cacheReadTokens || 0)} <span style="color:var(--tud-muted)">(${((m.cacheHitRate || 0) * 100).toFixed(0)}%)</span></td>
           <td class="num">${fmtNum(m.outputTokens || 0)}</td>
           <td class="num"><strong>${fmtNum(m.totalTokens || 0)}</strong></td>
+          <td class="num">${fmtContextCell(m.lastContextTokens || 0)}</td>
           <td class="num">${fmtDur(m.sumLlmSec || 0)}</td>
           <td class="num">${(m.avgCallSec || 0).toFixed(1)}s / ${(m.avgTtftSec || 0).toFixed(1)}s</td>
           <td class="num"><strong>${(m.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
@@ -1262,12 +1275,12 @@ function renderScopeTable() {
           if (!cached || cached.loading) {
             const loadTr = document.createElement("tr");
             loadTr.className = "tree-row-call";
-            loadTr.innerHTML = `<td></td><td colspan="12" style="color:var(--tud-muted);padding-left:38px;">${esc(t("loadingCalls"))}</td>`;
+            loadTr.innerHTML = `<td></td><td colspan="13" style="color:var(--tud-muted);padding-left:38px;">${esc(t("loadingCalls"))}</td>`;
             tbody.appendChild(loadTr);
           } else if (!cached.calls || cached.calls.length === 0) {
             const noneTr = document.createElement("tr");
             noneTr.className = "tree-row-call";
-            noneTr.innerHTML = `<td></td><td colspan="12" style="color:var(--tud-muted);padding-left:38px;">${esc(t("noMemberCalls"))}</td>`;
+            noneTr.innerHTML = `<td></td><td colspan="13" style="color:var(--tud-muted);padding-left:38px;">${esc(t("noMemberCalls"))}</td>`;
             tbody.appendChild(noneTr);
           } else {
             for (const c of cached.calls) {
@@ -1312,7 +1325,7 @@ function renderScopeTable() {
               moreTr.className = "load-more-row";
               moreTr.innerHTML = `
                 <td></td>
-                <td colspan="12" style="padding-left:38px;">
+                <td colspan="13" style="padding-left:38px;">
                   <button type="button" class="mini-btn btn-primary btn-load-more">${esc(t("loadMoreCalls", cached.calls.length, cached.totalInWindow))}</button>
                 </td>`;
               moreTr.querySelector(".btn-load-more").addEventListener("click", (e) => {
