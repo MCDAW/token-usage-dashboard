@@ -584,6 +584,7 @@
       border-collapse: collapse;
       font-size: 11.5px;
       color: var(--tud-text);
+      table-layout: fixed;
     }
 
     th {
@@ -593,6 +594,8 @@
       padding: 5px 7px;
       border-bottom: 1px solid var(--tud-border);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       user-select: none;
     }
 
@@ -608,7 +611,10 @@
       padding: 5.5px 7px;
       border-bottom: 1px solid var(--tud-border-soft);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       font-family: var(--tud-font-mono);
+      font-variant-numeric: tabular-nums;
       color: var(--tud-text);
     }
 
@@ -752,8 +758,8 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      min-width: 210px;
-      max-width: 370px;
+      min-width: 0;
+      width: 100%;
     }
 
     .tree-indent {
@@ -847,9 +853,10 @@
       border: 1px solid rgba(56, 189, 248, 0.30);
     }
 
-    .open-conv-btn:hover {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: var(--tud-accent);
+    .open-conv-btn.copied {
+      color: var(--tud-green);
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(52, 211, 153, 0.15);
     }
 
     tr:hover .scope-only-btn,
@@ -1184,7 +1191,21 @@
           </div>
         </div>
         <div class="table-wrap">
-          <table id="modelTable">
+          <table id="modelTable" style="min-width:1120px;">
+            <colgroup>
+              <col style="width:140px;" />
+              <col style="width:74px;" />
+              <col style="width:170px;" />
+              <col style="width:82px;" />
+              <col style="width:88px;" />
+              <col style="width:128px;" />
+              <col style="width:98px;" />
+              <col style="width:96px;" />
+              <col style="width:128px;" />
+              <col style="width:78px;" />
+              <col style="width:120px;" />
+              <col style="width:82px;" />
+            </colgroup>
             <thead>
               <tr>
                 <th id="thModel"></th>
@@ -1261,7 +1282,23 @@
       </div>
 
       <div class="table-wrap">
-        <table id="scopeTable">
+        <table id="scopeTable" style="min-width:1180px;">
+          <colgroup>
+            <col style="width:28px;" />
+            <col style="width:270px;" />
+            <col style="width:110px;" />
+            <col style="width:170px;" />
+            <col style="width:68px;" />
+            <col style="width:78px;" />
+            <col style="width:116px;" />
+            <col style="width:78px;" />
+            <col style="width:92px;" />
+            <col style="width:78px;" />
+            <col style="width:92px;" />
+            <col style="width:62px;" />
+            <col style="width:96px;" />
+            <col style="width:40px;" />
+          </colgroup>
           <thead>
             <tr>
               <th style="width:28px;text-align:center;"><input type="checkbox" id="chkScopeMaster" class="scope-cb" /></th>
@@ -25165,8 +25202,9 @@ container holding the app. Specify either width or maxWidth, and either height o
       thScopeAvgTtft: "\u5747\u8017\u65F6 / TTFT",
       thScopeSpeed: "tok/s",
       thScopeTime: "\u65F6\u95F4",
-      thScopeOpen: "\u6253\u5F00",
-      openConvTitle: "\u5728 Antigravity \u4E2D\u6253\u5F00\u6B64\u4F1A\u8BDD",
+      thScopeOpen: "\u590D\u5236",
+      openConvTitle: "\u590D\u5236\u4F1A\u8BDD\u94FE\u63A5\uFF08MCP App \u6C99\u76D2\u6682\u4E0D\u652F\u6301\u76F4\u63A5\u8DF3\u8F6C\u4F1A\u8BDD\uFF09",
+      copiedConvTitle: "\u5DF2\u590D\u5236\u4F1A\u8BDD\u94FE\u63A5",
       roleLabels: { coordinator: "\u534F\u8C03\u5668", swarm_worker: "Swarm", subagent: "Subagent" },
       stRunning: "\u8FD0\u884C\u4E2D",
       stIdle: "\u7A7A\u95F2",
@@ -25305,8 +25343,9 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       thScopeAvgTtft: "Avg / TTFT",
       thScopeSpeed: "tok/s",
       thScopeTime: "Time",
-      thScopeOpen: "Open",
-      openConvTitle: "Open this conversation in Antigravity",
+      thScopeOpen: "Copy",
+      openConvTitle: "Copy conversation link (MCP App sandbox cannot jump directly)",
+      copiedConvTitle: "Copied!",
       roleLabels: { coordinator: "Coord", swarm_worker: "Swarm", subagent: "Sub" },
       stRunning: "RUNNING",
       stIdle: "IDLE",
@@ -25683,20 +25722,39 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       autoBtn.setAttribute("aria-pressed", String(autoAddNew));
     }
   }
-  function openConversation(convId) {
+  function copyConversationLink(convId, btn) {
     if (!convId) return;
-    const url2 = `conversation://${convId}`;
+    const text = `conversation://${convId}`;
+    const markCopied = () => {
+      if (!btn) return;
+      btn.classList.add("copied");
+      btn.textContent = "\u2713";
+      btn.title = t("copiedConvTitle");
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.innerHTML = "&#10697;";
+        btn.title = t("openConvTitle");
+      }, 1400);
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+    } else {
+      fallbackCopy(text, markCopied);
+    }
+  }
+  function fallbackCopy(text, onDone) {
     try {
-      if (typeof app.openLink === "function") {
-        app.openLink({ url: url2 });
-        return;
-      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
     } catch {
     }
-    try {
-      window.open(url2, "_blank");
-    } catch {
-    }
+    onDone();
   }
   function updateFilterAndSortPills() {
     document.querySelectorAll("#statusFilterPills .pill-btn").forEach((btn) => {
@@ -26035,11 +26093,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       <td class="num">${(s.avgCallSec || 0).toFixed(1)}s / ${(s.avgTtftSec || 0).toFixed(1)}s</td>
       <td class="num"><strong>${(s.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
       <td class="num" style="color:var(--tud-muted)">${fmtShortDateTime(timeVal)}</td>
-      <td style="text-align:center;"><button type="button" class="open-conv-btn" title="${esc2(t("openConvTitle"))}" aria-label="${esc2(t("openConvTitle"))}">&#8599;</button></td>
+      <td style="text-align:center;"><button type="button" class="open-conv-btn" title="${esc2(t("openConvTitle"))}" aria-label="${esc2(t("openConvTitle"))}">&#10697;</button></td>
     `;
-      tr.querySelector(".open-conv-btn").addEventListener("click", (e) => {
+      const sCopyBtn = tr.querySelector(".open-conv-btn");
+      sCopyBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        openConversation(s.id);
+        copyConversationLink(s.id, sCopyBtn);
       });
       const cb = tr.querySelector(".row-cb");
       cb.checked = isParentChecked;
@@ -26115,11 +26174,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
           <td class="num">${(m.avgCallSec || 0).toFixed(1)}s / ${(m.avgTtftSec || 0).toFixed(1)}s</td>
           <td class="num"><strong>${(m.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
           <td class="num" style="color:var(--tud-muted)">${m.lastCallTs ? fmtTime(m.lastCallTs) : "-"}</td>
-          <td style="text-align:center;"><button type="button" class="open-conv-btn" title="${esc2(t("openConvTitle"))}" aria-label="${esc2(t("openConvTitle"))}">&#8599;</button></td>
+          <td style="text-align:center;"><button type="button" class="open-conv-btn" title="${esc2(t("openConvTitle"))}" aria-label="${esc2(t("openConvTitle"))}">&#10697;</button></td>
         `;
-          mTr.querySelector(".open-conv-btn").addEventListener("click", (e) => {
+          const mCopyBtn = mTr.querySelector(".open-conv-btn");
+          mCopyBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            openConversation(m.id);
+            copyConversationLink(m.id, mCopyBtn);
           });
           const childCb = mTr.querySelector(".child-cb");
           childCb.checked = isChildChecked;
