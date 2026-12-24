@@ -838,27 +838,6 @@
       flex: none;
     }
 
-    .open-conv-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 21px;
-      padding: 0;
-      border-radius: 5px;
-      font-size: 12px;
-      line-height: 1;
-      color: var(--tud-accent);
-      background: rgba(56, 189, 248, 0.10);
-      border: 1px solid rgba(56, 189, 248, 0.30);
-    }
-
-    .open-conv-btn.copied {
-      color: var(--tud-green);
-      border-color: rgba(52, 211, 153, 0.55);
-      background: rgba(52, 211, 153, 0.15);
-    }
-
     tr:hover .scope-only-btn,
     .scope-only-btn:focus {
       opacity: 1;
@@ -1282,7 +1261,7 @@
       </div>
 
       <div class="table-wrap">
-        <table id="scopeTable" style="min-width:1180px;">
+        <table id="scopeTable" style="min-width:1140px;">
           <colgroup>
             <col style="width:28px;" />
             <col style="width:270px;" />
@@ -1297,7 +1276,6 @@
             <col style="width:92px;" />
             <col style="width:62px;" />
             <col style="width:96px;" />
-            <col style="width:40px;" />
           </colgroup>
           <thead>
             <tr>
@@ -1314,7 +1292,6 @@
               <th class="num" id="thScopeAvgTtft"></th>
               <th class="num" id="thScopeSpeed"></th>
               <th class="num sort-th" data-sort="updated" id="thScopeTime"></th>
-              <th style="width:38px;text-align:center;" id="thScopeOpen"></th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -25202,9 +25179,6 @@ container holding the app. Specify either width or maxWidth, and either height o
       thScopeAvgTtft: "\u5747\u8017\u65F6 / TTFT",
       thScopeSpeed: "tok/s",
       thScopeTime: "\u65F6\u95F4",
-      thScopeOpen: "\u590D\u5236",
-      openConvTitle: "\u590D\u5236\u4F1A\u8BDD\u94FE\u63A5\uFF08MCP App \u6C99\u76D2\u6682\u4E0D\u652F\u6301\u76F4\u63A5\u8DF3\u8F6C\u4F1A\u8BDD\uFF09",
-      copiedConvTitle: "\u5DF2\u590D\u5236\u4F1A\u8BDD\u94FE\u63A5",
       roleLabels: { coordinator: "\u534F\u8C03\u5668", swarm_worker: "Swarm", subagent: "Subagent" },
       stRunning: "\u8FD0\u884C\u4E2D",
       stIdle: "\u7A7A\u95F2",
@@ -25343,9 +25317,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       thScopeAvgTtft: "Avg / TTFT",
       thScopeSpeed: "tok/s",
       thScopeTime: "Time",
-      thScopeOpen: "Copy",
-      openConvTitle: "Copy conversation link (MCP App sandbox cannot jump directly)",
-      copiedConvTitle: "Copied!",
       roleLabels: { coordinator: "Coord", swarm_worker: "Swarm", subagent: "Sub" },
       stRunning: "RUNNING",
       stIdle: "IDLE",
@@ -25722,40 +25693,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       autoBtn.setAttribute("aria-pressed", String(autoAddNew));
     }
   }
-  function copyConversationLink(convId, btn) {
-    if (!convId) return;
-    const text = `conversation://${convId}`;
-    const markCopied = () => {
-      if (!btn) return;
-      btn.classList.add("copied");
-      btn.textContent = "\u2713";
-      btn.title = t("copiedConvTitle");
-      setTimeout(() => {
-        btn.classList.remove("copied");
-        btn.innerHTML = "&#10697;";
-        btn.title = t("openConvTitle");
-      }, 1400);
-    };
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-      navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
-    } else {
-      fallbackCopy(text, markCopied);
-    }
-  }
-  function fallbackCopy(text, onDone) {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-    } catch {
-    }
-    onDone();
-  }
   function updateFilterAndSortPills() {
     document.querySelectorAll("#statusFilterPills .pill-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-status") === scopeStatusFilter);
@@ -25849,7 +25786,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     el("thScopeOutput").textContent = t("thScopeOutput");
     el("thScopeAvgTtft").textContent = t("thScopeAvgTtft");
     el("thScopeSpeed").textContent = t("thScopeSpeed");
-    el("thScopeOpen").textContent = t("thScopeOpen");
     el("emptyBanner").textContent = t("emptySelectionBanner");
     updateSegmentedControls();
     updateFilterAndSortPills();
@@ -26034,7 +25970,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     if (lastSessions.length === 0) {
       tbody.innerHTML = `
       <tr>
-        <td colspan="14" style="text-align:center;color:var(--tud-muted);padding:18px;">
+        <td colspan="13" style="text-align:center;color:var(--tud-muted);padding:18px;">
           <div>${esc2(t("emptyWindowSessions", getActiveTimeLabel()))}</div>
           <div class="empty-actions">
             <button type="button" class="mini-btn btn-primary" id="btnEmptySwitch7d">${esc2(t("switch7dBtn"))}</button>
@@ -26047,7 +25983,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       return;
     }
     if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="14" style="text-align:center;color:var(--tud-muted);padding:16px;">${esc2(t("emptySessionsList"))}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;color:var(--tud-muted);padding:16px;">${esc2(t("emptySessionsList"))}</td></tr>`;
       return;
     }
     const roles = t("roleLabels");
@@ -26093,13 +26029,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       <td class="num">${(s.avgCallSec || 0).toFixed(1)}s / ${(s.avgTtftSec || 0).toFixed(1)}s</td>
       <td class="num"><strong>${(s.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
       <td class="num" style="color:var(--tud-muted)">${fmtShortDateTime(timeVal)}</td>
-      <td style="text-align:center;"><button type="button" class="open-conv-btn" title="${esc2(t("openConvTitle"))}" aria-label="${esc2(t("openConvTitle"))}">&#10697;</button></td>
     `;
-      const sCopyBtn = tr.querySelector(".open-conv-btn");
-      sCopyBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        copyConversationLink(s.id, sCopyBtn);
-      });
       const cb = tr.querySelector(".row-cb");
       cb.checked = isParentChecked;
       cb.indeterminate = isParentIndet;
@@ -26174,13 +26104,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
           <td class="num">${(m.avgCallSec || 0).toFixed(1)}s / ${(m.avgTtftSec || 0).toFixed(1)}s</td>
           <td class="num"><strong>${(m.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
           <td class="num" style="color:var(--tud-muted)">${m.lastCallTs ? fmtTime(m.lastCallTs) : "-"}</td>
-          <td style="text-align:center;"><button type="button" class="open-conv-btn" title="${esc2(t("openConvTitle"))}" aria-label="${esc2(t("openConvTitle"))}">&#10697;</button></td>
         `;
-          const mCopyBtn = mTr.querySelector(".open-conv-btn");
-          mCopyBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            copyConversationLink(m.id, mCopyBtn);
-          });
           const childCb = mTr.querySelector(".child-cb");
           childCb.checked = isChildChecked;
           childCb.addEventListener("click", (e) => e.stopPropagation());
@@ -26243,12 +26167,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
             if (!cached2 || cached2.loading) {
               const loadTr = document.createElement("tr");
               loadTr.className = "tree-row-call";
-              loadTr.innerHTML = `<td></td><td colspan="13" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("loadingCalls"))}</td>`;
+              loadTr.innerHTML = `<td></td><td colspan="12" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("loadingCalls"))}</td>`;
               tbody.appendChild(loadTr);
             } else if (!cached2.calls || cached2.calls.length === 0) {
               const noneTr = document.createElement("tr");
               noneTr.className = "tree-row-call";
-              noneTr.innerHTML = `<td></td><td colspan="13" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("noMemberCalls"))}</td>`;
+              noneTr.innerHTML = `<td></td><td colspan="12" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("noMemberCalls"))}</td>`;
               tbody.appendChild(noneTr);
             } else {
               for (const c of cached2.calls) {
@@ -26277,7 +26201,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
                 <td class="num">${c.ttft != null ? c.ttft.toFixed(2) + "s" : "-"}</td>
                 <td class="num">${c.outPerSec != null ? c.outPerSec.toFixed(1) : "-"}</td>
                 <td class="num" style="color:var(--tud-muted)">${fmtTime(c.created)}</td>
-                <td></td>
               `;
                 tbody.appendChild(cTr);
               }
@@ -26286,7 +26209,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
                 moreTr.className = "load-more-row";
                 moreTr.innerHTML = `
                 <td></td>
-                <td colspan="13" style="padding-left:38px;">
+                <td colspan="12" style="padding-left:38px;">
                   <button type="button" class="mini-btn btn-primary btn-load-more">${esc2(t("loadMoreCalls", cached2.calls.length, cached2.totalInWindow))}</button>
                 </td>`;
                 moreTr.querySelector(".btn-load-more").addEventListener("click", (e) => {

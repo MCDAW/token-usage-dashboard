@@ -125,9 +125,6 @@ const I18N = {
     thScopeAvgTtft: "均耗时 / TTFT",
     thScopeSpeed: "tok/s",
     thScopeTime: "时间",
-    thScopeOpen: "复制",
-    openConvTitle: "复制会话链接（MCP App 沙盒暂不支持直接跳转会话）",
-    copiedConvTitle: "已复制会话链接",
     roleLabels: { coordinator: "协调器", swarm_worker: "Swarm", subagent: "Subagent" },
     stRunning: "运行中",
     stIdle: "空闲",
@@ -264,9 +261,6 @@ const I18N = {
     thScopeAvgTtft: "Avg / TTFT",
     thScopeSpeed: "tok/s",
     thScopeTime: "Time",
-    thScopeOpen: "Copy",
-    openConvTitle: "Copy conversation link (MCP App sandbox cannot jump directly)",
-    copiedConvTitle: "Copied!",
     roleLabels: { coordinator: "Coord", swarm_worker: "Swarm", subagent: "Sub" },
     stRunning: "RUNNING",
     stIdle: "IDLE",
@@ -711,43 +705,6 @@ function updateSegmentedControls() {
   }
 }
 
-function copyConversationLink(convId, btn) {
-  if (!convId) return;
-  const text = `conversation://${convId}`;
-  const markCopied = () => {
-    if (!btn) return;
-    btn.classList.add("copied");
-    btn.textContent = "\u2713";
-    btn.title = t("copiedConvTitle");
-    setTimeout(() => {
-      btn.classList.remove("copied");
-      btn.innerHTML = "&#10697;";
-      btn.title = t("openConvTitle");
-    }, 1400);
-  };
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-    navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
-  } else {
-    fallbackCopy(text, markCopied);
-  }
-}
-
-function fallbackCopy(text, onDone) {
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
-  } catch {
-    // ignore
-  }
-  onDone();
-}
-
 function updateFilterAndSortPills() {
   document.querySelectorAll("#statusFilterPills .pill-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-status") === scopeStatusFilter);
@@ -856,7 +813,6 @@ function applyStaticTranslations() {
   el("thScopeOutput").textContent = t("thScopeOutput");
   el("thScopeAvgTtft").textContent = t("thScopeAvgTtft");
   el("thScopeSpeed").textContent = t("thScopeSpeed");
-  el("thScopeOpen").textContent = t("thScopeOpen");
 
   el("emptyBanner").textContent = t("emptySelectionBanner");
 
@@ -1076,7 +1032,7 @@ function renderScopeTable() {
   if (lastSessions.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="14" style="text-align:center;color:var(--tud-muted);padding:18px;">
+        <td colspan="13" style="text-align:center;color:var(--tud-muted);padding:18px;">
           <div>${esc(t("emptyWindowSessions", getActiveTimeLabel()))}</div>
           <div class="empty-actions">
             <button type="button" class="mini-btn btn-primary" id="btnEmptySwitch7d">${esc(t("switch7dBtn"))}</button>
@@ -1090,7 +1046,7 @@ function renderScopeTable() {
   }
 
   if (list.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="14" style="text-align:center;color:var(--tud-muted);padding:16px;">${esc(t("emptySessionsList"))}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;color:var(--tud-muted);padding:16px;">${esc(t("emptySessionsList"))}</td></tr>`;
     return;
   }
 
@@ -1150,14 +1106,7 @@ function renderScopeTable() {
       <td class="num">${(s.avgCallSec || 0).toFixed(1)}s / ${(s.avgTtftSec || 0).toFixed(1)}s</td>
       <td class="num"><strong>${(s.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
       <td class="num" style="color:var(--tud-muted)">${fmtShortDateTime(timeVal)}</td>
-      <td style="text-align:center;"><button type="button" class="open-conv-btn" title="${esc(t("openConvTitle"))}" aria-label="${esc(t("openConvTitle"))}">&#10697;</button></td>
     `;
-
-    const sCopyBtn = tr.querySelector(".open-conv-btn");
-    sCopyBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      copyConversationLink(s.id, sCopyBtn);
-    });
 
     const cb = tr.querySelector(".row-cb");
     cb.checked = isParentChecked;
@@ -1243,14 +1192,7 @@ function renderScopeTable() {
           <td class="num">${(m.avgCallSec || 0).toFixed(1)}s / ${(m.avgTtftSec || 0).toFixed(1)}s</td>
           <td class="num"><strong>${(m.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
           <td class="num" style="color:var(--tud-muted)">${m.lastCallTs ? fmtTime(m.lastCallTs) : "-"}</td>
-          <td style="text-align:center;"><button type="button" class="open-conv-btn" title="${esc(t("openConvTitle"))}" aria-label="${esc(t("openConvTitle"))}">&#10697;</button></td>
         `;
-
-        const mCopyBtn = mTr.querySelector(".open-conv-btn");
-        mCopyBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          copyConversationLink(m.id, mCopyBtn);
-        });
 
         const childCb = mTr.querySelector(".child-cb");
         childCb.checked = isChildChecked;
@@ -1320,12 +1262,12 @@ function renderScopeTable() {
           if (!cached || cached.loading) {
             const loadTr = document.createElement("tr");
             loadTr.className = "tree-row-call";
-            loadTr.innerHTML = `<td></td><td colspan="13" style="color:var(--tud-muted);padding-left:38px;">${esc(t("loadingCalls"))}</td>`;
+            loadTr.innerHTML = `<td></td><td colspan="12" style="color:var(--tud-muted);padding-left:38px;">${esc(t("loadingCalls"))}</td>`;
             tbody.appendChild(loadTr);
           } else if (!cached.calls || cached.calls.length === 0) {
             const noneTr = document.createElement("tr");
             noneTr.className = "tree-row-call";
-            noneTr.innerHTML = `<td></td><td colspan="13" style="color:var(--tud-muted);padding-left:38px;">${esc(t("noMemberCalls"))}</td>`;
+            noneTr.innerHTML = `<td></td><td colspan="12" style="color:var(--tud-muted);padding-left:38px;">${esc(t("noMemberCalls"))}</td>`;
             tbody.appendChild(noneTr);
           } else {
             for (const c of cached.calls) {
@@ -1361,7 +1303,6 @@ function renderScopeTable() {
                 <td class="num">${c.ttft != null ? c.ttft.toFixed(2) + "s" : "-"}</td>
                 <td class="num">${c.outPerSec != null ? c.outPerSec.toFixed(1) : "-"}</td>
                 <td class="num" style="color:var(--tud-muted)">${fmtTime(c.created)}</td>
-                <td></td>
               `;
               tbody.appendChild(cTr);
             }
@@ -1371,7 +1312,7 @@ function renderScopeTable() {
               moreTr.className = "load-more-row";
               moreTr.innerHTML = `
                 <td></td>
-                <td colspan="13" style="padding-left:38px;">
+                <td colspan="12" style="padding-left:38px;">
                   <button type="button" class="mini-btn btn-primary btn-load-more">${esc(t("loadMoreCalls", cached.calls.length, cached.totalInWindow))}</button>
                 </td>`;
               moreTr.querySelector(".btn-load-more").addEventListener("click", (e) => {

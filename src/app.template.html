@@ -838,27 +838,6 @@
       flex: none;
     }
 
-    .open-conv-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 21px;
-      padding: 0;
-      border-radius: 5px;
-      font-size: 12px;
-      line-height: 1;
-      color: var(--tud-accent);
-      background: rgba(56, 189, 248, 0.10);
-      border: 1px solid rgba(56, 189, 248, 0.30);
-    }
-
-    .open-conv-btn.copied {
-      color: var(--tud-green);
-      border-color: rgba(52, 211, 153, 0.55);
-      background: rgba(52, 211, 153, 0.15);
-    }
-
     tr:hover .scope-only-btn,
     .scope-only-btn:focus {
       opacity: 1;
@@ -1282,7 +1261,7 @@
       </div>
 
       <div class="table-wrap">
-        <table id="scopeTable" style="min-width:1180px;">
+        <table id="scopeTable" style="min-width:1140px;">
           <colgroup>
             <col style="width:28px;" />
             <col style="width:270px;" />
@@ -1297,7 +1276,6 @@
             <col style="width:92px;" />
             <col style="width:62px;" />
             <col style="width:96px;" />
-            <col style="width:40px;" />
           </colgroup>
           <thead>
             <tr>
@@ -1314,7 +1292,6 @@
               <th class="num" id="thScopeAvgTtft"></th>
               <th class="num" id="thScopeSpeed"></th>
               <th class="num sort-th" data-sort="updated" id="thScopeTime"></th>
-              <th style="width:38px;text-align:center;" id="thScopeOpen"></th>
             </tr>
           </thead>
           <tbody></tbody>
