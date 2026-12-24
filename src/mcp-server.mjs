@@ -12,6 +12,7 @@ import {
 import {
   createTelemetryContext,
   VALID_LANGS,
+  VALID_SCOPE_COLS,
   VALID_SCOPE_VIEWS,
   VALID_THEMES,
 } from "./telemetry.mjs";
@@ -243,6 +244,10 @@ const TOOLS = [
         theme: { type: "string", enum: ["auto", "dark", "light"] },
         scopeView: { type: "string", enum: ["tree", "plain"] },
         autoAddNew: { type: "boolean" },
+        scopeHiddenCols: {
+          type: "array",
+          items: { type: "string" },
+        },
       },
     },
     _meta: {
@@ -404,11 +409,20 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       if (args.autoAddNew !== undefined && typeof args.autoAddNew !== "boolean") {
         return errorToolResult("Invalid autoAddNew; expected boolean");
       }
+      if (args.scopeHiddenCols !== undefined) {
+        if (
+          !Array.isArray(args.scopeHiddenCols) ||
+          args.scopeHiddenCols.some((k) => typeof k !== "string" || !VALID_SCOPE_COLS.has(k))
+        ) {
+          return errorToolResult("Invalid scopeHiddenCols; expected array of valid column keys");
+        }
+      }
       const prefs = telemetry.writePrefs({
         lang: args.lang,
         theme: args.theme,
         scopeView: args.scopeView,
         autoAddNew: args.autoAddNew,
+        scopeHiddenCols: args.scopeHiddenCols,
       });
       return jsonToolResult(JSON.stringify({ ok: true, prefs }), { ok: true, prefs });
     }

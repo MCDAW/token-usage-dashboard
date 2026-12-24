@@ -879,23 +879,23 @@
       flex-shrink: 0;
     }
     .ctx-green {
-      color: var(--tud-good);
-      background: color-mix(in srgb, var(--tud-good) 12%, transparent);
-      border-color: color-mix(in srgb, var(--tud-good) 28%, transparent);
+      color: var(--tud-green);
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.35);
     }
-    .ctx-green::before { background: var(--tud-good); }
+    .ctx-green::before { background: var(--tud-green); }
     .ctx-yellow {
-      color: var(--tud-warn);
-      background: color-mix(in srgb, var(--tud-warn) 14%, transparent);
-      border-color: color-mix(in srgb, var(--tud-warn) 32%, transparent);
+      color: var(--tud-amber);
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.38);
     }
-    .ctx-yellow::before { background: var(--tud-warn); }
+    .ctx-yellow::before { background: var(--tud-amber); }
     .ctx-red {
-      color: var(--tud-bad);
-      background: color-mix(in srgb, var(--tud-bad) 14%, transparent);
-      border-color: color-mix(in srgb, var(--tud-bad) 32%, transparent);
+      color: var(--tud-red);
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.38);
     }
-    .ctx-red::before { background: var(--tud-bad); }
+    .ctx-red::before { background: var(--tud-red); }
     .cols-menu-wrap {
       position: relative;
       display: inline-flex;
@@ -909,9 +909,9 @@
       min-width: 170px;
       padding: 8px 10px;
       border-radius: 10px;
-      background: var(--tud-panel);
-      border: 1px solid var(--tud-border-strong);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      background: var(--tud-surface-elev);
+      border: 1px solid var(--tud-border);
+      box-shadow: var(--tud-shadow);
       display: none;
       flex-direction: column;
       gap: 4px;
@@ -928,7 +928,7 @@
       border-radius: 6px;
       user-select: none;
     }
-    .cols-popover-item:hover { background: var(--tud-surface-hover); }
+    .cols-popover-item:hover { background: var(--tud-hover-bg); }
     .cols-popover-footer {
       border-top: 1px solid var(--tud-border);
       margin-top: 4px;
@@ -1356,7 +1356,7 @@
       </div>
 
       <div class="table-wrap">
-        <table id="scopeTable" style="min-width:974px;">
+        <table id="scopeTable" style="min-width:986px;">
           <colgroup>
             <col data-col="cb" style="width:28px;" />
             <col data-col="name" style="width:270px;" />
@@ -1365,9 +1365,9 @@
             <col data-col="calls" style="width:68px;" />
             <col data-col="input" style="width:78px;" />
             <col data-col="cache" style="width:116px;" />
-            <col data-col="output" style="width:78px;" />
+            <col data-col="output" style="width:96px;" />
             <col data-col="total" style="width:92px;" />
-            <col data-col="context" style="width:82px;" />
+            <col data-col="context" style="width:94px;" />
             <col data-col="llmTime" style="width:78px;" />
             <col data-col="avgTtft" style="width:92px;" />
             <col data-col="speed" style="width:62px;" />

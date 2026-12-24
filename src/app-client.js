@@ -124,6 +124,7 @@ const I18N = {
     colsReset: "恢复默认",
     thScopeTotal: "总 Token",
     thScopeContext: "上下文",
+    ctxTooltip: (cur, max) => (max ? `当前: ${cur} | 峰值: ${max}` : `当前: ${cur}`),
     thScopeLlmTime: "LLM / 耗时",
     thScopeAvgTtft: "均耗时 / TTFT",
     thScopeSpeed: "tok/s",
@@ -263,6 +264,7 @@ const I18N = {
     colsReset: "Reset",
     thScopeTotal: "Total Tokens",
     thScopeContext: "Context",
+    ctxTooltip: (cur, max) => (max ? `Latest: ${cur} | Peak: ${max}` : `Latest: ${cur}`),
     thScopeLlmTime: "LLM / Dur",
     thScopeAvgTtft: "Avg / TTFT",
     thScopeSpeed: "tok/s",
@@ -1024,9 +1026,9 @@ const SCOPE_TOGGLEABLE_COLS = [
   { key: "calls", labelKey: "thScopeCalls", width: 68 },
   { key: "input", labelKey: "thScopeInput", width: 78 },
   { key: "cache", labelKey: "thScopeCache", width: 116 },
-  { key: "output", labelKey: "thScopeOutput", width: 78 },
+  { key: "output", labelKey: "thScopeOutput", width: 96 },
   { key: "total", labelKey: "thScopeTotal", width: 92 },
-  { key: "context", labelKey: "thScopeContext", width: 82 },
+  { key: "context", labelKey: "thScopeContext", width: 94 },
   { key: "llmTime", labelKey: "thScopeLlmTime", width: 78 },
   { key: "avgTtft", labelKey: "thScopeAvgTtft", width: 92 },
   { key: "speed", labelKey: "thScopeSpeed", width: 62 },
@@ -1047,10 +1049,14 @@ let scopeHiddenCols = (() => {
 let scopeColsMenuWired = false;
 
 function saveScopeHiddenCols() {
+  const arr = [...scopeHiddenCols];
   try {
-    localStorage.setItem(SCOPE_COLS_STORAGE_KEY, JSON.stringify([...scopeHiddenCols]));
+    localStorage.setItem(SCOPE_COLS_STORAGE_KEY, JSON.stringify(arr));
   } catch {
     // ignore storage errors
+  }
+  if (initialized) {
+    callServer("save_prefs", { scopeHiddenCols: arr }).catch(() => {});
   }
 }
 
@@ -1126,11 +1132,12 @@ function renderScopeColsPopover() {
   pop.appendChild(foot);
 }
 
-function fmtContextCell(tokens) {
+function fmtContextCell(tokens, maxTokens) {
   const n = Number(tokens) || 0;
   if (n <= 0) return `<span style="color:var(--tud-muted)">-</span>`;
   const cls = n >= 150000 ? "ctx-red" : n >= 100000 ? "ctx-yellow" : "ctx-green";
-  return `<span class="ctx-pill ${cls}">${fmtNum(n)}</span>`;
+  const tip = t("ctxTooltip", fmtNum(n), Number(maxTokens) > 0 ? fmtNum(maxTokens) : "");
+  return `<span class="ctx-pill ${cls}" title="${esc(tip)}">${fmtNum(n)}</span>`;
 }
 
 function renderScopeTable() {
@@ -1230,7 +1237,7 @@ function renderScopeTable() {
       <td data-col="cache" class="num">${fmtNum(s.cacheReadTokens || 0)} <span style="color:var(--tud-muted)">(${((s.cacheHitRate || 0) * 100).toFixed(0)}%)</span></td>
       <td data-col="output" class="num">${fmtNum(s.outputTokens || 0)}</td>
       <td data-col="total" class="num"><strong>${fmtNum(s.totalTokens || s.familyTokens || 0)}</strong></td>
-      <td data-col="context" class="num">${fmtContextCell(s.contextTokens || s.lastContextTokens || 0)}</td>
+      <td data-col="context" class="num">${fmtContextCell(s.contextTokens || s.lastContextTokens || 0, s.maxContextTokens || 0)}</td>
       <td data-col="llmTime" class="num">${fmtDur(s.sumLlmSec || 0)}</td>
       <td data-col="avgTtft" class="num">${(s.avgCallSec || 0).toFixed(1)}s / ${(s.avgTtftSec || 0).toFixed(1)}s</td>
       <td data-col="speed" class="num"><strong>${(s.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
@@ -1317,7 +1324,7 @@ function renderScopeTable() {
           <td data-col="cache" class="num">${fmtNum(m.cacheReadTokens || 0)} <span style="color:var(--tud-muted)">(${((m.cacheHitRate || 0) * 100).toFixed(0)}%)</span></td>
           <td data-col="output" class="num">${fmtNum(m.outputTokens || 0)}</td>
           <td data-col="total" class="num"><strong>${fmtNum(m.totalTokens || 0)}</strong></td>
-          <td data-col="context" class="num">${fmtContextCell(m.lastContextTokens || 0)}</td>
+          <td data-col="context" class="num">${fmtContextCell(m.lastContextTokens || 0, m.maxContextTokens || 0)}</td>
           <td data-col="llmTime" class="num">${fmtDur(m.sumLlmSec || 0)}</td>
           <td data-col="avgTtft" class="num">${(m.avgCallSec || 0).toFixed(1)}s / ${(m.avgTtftSec || 0).toFixed(1)}s</td>
           <td data-col="speed" class="num"><strong>${(m.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
@@ -1413,26 +1420,28 @@ function renderScopeTable() {
 
               const cTr = document.createElement("tr");
               cTr.className = "tree-row-call";
+              const ctxTokens = c.inFlight ? 0 : (c.input || 0) + (c.cacheRead || 0);
               cTr.innerHTML = `
-                <td></td>
-                <td class="text-cell">
+                <td data-col="cb"></td>
+                <td data-col="name" class="text-cell">
                   <div class="scope-name-cell">
                     <span class="tree-indent"></span>
                     <span class="tree-indent-2"></span>
                     <span class="call-step-tag">#${c.step}</span>
                   </div>
                 </td>
-                <td>${stHtml}</td>
-                <td><span class="badge ${modelBadgeClass(c.model)}">${esc(c.model)}</span></td>
-                <td class="num" style="color:var(--tud-muted)">1</td>
-                <td class="num">${fmtNum(c.input)}</td>
-                <td class="num">${fmtNum(c.cacheRead)} <span style="color:var(--tud-muted)">(${hitPct}%)</span></td>
-                <td class="num">${fmtNum(c.output)}${c.thinking ? ` <span style="color:var(--tud-muted)">(${c.thinking})</span>` : ""}</td>
-                <td class="num">${fmtNum(c.totalTokens)}</td>
-                <td class="num">${durText}</td>
-                <td class="num">${c.ttft != null ? c.ttft.toFixed(2) + "s" : "-"}</td>
-                <td class="num">${c.outPerSec != null ? c.outPerSec.toFixed(1) : "-"}</td>
-                <td class="num" style="color:var(--tud-muted)">${fmtTime(c.created)}</td>
+                <td data-col="status">${stHtml}</td>
+                <td data-col="models"><span class="badge ${modelBadgeClass(c.model)}">${esc(c.model)}</span></td>
+                <td data-col="calls" class="num" style="color:var(--tud-muted)">1</td>
+                <td data-col="input" class="num">${fmtNum(c.input)}</td>
+                <td data-col="cache" class="num">${fmtNum(c.cacheRead)} <span style="color:var(--tud-muted)">(${hitPct}%)</span></td>
+                <td data-col="output" class="num">${fmtNum(c.output)}${c.thinking ? ` <span style="color:var(--tud-muted)">(${c.thinking})</span>` : ""}</td>
+                <td data-col="total" class="num">${fmtNum(c.totalTokens)}</td>
+                <td data-col="context" class="num">${fmtContextCell(ctxTokens, 0)}</td>
+                <td data-col="llmTime" class="num">${durText}</td>
+                <td data-col="avgTtft" class="num">${c.ttft != null ? c.ttft.toFixed(2) + "s" : "-"}</td>
+                <td data-col="speed" class="num">${c.outPerSec != null ? c.outPerSec.toFixed(1) : "-"}</td>
+                <td data-col="time" class="num" style="color:var(--tud-muted)">${fmtTime(c.created)}</td>
               `;
               tbody.appendChild(cTr);
             }
@@ -1441,7 +1450,7 @@ function renderScopeTable() {
               const moreTr = document.createElement("tr");
               moreTr.className = "load-more-row";
               moreTr.innerHTML = `
-                <td></td>
+                <td data-col="cb"></td>
                 <td colspan="${visColCount - 1}" style="padding-left:38px;">
                   <button type="button" class="mini-btn btn-primary btn-load-more">${esc(t("loadMoreCalls", cached.calls.length, cached.totalInWindow))}</button>
                 </td>`;
@@ -2292,6 +2301,10 @@ async function init() {
     if (prefs?.theme && ["auto", "dark", "light"].includes(prefs.theme)) themePref = prefs.theme;
     if (prefs?.scopeView && ["tree", "plain"].includes(prefs.scopeView)) scopeViewMode = prefs.scopeView;
     if (typeof prefs?.autoAddNew === "boolean") autoAddNew = prefs.autoAddNew;
+    if (Array.isArray(prefs?.scopeHiddenCols)) {
+      const validKeys = new Set(SCOPE_TOGGLEABLE_COLS.map((c) => c.key));
+      scopeHiddenCols = new Set(prefs.scopeHiddenCols.filter((k) => validKeys.has(k)));
+    }
   } catch {
     // ignore preference load errors
   }

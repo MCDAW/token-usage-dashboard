@@ -17051,6 +17051,21 @@ import { DatabaseSync } from "node:sqlite";
 var VALID_LANGS = /* @__PURE__ */ new Set(["auto", "zh", "en"]);
 var VALID_THEMES = /* @__PURE__ */ new Set(["auto", "dark", "light"]);
 var VALID_SCOPE_VIEWS = /* @__PURE__ */ new Set(["tree", "plain"]);
+var VALID_SCOPE_COLS = /* @__PURE__ */ new Set([
+  "status",
+  "models",
+  "calls",
+  "input",
+  "cache",
+  "output",
+  "total",
+  "context",
+  "llmTime",
+  "avgTtft",
+  "speed",
+  "time"
+]);
+var DEFAULT_HIDDEN_SCOPE_COLS = ["input", "output", "avgTtft"];
 var ID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
 var SUBAGENT_NAMES = /* @__PURE__ */ new Set(["browser", "research"]);
 var discoveredModelEnumMap = /* @__PURE__ */ new Map();
@@ -17059,20 +17074,45 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
   const resolvedAntigravityDir = antigravityDir || process.env.ANTIGRAVITY_DIR || path.join(os.homedir(), ".gemini", "antigravity");
   const resolvedDataDir = dataDir || process.env.ANTIGRAVITY_PLUGIN_DATA || os.tmpdir();
   const prefsPath = path.join(resolvedDataDir, "prefs.json");
+  function normalizeHiddenCols(raw) {
+    if (!Array.isArray(raw)) return [...DEFAULT_HIDDEN_SCOPE_COLS];
+    const out = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const k of raw) {
+      if (typeof k === "string" && VALID_SCOPE_COLS.has(k) && !seen.has(k)) {
+        seen.add(k);
+        out.push(k);
+      }
+    }
+    return out;
+  }
   function readPrefs() {
     try {
       if (!fs.existsSync(prefsPath)) {
-        return { lang: "auto", theme: "auto", scopeView: "tree", autoAddNew: true };
+        return {
+          lang: "auto",
+          theme: "auto",
+          scopeView: "tree",
+          autoAddNew: true,
+          scopeHiddenCols: [...DEFAULT_HIDDEN_SCOPE_COLS]
+        };
       }
       const parsed = JSON.parse(fs.readFileSync(prefsPath, "utf8"));
       return {
         lang: VALID_LANGS.has(parsed?.lang) ? parsed.lang : "auto",
         theme: VALID_THEMES.has(parsed?.theme) ? parsed.theme : "auto",
         scopeView: VALID_SCOPE_VIEWS.has(parsed?.scopeView) ? parsed.scopeView : "tree",
-        autoAddNew: typeof parsed?.autoAddNew === "boolean" ? parsed.autoAddNew : true
+        autoAddNew: typeof parsed?.autoAddNew === "boolean" ? parsed.autoAddNew : true,
+        scopeHiddenCols: normalizeHiddenCols(parsed?.scopeHiddenCols)
       };
     } catch {
-      return { lang: "auto", theme: "auto", scopeView: "tree", autoAddNew: true };
+      return {
+        lang: "auto",
+        theme: "auto",
+        scopeView: "tree",
+        autoAddNew: true,
+        scopeHiddenCols: [...DEFAULT_HIDDEN_SCOPE_COLS]
+      };
     }
   }
   function writePrefs(patch) {
@@ -17088,6 +17128,9 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     }
     if (patch && typeof patch.autoAddNew === "boolean") {
       next.autoAddNew = patch.autoAddNew;
+    }
+    if (patch && Array.isArray(patch.scopeHiddenCols)) {
+      next.scopeHiddenCols = normalizeHiddenCols(patch.scopeHiddenCols);
     }
     try {
       fs.mkdirSync(path.dirname(prefsPath), { recursive: true });
@@ -18389,7 +18432,11 @@ var TOOLS = [
         lang: { type: "string", enum: ["auto", "zh", "en"] },
         theme: { type: "string", enum: ["auto", "dark", "light"] },
         scopeView: { type: "string", enum: ["tree", "plain"] },
-        autoAddNew: { type: "boolean" }
+        autoAddNew: { type: "boolean" },
+        scopeHiddenCols: {
+          type: "array",
+          items: { type: "string" }
+        }
       }
     },
     _meta: {
@@ -18537,11 +18584,17 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       if (args.autoAddNew !== void 0 && typeof args.autoAddNew !== "boolean") {
         return errorToolResult("Invalid autoAddNew; expected boolean");
       }
+      if (args.scopeHiddenCols !== void 0) {
+        if (!Array.isArray(args.scopeHiddenCols) || args.scopeHiddenCols.some((k) => typeof k !== "string" || !VALID_SCOPE_COLS.has(k))) {
+          return errorToolResult("Invalid scopeHiddenCols; expected array of valid column keys");
+        }
+      }
       const prefs = telemetry.writePrefs({
         lang: args.lang,
         theme: args.theme,
         scopeView: args.scopeView,
-        autoAddNew: args.autoAddNew
+        autoAddNew: args.autoAddNew,
+        scopeHiddenCols: args.scopeHiddenCols
       });
       return jsonToolResult(JSON.stringify({ ok: true, prefs }), { ok: true, prefs });
     }

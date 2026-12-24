@@ -6,6 +6,21 @@ import { DatabaseSync } from "node:sqlite";
 export const VALID_LANGS = new Set(["auto", "zh", "en"]);
 export const VALID_THEMES = new Set(["auto", "dark", "light"]);
 export const VALID_SCOPE_VIEWS = new Set(["tree", "plain"]);
+export const VALID_SCOPE_COLS = new Set([
+  "status",
+  "models",
+  "calls",
+  "input",
+  "cache",
+  "output",
+  "total",
+  "context",
+  "llmTime",
+  "avgTtft",
+  "speed",
+  "time",
+]);
+export const DEFAULT_HIDDEN_SCOPE_COLS = ["input", "output", "avgTtft"];
 export const ID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
 
 const SUBAGENT_NAMES = new Set(["browser", "research"]);
@@ -23,10 +38,29 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     os.tmpdir();
   const prefsPath = path.join(resolvedDataDir, "prefs.json");
 
+  function normalizeHiddenCols(raw) {
+    if (!Array.isArray(raw)) return [...DEFAULT_HIDDEN_SCOPE_COLS];
+    const out = [];
+    const seen = new Set();
+    for (const k of raw) {
+      if (typeof k === "string" && VALID_SCOPE_COLS.has(k) && !seen.has(k)) {
+        seen.add(k);
+        out.push(k);
+      }
+    }
+    return out;
+  }
+
   function readPrefs() {
     try {
       if (!fs.existsSync(prefsPath)) {
-        return { lang: "auto", theme: "auto", scopeView: "tree", autoAddNew: true };
+        return {
+          lang: "auto",
+          theme: "auto",
+          scopeView: "tree",
+          autoAddNew: true,
+          scopeHiddenCols: [...DEFAULT_HIDDEN_SCOPE_COLS],
+        };
       }
       const parsed = JSON.parse(fs.readFileSync(prefsPath, "utf8"));
       return {
@@ -34,9 +68,16 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         theme: VALID_THEMES.has(parsed?.theme) ? parsed.theme : "auto",
         scopeView: VALID_SCOPE_VIEWS.has(parsed?.scopeView) ? parsed.scopeView : "tree",
         autoAddNew: typeof parsed?.autoAddNew === "boolean" ? parsed.autoAddNew : true,
+        scopeHiddenCols: normalizeHiddenCols(parsed?.scopeHiddenCols),
       };
     } catch {
-      return { lang: "auto", theme: "auto", scopeView: "tree", autoAddNew: true };
+      return {
+        lang: "auto",
+        theme: "auto",
+        scopeView: "tree",
+        autoAddNew: true,
+        scopeHiddenCols: [...DEFAULT_HIDDEN_SCOPE_COLS],
+      };
     }
   }
 
@@ -53,6 +94,9 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     }
     if (patch && typeof patch.autoAddNew === "boolean") {
       next.autoAddNew = patch.autoAddNew;
+    }
+    if (patch && Array.isArray(patch.scopeHiddenCols)) {
+      next.scopeHiddenCols = normalizeHiddenCols(patch.scopeHiddenCols);
     }
     try {
       fs.mkdirSync(path.dirname(prefsPath), { recursive: true });

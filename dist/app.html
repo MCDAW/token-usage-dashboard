@@ -879,23 +879,23 @@
       flex-shrink: 0;
     }
     .ctx-green {
-      color: var(--tud-good);
-      background: color-mix(in srgb, var(--tud-good) 12%, transparent);
-      border-color: color-mix(in srgb, var(--tud-good) 28%, transparent);
+      color: var(--tud-green);
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.35);
     }
-    .ctx-green::before { background: var(--tud-good); }
+    .ctx-green::before { background: var(--tud-green); }
     .ctx-yellow {
-      color: var(--tud-warn);
-      background: color-mix(in srgb, var(--tud-warn) 14%, transparent);
-      border-color: color-mix(in srgb, var(--tud-warn) 32%, transparent);
+      color: var(--tud-amber);
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.38);
     }
-    .ctx-yellow::before { background: var(--tud-warn); }
+    .ctx-yellow::before { background: var(--tud-amber); }
     .ctx-red {
-      color: var(--tud-bad);
-      background: color-mix(in srgb, var(--tud-bad) 14%, transparent);
-      border-color: color-mix(in srgb, var(--tud-bad) 32%, transparent);
+      color: var(--tud-red);
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.38);
     }
-    .ctx-red::before { background: var(--tud-bad); }
+    .ctx-red::before { background: var(--tud-red); }
     .cols-menu-wrap {
       position: relative;
       display: inline-flex;
@@ -909,9 +909,9 @@
       min-width: 170px;
       padding: 8px 10px;
       border-radius: 10px;
-      background: var(--tud-panel);
-      border: 1px solid var(--tud-border-strong);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      background: var(--tud-surface-elev);
+      border: 1px solid var(--tud-border);
+      box-shadow: var(--tud-shadow);
       display: none;
       flex-direction: column;
       gap: 4px;
@@ -928,7 +928,7 @@
       border-radius: 6px;
       user-select: none;
     }
-    .cols-popover-item:hover { background: var(--tud-surface-hover); }
+    .cols-popover-item:hover { background: var(--tud-hover-bg); }
     .cols-popover-footer {
       border-top: 1px solid var(--tud-border);
       margin-top: 4px;
@@ -1356,7 +1356,7 @@
       </div>
 
       <div class="table-wrap">
-        <table id="scopeTable" style="min-width:974px;">
+        <table id="scopeTable" style="min-width:986px;">
           <colgroup>
             <col data-col="cb" style="width:28px;" />
             <col data-col="name" style="width:270px;" />
@@ -1365,9 +1365,9 @@
             <col data-col="calls" style="width:68px;" />
             <col data-col="input" style="width:78px;" />
             <col data-col="cache" style="width:116px;" />
-            <col data-col="output" style="width:78px;" />
+            <col data-col="output" style="width:96px;" />
             <col data-col="total" style="width:92px;" />
-            <col data-col="context" style="width:82px;" />
+            <col data-col="context" style="width:94px;" />
             <col data-col="llmTime" style="width:78px;" />
             <col data-col="avgTtft" style="width:92px;" />
             <col data-col="speed" style="width:62px;" />
@@ -25275,6 +25275,7 @@ container holding the app. Specify either width or maxWidth, and either height o
       colsReset: "\u6062\u590D\u9ED8\u8BA4",
       thScopeTotal: "\u603B Token",
       thScopeContext: "\u4E0A\u4E0B\u6587",
+      ctxTooltip: (cur, max) => max ? `\u5F53\u524D: ${cur} | \u5CF0\u503C: ${max}` : `\u5F53\u524D: ${cur}`,
       thScopeLlmTime: "LLM / \u8017\u65F6",
       thScopeAvgTtft: "\u5747\u8017\u65F6 / TTFT",
       thScopeSpeed: "tok/s",
@@ -25416,6 +25417,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       colsReset: "Reset",
       thScopeTotal: "Total Tokens",
       thScopeContext: "Context",
+      ctxTooltip: (cur, max) => max ? `Latest: ${cur} | Peak: ${max}` : `Latest: ${cur}`,
       thScopeLlmTime: "LLM / Dur",
       thScopeAvgTtft: "Avg / TTFT",
       thScopeSpeed: "tok/s",
@@ -26063,9 +26065,9 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     { key: "calls", labelKey: "thScopeCalls", width: 68 },
     { key: "input", labelKey: "thScopeInput", width: 78 },
     { key: "cache", labelKey: "thScopeCache", width: 116 },
-    { key: "output", labelKey: "thScopeOutput", width: 78 },
+    { key: "output", labelKey: "thScopeOutput", width: 96 },
     { key: "total", labelKey: "thScopeTotal", width: 92 },
-    { key: "context", labelKey: "thScopeContext", width: 82 },
+    { key: "context", labelKey: "thScopeContext", width: 94 },
     { key: "llmTime", labelKey: "thScopeLlmTime", width: 78 },
     { key: "avgTtft", labelKey: "thScopeAvgTtft", width: 92 },
     { key: "speed", labelKey: "thScopeSpeed", width: 62 },
@@ -26084,9 +26086,14 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   })();
   var scopeColsMenuWired = false;
   function saveScopeHiddenCols() {
+    const arr = [...scopeHiddenCols];
     try {
-      localStorage.setItem(SCOPE_COLS_STORAGE_KEY, JSON.stringify([...scopeHiddenCols]));
+      localStorage.setItem(SCOPE_COLS_STORAGE_KEY, JSON.stringify(arr));
     } catch {
+    }
+    if (initialized) {
+      callServer("save_prefs", { scopeHiddenCols: arr }).catch(() => {
+      });
     }
   }
   function getScopeVisibleColCount() {
@@ -26158,11 +26165,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     foot.appendChild(resetBtn);
     pop.appendChild(foot);
   }
-  function fmtContextCell(tokens) {
+  function fmtContextCell(tokens, maxTokens) {
     const n = Number(tokens) || 0;
     if (n <= 0) return `<span style="color:var(--tud-muted)">-</span>`;
     const cls = n >= 15e4 ? "ctx-red" : n >= 1e5 ? "ctx-yellow" : "ctx-green";
-    return `<span class="ctx-pill ${cls}">${fmtNum(n)}</span>`;
+    const tip = t("ctxTooltip", fmtNum(n), Number(maxTokens) > 0 ? fmtNum(maxTokens) : "");
+    return `<span class="ctx-pill ${cls}" title="${esc2(tip)}">${fmtNum(n)}</span>`;
   }
   function renderScopeTable() {
     applyScopeColumnVisibility();
@@ -26242,7 +26250,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       <td data-col="cache" class="num">${fmtNum(s.cacheReadTokens || 0)} <span style="color:var(--tud-muted)">(${((s.cacheHitRate || 0) * 100).toFixed(0)}%)</span></td>
       <td data-col="output" class="num">${fmtNum(s.outputTokens || 0)}</td>
       <td data-col="total" class="num"><strong>${fmtNum(s.totalTokens || s.familyTokens || 0)}</strong></td>
-      <td data-col="context" class="num">${fmtContextCell(s.contextTokens || s.lastContextTokens || 0)}</td>
+      <td data-col="context" class="num">${fmtContextCell(s.contextTokens || s.lastContextTokens || 0, s.maxContextTokens || 0)}</td>
       <td data-col="llmTime" class="num">${fmtDur(s.sumLlmSec || 0)}</td>
       <td data-col="avgTtft" class="num">${(s.avgCallSec || 0).toFixed(1)}s / ${(s.avgTtftSec || 0).toFixed(1)}s</td>
       <td data-col="speed" class="num"><strong>${(s.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
@@ -26318,7 +26326,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
           <td data-col="cache" class="num">${fmtNum(m.cacheReadTokens || 0)} <span style="color:var(--tud-muted)">(${((m.cacheHitRate || 0) * 100).toFixed(0)}%)</span></td>
           <td data-col="output" class="num">${fmtNum(m.outputTokens || 0)}</td>
           <td data-col="total" class="num"><strong>${fmtNum(m.totalTokens || 0)}</strong></td>
-          <td data-col="context" class="num">${fmtContextCell(m.lastContextTokens || 0)}</td>
+          <td data-col="context" class="num">${fmtContextCell(m.lastContextTokens || 0, m.maxContextTokens || 0)}</td>
           <td data-col="llmTime" class="num">${fmtDur(m.sumLlmSec || 0)}</td>
           <td data-col="avgTtft" class="num">${(m.avgCallSec || 0).toFixed(1)}s / ${(m.avgTtftSec || 0).toFixed(1)}s</td>
           <td data-col="speed" class="num"><strong>${(m.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
@@ -26400,26 +26408,28 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
                 const durText = c.inFlight ? `<span style="color:var(--tud-accent)">${c.elapsedSec != null ? c.elapsedSec.toFixed(1) + "s..." : "-"}</span>` : c.dur != null ? c.dur.toFixed(2) + "s" : "-";
                 const cTr = document.createElement("tr");
                 cTr.className = "tree-row-call";
+                const ctxTokens = c.inFlight ? 0 : (c.input || 0) + (c.cacheRead || 0);
                 cTr.innerHTML = `
-                <td></td>
-                <td class="text-cell">
+                <td data-col="cb"></td>
+                <td data-col="name" class="text-cell">
                   <div class="scope-name-cell">
                     <span class="tree-indent"></span>
                     <span class="tree-indent-2"></span>
                     <span class="call-step-tag">#${c.step}</span>
                   </div>
                 </td>
-                <td>${stHtml}</td>
-                <td><span class="badge ${modelBadgeClass(c.model)}">${esc2(c.model)}</span></td>
-                <td class="num" style="color:var(--tud-muted)">1</td>
-                <td class="num">${fmtNum(c.input)}</td>
-                <td class="num">${fmtNum(c.cacheRead)} <span style="color:var(--tud-muted)">(${hitPct}%)</span></td>
-                <td class="num">${fmtNum(c.output)}${c.thinking ? ` <span style="color:var(--tud-muted)">(${c.thinking})</span>` : ""}</td>
-                <td class="num">${fmtNum(c.totalTokens)}</td>
-                <td class="num">${durText}</td>
-                <td class="num">${c.ttft != null ? c.ttft.toFixed(2) + "s" : "-"}</td>
-                <td class="num">${c.outPerSec != null ? c.outPerSec.toFixed(1) : "-"}</td>
-                <td class="num" style="color:var(--tud-muted)">${fmtTime(c.created)}</td>
+                <td data-col="status">${stHtml}</td>
+                <td data-col="models"><span class="badge ${modelBadgeClass(c.model)}">${esc2(c.model)}</span></td>
+                <td data-col="calls" class="num" style="color:var(--tud-muted)">1</td>
+                <td data-col="input" class="num">${fmtNum(c.input)}</td>
+                <td data-col="cache" class="num">${fmtNum(c.cacheRead)} <span style="color:var(--tud-muted)">(${hitPct}%)</span></td>
+                <td data-col="output" class="num">${fmtNum(c.output)}${c.thinking ? ` <span style="color:var(--tud-muted)">(${c.thinking})</span>` : ""}</td>
+                <td data-col="total" class="num">${fmtNum(c.totalTokens)}</td>
+                <td data-col="context" class="num">${fmtContextCell(ctxTokens, 0)}</td>
+                <td data-col="llmTime" class="num">${durText}</td>
+                <td data-col="avgTtft" class="num">${c.ttft != null ? c.ttft.toFixed(2) + "s" : "-"}</td>
+                <td data-col="speed" class="num">${c.outPerSec != null ? c.outPerSec.toFixed(1) : "-"}</td>
+                <td data-col="time" class="num" style="color:var(--tud-muted)">${fmtTime(c.created)}</td>
               `;
                 tbody.appendChild(cTr);
               }
@@ -26427,7 +26437,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
                 const moreTr = document.createElement("tr");
                 moreTr.className = "load-more-row";
                 moreTr.innerHTML = `
-                <td></td>
+                <td data-col="cb"></td>
                 <td colspan="${visColCount - 1}" style="padding-left:38px;">
                   <button type="button" class="mini-btn btn-primary btn-load-more">${esc2(t("loadMoreCalls", cached2.calls.length, cached2.totalInWindow))}</button>
                 </td>`;
@@ -27154,6 +27164,10 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       if (prefs?.theme && ["auto", "dark", "light"].includes(prefs.theme)) themePref = prefs.theme;
       if (prefs?.scopeView && ["tree", "plain"].includes(prefs.scopeView)) scopeViewMode = prefs.scopeView;
       if (typeof prefs?.autoAddNew === "boolean") autoAddNew = prefs.autoAddNew;
+      if (Array.isArray(prefs?.scopeHiddenCols)) {
+        const validKeys = new Set(SCOPE_TOGGLEABLE_COLS.map((c) => c.key));
+        scopeHiddenCols = new Set(prefs.scopeHiddenCols.filter((k2) => validKeys.has(k2)));
+      }
     } catch {
     }
     syncTheme();
