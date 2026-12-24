@@ -896,6 +896,60 @@
       border-color: color-mix(in srgb, var(--tud-bad) 32%, transparent);
     }
     .ctx-red::before { background: var(--tud-bad); }
+    .cols-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .cols-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 40;
+      min-width: 170px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--tud-panel);
+      border: 1px solid var(--tud-border-strong);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cols-popover.open { display: flex; }
+    .cols-popover-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--tud-text);
+      cursor: pointer;
+      padding: 3px 4px;
+      border-radius: 6px;
+      user-select: none;
+    }
+    .cols-popover-item:hover { background: var(--tud-surface-hover); }
+    .cols-popover-footer {
+      border-top: 1px solid var(--tud-border);
+      margin-top: 4px;
+      padding-top: 6px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    #scopeTable.hide-col-status [data-col="status"],
+    #scopeTable.hide-col-models [data-col="models"],
+    #scopeTable.hide-col-calls [data-col="calls"],
+    #scopeTable.hide-col-input [data-col="input"],
+    #scopeTable.hide-col-cache [data-col="cache"],
+    #scopeTable.hide-col-output [data-col="output"],
+    #scopeTable.hide-col-total [data-col="total"],
+    #scopeTable.hide-col-context [data-col="context"],
+    #scopeTable.hide-col-llmTime [data-col="llmTime"],
+    #scopeTable.hide-col-avgTtft [data-col="avgTtft"],
+    #scopeTable.hide-col-speed [data-col="speed"],
+    #scopeTable.hide-col-time [data-col="time"] {
+      display: none;
+    }
     .tag-role {
       background: rgba(139, 155, 180, 0.14);
       color: var(--tud-muted);
@@ -1261,6 +1315,10 @@
             <span id="lblAutoAddNew">Auto-add new</span>
           </button>
           <button type="button" id="btnToggleExpandAll" class="mini-btn"></button>
+          <div class="cols-menu-wrap">
+            <button type="button" id="btnScopeCols" class="mini-btn"></button>
+            <div id="scopeColsPopover" class="cols-popover" role="menu"></div>
+          </div>
           <div class="segmented segmented-2" id="scopeViewToggle" role="group">
             <button type="button" class="seg-btn active" data-view="tree" id="btnViewTree"></button>
             <button type="button" class="seg-btn" data-view="plain" id="btnViewPlain"></button>
@@ -1298,39 +1356,39 @@
       </div>
 
       <div class="table-wrap">
-        <table id="scopeTable" style="min-width:1222px;">
+        <table id="scopeTable" style="min-width:974px;">
           <colgroup>
-            <col style="width:28px;" />
-            <col style="width:270px;" />
-            <col style="width:110px;" />
-            <col style="width:170px;" />
-            <col style="width:68px;" />
-            <col style="width:78px;" />
-            <col style="width:116px;" />
-            <col style="width:78px;" />
-            <col style="width:92px;" />
-            <col style="width:82px;" />
-            <col style="width:78px;" />
-            <col style="width:92px;" />
-            <col style="width:62px;" />
-            <col style="width:96px;" />
+            <col data-col="cb" style="width:28px;" />
+            <col data-col="name" style="width:270px;" />
+            <col data-col="status" style="width:110px;" />
+            <col data-col="models" style="width:170px;" />
+            <col data-col="calls" style="width:68px;" />
+            <col data-col="input" style="width:78px;" />
+            <col data-col="cache" style="width:116px;" />
+            <col data-col="output" style="width:78px;" />
+            <col data-col="total" style="width:92px;" />
+            <col data-col="context" style="width:82px;" />
+            <col data-col="llmTime" style="width:78px;" />
+            <col data-col="avgTtft" style="width:92px;" />
+            <col data-col="speed" style="width:62px;" />
+            <col data-col="time" style="width:96px;" />
           </colgroup>
           <thead>
             <tr>
-              <th style="width:28px;text-align:center;"><input type="checkbox" id="chkScopeMaster" class="scope-cb" /></th>
-              <th class="sort-th" data-sort="name" id="thScopeName"></th>
-              <th id="thScopeStatus"></th>
-              <th id="thScopeModels"></th>
-              <th class="num sort-th" data-sort="calls" id="thScopeCalls"></th>
-              <th class="num" id="thScopeInput"></th>
-              <th class="num" id="thScopeCache"></th>
-              <th class="num" id="thScopeOutput"></th>
-              <th class="num sort-th" data-sort="tokens" id="thScopeTotal"></th>
-              <th class="num sort-th" data-sort="context" id="thScopeContext"></th>
-              <th class="num sort-th" data-sort="llmTime" id="thScopeLlmTime"></th>
-              <th class="num" id="thScopeAvgTtft"></th>
-              <th class="num" id="thScopeSpeed"></th>
-              <th class="num sort-th" data-sort="updated" id="thScopeTime"></th>
+              <th data-col="cb" style="width:28px;text-align:center;"><input type="checkbox" id="chkScopeMaster" class="scope-cb" /></th>
+              <th data-col="name" class="sort-th" data-sort="name" id="thScopeName"></th>
+              <th data-col="status" id="thScopeStatus"></th>
+              <th data-col="models" id="thScopeModels"></th>
+              <th data-col="calls" class="num sort-th" data-sort="calls" id="thScopeCalls"></th>
+              <th data-col="input" class="num" id="thScopeInput"></th>
+              <th data-col="cache" class="num" id="thScopeCache"></th>
+              <th data-col="output" class="num" id="thScopeOutput"></th>
+              <th data-col="total" class="num sort-th" data-sort="tokens" id="thScopeTotal"></th>
+              <th data-col="context" class="num sort-th" data-sort="context" id="thScopeContext"></th>
+              <th data-col="llmTime" class="num sort-th" data-sort="llmTime" id="thScopeLlmTime"></th>
+              <th data-col="avgTtft" class="num" id="thScopeAvgTtft"></th>
+              <th data-col="speed" class="num" id="thScopeSpeed"></th>
+              <th data-col="time" class="num sort-th" data-sort="updated" id="thScopeTime"></th>
             </tr>
           </thead>
           <tbody></tbody>
