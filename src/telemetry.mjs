@@ -59,6 +59,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           theme: "auto",
           scopeView: "tree",
           autoAddNew: true,
+          hideKilled: false,
           scopeHiddenCols: [...DEFAULT_HIDDEN_SCOPE_COLS],
         };
       }
@@ -68,6 +69,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         theme: VALID_THEMES.has(parsed?.theme) ? parsed.theme : "auto",
         scopeView: VALID_SCOPE_VIEWS.has(parsed?.scopeView) ? parsed.scopeView : "tree",
         autoAddNew: typeof parsed?.autoAddNew === "boolean" ? parsed.autoAddNew : true,
+        hideKilled: typeof parsed?.hideKilled === "boolean" ? parsed.hideKilled : false,
         scopeHiddenCols: normalizeHiddenCols(parsed?.scopeHiddenCols),
       };
     } catch {
@@ -76,6 +78,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         theme: "auto",
         scopeView: "tree",
         autoAddNew: true,
+        hideKilled: false,
         scopeHiddenCols: [...DEFAULT_HIDDEN_SCOPE_COLS],
       };
     }
@@ -94,6 +97,9 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     }
     if (patch && typeof patch.autoAddNew === "boolean") {
       next.autoAddNew = patch.autoAddNew;
+    }
+    if (patch && typeof patch.hideKilled === "boolean") {
+      next.hideKilled = patch.hideKilled;
     }
     if (patch && Array.isArray(patch.scopeHiddenCols)) {
       next.scopeHiddenCols = normalizeHiddenCols(patch.scopeHiddenCols);
@@ -739,6 +745,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         id: rootId,
         title: r.title || "",
         status: r.status || "UNKNOWN",
+        killed: Boolean(r.killed),
         stepCount: r.step_count || 0,
         childCount: Math.max(0, family.length - 1),
         memberCount: family.length,

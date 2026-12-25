@@ -244,6 +244,7 @@ const TOOLS = [
         theme: { type: "string", enum: ["auto", "dark", "light"] },
         scopeView: { type: "string", enum: ["tree", "plain"] },
         autoAddNew: { type: "boolean" },
+        hideKilled: { type: "boolean" },
         scopeHiddenCols: {
           type: "array",
           items: { type: "string" },
@@ -409,6 +410,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       if (args.autoAddNew !== undefined && typeof args.autoAddNew !== "boolean") {
         return errorToolResult("Invalid autoAddNew; expected boolean");
       }
+      if (args.hideKilled !== undefined && typeof args.hideKilled !== "boolean") {
+        return errorToolResult("Invalid hideKilled; expected boolean");
+      }
       if (args.scopeHiddenCols !== undefined) {
         if (
           !Array.isArray(args.scopeHiddenCols) ||
@@ -422,6 +426,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         theme: args.theme,
         scopeView: args.scopeView,
         autoAddNew: args.autoAddNew,
+        hideKilled: args.hideKilled,
         scopeHiddenCols: args.scopeHiddenCols,
       });
       return jsonToolResult(JSON.stringify({ ok: true, prefs }), { ok: true, prefs });

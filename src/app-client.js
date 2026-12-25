@@ -83,6 +83,8 @@ const I18N = {
     scopeTableTitle: "会话与 Worker 作用域明细",
     scopeTableNote: "仅列出当前时间窗内有调用的会话与成员；展开成员可直看实时 & 最近 LLM 调用流",
     autoAddNew: "自动加入新会话",
+    hideKilled: "隐藏已结束",
+    hideKilledCount: (n) => `隐藏已结束 · ${n}`,
     viewTree: "层级树",
     viewPlain: "平铺会话",
     expandAll: "全部展开",
@@ -223,6 +225,8 @@ const I18N = {
     scopeTableTitle: "Sessions & Workers Scope",
     scopeTableNote: "Shows only sessions & members active in the selected time frame; click a member to expand live & recent LLM calls",
     autoAddNew: "Auto-add new",
+    hideKilled: "Hide ended",
+    hideKilledCount: (n) => `Hide ended · ${n}`,
     viewTree: "Tree",
     viewPlain: "Plain",
     expandAll: "Expand All",
@@ -305,6 +309,7 @@ let langPref = "auto";
 let themePref = "auto";
 let scopeViewMode = "tree"; // "tree" | "plain"
 let autoAddNew = true;
+let hideKilled = false;
 
 let activeRootSessionId = "";
 let selectedSessionIds = new Set();
@@ -932,9 +937,19 @@ function sessionMatchesSearch(s, q) {
   return false;
 }
 
+function updateHideKilledBtn(killedCount = 0) {
+  const btn = el("btnHideKilled");
+  if (!btn) return;
+  btn.classList.toggle("active", hideKilled);
+  btn.setAttribute("aria-pressed", String(hideKilled));
+  btn.textContent =
+    killedCount > 0 ? t("hideKilledCount", killedCount) : t("hideKilled");
+}
+
 function getFilteredAndSortedSessions() {
   const q = scopeSearch.trim().toLowerCase();
   const list = lastSessions.filter((s) => {
+    if (hideKilled && s.killed) return false;
     if (scopeStatusFilter === "selected" && !selectedSessionIds.has(s.id)) return false;
     if (scopeStatusFilter === "running") {
       const isRun = (s.activeCount || 0) > 0 || s.status === "CASCADE_RUN_STATUS_RUNNING" || (s.inFlight || 0) > 0;
@@ -945,6 +960,8 @@ function getFilteredAndSortedSessions() {
 
   const dir = scopeSortDir === "asc" ? 1 : -1;
   list.sort((a, b) => {
+    const kd = (a.killed ? 1 : 0) - (b.killed ? 1 : 0);
+    if (kd !== 0) return kd;
     if (scopeSortBy === "name") return dir * (a.title || a.id).localeCompare(b.title || b.id);
     if (scopeSortBy === "created") return dir * ((a.createdTs || 0) - (b.createdTs || 0));
     if (scopeSortBy === "tokens") return dir * ((a.familyTokens || 0) - (b.familyTokens || 0));
@@ -1148,6 +1165,11 @@ function renderScopeTable() {
   if (!tbody) return;
 
   const list = getFilteredAndSortedSessions();
+  const killedTotal = lastSessions.reduce((acc, s) => {
+    const childKilled = (s.members || []).filter((m) => m.killed).length;
+    return acc + (s.killed ? 1 : 0) + childKilled;
+  }, 0);
+  updateHideKilledBtn(killedTotal);
   const qRaw = scopeSearch.trim();
   const qLower = qRaw.toLowerCase();
   const showAddCustom = ID_RE.test(qRaw) && !lastSessions.some((s) => s.id.toLowerCase() === qLower);
@@ -1198,6 +1220,7 @@ function renderScopeTable() {
     const isCur = activeRootSessionId && s.id === activeRootSessionId;
 
     const matchingChildren = visMembers.filter((m) => {
+      if (hideKilled && m.killed) return false;
       if (scopeRoleFilter !== "all" && m.roleType !== scopeRoleFilter) return false;
       if (qLower && !(s.id.toLowerCase().includes(qLower) || (s.title || "").toLowerCase().includes(qLower))) {
         return memberMatchesSearch(m, qLower);
@@ -1209,7 +1232,10 @@ function renderScopeTable() {
       (expandedSessionIds.has(s.id) || ((qLower || scopeRoleFilter !== "all") && matchingChildren.length > 0));
 
     const tr = document.createElement("tr");
-    tr.className = "clickable tree-row-parent" + (isParentSelected ? " row-in-scope" : "");
+    tr.className =
+      "clickable tree-row-parent" +
+      (isParentSelected ? " row-in-scope" : "") +
+      (s.killed ? " row-killed" : "");
 
     const chevronHtml =
       scopeViewMode === "tree" && visMembers.length > 0
@@ -1231,7 +1257,7 @@ function renderScopeTable() {
           <button type="button" class="mini-btn scope-only-btn">${esc(t("onlyThis"))}</button>
         </div>
       </td>
-      <td data-col="status">${formatStatusCell(s.status, false, s.inFlightCall)}</td>
+      <td data-col="status">${formatStatusCell(s.status, Boolean(s.killed), s.inFlightCall)}</td>
       <td data-col="models">${formatModelHistoryBadges(s.modelBreakdown)}</td>
       <td data-col="calls" class="num">${s.calls || 0}${s.inFlight ? ` <span style="color:var(--tud-accent)">(+${s.inFlight})</span>` : ""}</td>
       <td data-col="input" class="num">${fmtNum(s.inputTokens || 0)}</td>
@@ -1295,6 +1321,8 @@ function renderScopeTable() {
     // Tier-2 Member rows
     if (isExpanded && matchingChildren.length > 0) {
       const sortedKids = [...matchingChildren].sort((a, b) => {
+        const kd = (a.killed ? 1 : 0) - (b.killed ? 1 : 0);
+        if (kd !== 0) return kd;
         const order = { coordinator: 0, swarm_worker: 1, subagent: 2 };
         const rd = (order[a.roleType] ?? 9) - (order[b.roleType] ?? 9);
         return rd !== 0 ? rd : (b.totalTokens || 0) - (a.totalTokens || 0);
@@ -1305,7 +1333,10 @@ function renderScopeTable() {
         const isMemberExp = expandedMemberIds.has(m.id);
 
         const mTr = document.createElement("tr");
-        mTr.className = "clickable tree-row-child" + (isChildChecked ? " row-in-scope" : "");
+        mTr.className =
+          "clickable tree-row-child" +
+          (isChildChecked ? " row-in-scope" : "") +
+          (m.killed ? " row-killed" : "");
 
         mTr.innerHTML = `
           <td data-col="cb" style="text-align:center;"><input type="checkbox" class="scope-cb child-cb" /></td>
@@ -2019,6 +2050,16 @@ el("scopeJumpPill").addEventListener("click", () => {
   el("scopeTableCard").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
+el("btnHideKilled").addEventListener("click", async () => {
+  hideKilled = !hideKilled;
+  renderScopeTable();
+  try {
+    await callServer("save_prefs", { hideKilled });
+  } catch {
+    // ignore
+  }
+});
+
 el("btnAutoAddNew").addEventListener("click", async () => {
   autoAddNew = !autoAddNew;
   if (autoAddNew) {
@@ -2302,6 +2343,7 @@ async function init() {
     if (prefs?.theme && ["auto", "dark", "light"].includes(prefs.theme)) themePref = prefs.theme;
     if (prefs?.scopeView && ["tree", "plain"].includes(prefs.scopeView)) scopeViewMode = prefs.scopeView;
     if (typeof prefs?.autoAddNew === "boolean") autoAddNew = prefs.autoAddNew;
+    if (typeof prefs?.hideKilled === "boolean") hideKilled = prefs.hideKilled;
     if (Array.isArray(prefs?.scopeHiddenCols)) {
       const validKeys = new Set(SCOPE_TOGGLEABLE_COLS.map((c) => c.key));
       scopeHiddenCols = new Set(prefs.scopeHiddenCols.filter((k) => validKeys.has(k)));

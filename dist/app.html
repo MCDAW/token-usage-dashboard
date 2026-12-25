@@ -622,6 +622,8 @@
     tr.clickable { cursor: pointer; }
     tr.clickable:hover { background: var(--tud-hover-bg); }
     tr.row-in-scope { background: var(--tud-selected-bg); }
+    tr.row-killed { opacity: 0.66; }
+    tr.row-killed:hover { opacity: 1; }
     tr.tree-row-child { background: var(--tud-surface-child); }
     tr.tree-row-child.row-in-scope { background: var(--tud-selected-bg); }
     tr.tree-row-child:hover { background: var(--tud-hover-bg); }
@@ -640,6 +642,24 @@
     .num { text-align: right; }
 
     /* 1-Click Filter / Sort Pills */
+    .pill-toggle-btn {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--tud-border);
+      background: var(--tud-surface);
+      color: var(--tud-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+    .pill-toggle-btn:hover { color: var(--tud-text); }
+    .pill-toggle-btn.active {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.42);
+      color: var(--tud-red);
+    }
     .scope-toolbar {
       display: flex;
       flex-direction: column;
@@ -1346,6 +1366,7 @@
               <button type="button" class="pill-btn" data-role="swarm_worker" id="pillRoleSwarm"></button>
               <button type="button" class="pill-btn" data-role="subagent" id="pillRoleSub"></button>
             </div>
+            <button type="button" class="pill-toggle-btn" id="btnHideKilled" aria-pressed="false"></button>
           </div>
           <div class="scope-toolbar-cluster">
             <button type="button" id="btnScopePickAll" class="mini-btn"></button>
@@ -25234,6 +25255,8 @@ container holding the app. Specify either width or maxWidth, and either height o
       scopeTableTitle: "\u4F1A\u8BDD\u4E0E Worker \u4F5C\u7528\u57DF\u660E\u7EC6",
       scopeTableNote: "\u4EC5\u5217\u51FA\u5F53\u524D\u65F6\u95F4\u7A97\u5185\u6709\u8C03\u7528\u7684\u4F1A\u8BDD\u4E0E\u6210\u5458\uFF1B\u5C55\u5F00\u6210\u5458\u53EF\u76F4\u770B\u5B9E\u65F6 & \u6700\u8FD1 LLM \u8C03\u7528\u6D41",
       autoAddNew: "\u81EA\u52A8\u52A0\u5165\u65B0\u4F1A\u8BDD",
+      hideKilled: "\u9690\u85CF\u5DF2\u7ED3\u675F",
+      hideKilledCount: (n) => `\u9690\u85CF\u5DF2\u7ED3\u675F \xB7 ${n}`,
       viewTree: "\u5C42\u7EA7\u6811",
       viewPlain: "\u5E73\u94FA\u4F1A\u8BDD",
       expandAll: "\u5168\u90E8\u5C55\u5F00",
@@ -25376,6 +25399,8 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       scopeTableTitle: "Sessions & Workers Scope",
       scopeTableNote: "Shows only sessions & members active in the selected time frame; click a member to expand live & recent LLM calls",
       autoAddNew: "Auto-add new",
+      hideKilled: "Hide ended",
+      hideKilledCount: (n) => `Hide ended \xB7 ${n}`,
       viewTree: "Tree",
       viewPlain: "Plain",
       expandAll: "Expand All",
@@ -25456,6 +25481,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   var themePref = "auto";
   var scopeViewMode = "tree";
   var autoAddNew = true;
+  var hideKilled = false;
   var activeRootSessionId = "";
   var selectedSessionIds = /* @__PURE__ */ new Set();
   var manuallyDeselectedSessionIds = /* @__PURE__ */ new Set();
@@ -25982,9 +26008,17 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     }
     return false;
   }
+  function updateHideKilledBtn(killedCount = 0) {
+    const btn = el("btnHideKilled");
+    if (!btn) return;
+    btn.classList.toggle("active", hideKilled);
+    btn.setAttribute("aria-pressed", String(hideKilled));
+    btn.textContent = killedCount > 0 ? t("hideKilledCount", killedCount) : t("hideKilled");
+  }
   function getFilteredAndSortedSessions() {
     const q2 = scopeSearch.trim().toLowerCase();
     const list = lastSessions.filter((s) => {
+      if (hideKilled && s.killed) return false;
       if (scopeStatusFilter === "selected" && !selectedSessionIds.has(s.id)) return false;
       if (scopeStatusFilter === "running") {
         const isRun = (s.activeCount || 0) > 0 || s.status === "CASCADE_RUN_STATUS_RUNNING" || (s.inFlight || 0) > 0;
@@ -25994,6 +26028,8 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     });
     const dir = scopeSortDir === "asc" ? 1 : -1;
     list.sort((a, b2) => {
+      const kd = (a.killed ? 1 : 0) - (b2.killed ? 1 : 0);
+      if (kd !== 0) return kd;
       if (scopeSortBy === "name") return dir * (a.title || a.id).localeCompare(b2.title || b2.id);
       if (scopeSortBy === "created") return dir * ((a.createdTs || 0) - (b2.createdTs || 0));
       if (scopeSortBy === "tokens") return dir * ((a.familyTokens || 0) - (b2.familyTokens || 0));
@@ -26178,6 +26214,11 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const tbody = el("scopeTable")?.querySelector("tbody");
     if (!tbody) return;
     const list = getFilteredAndSortedSessions();
+    const killedTotal = lastSessions.reduce((acc, s) => {
+      const childKilled = (s.members || []).filter((m) => m.killed).length;
+      return acc + (s.killed ? 1 : 0) + childKilled;
+    }, 0);
+    updateHideKilledBtn(killedTotal);
     const qRaw = scopeSearch.trim();
     const qLower = qRaw.toLowerCase();
     const showAddCustom = ID_RE.test(qRaw) && !lastSessions.some((s) => s.id.toLowerCase() === qLower);
@@ -26221,6 +26262,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       const isParentIndet = isParentSelected && hasExcluded && includedChildren.length > 0;
       const isCur = activeRootSessionId && s.id === activeRootSessionId;
       const matchingChildren = visMembers.filter((m) => {
+        if (hideKilled && m.killed) return false;
         if (scopeRoleFilter !== "all" && m.roleType !== scopeRoleFilter) return false;
         if (qLower && !(s.id.toLowerCase().includes(qLower) || (s.title || "").toLowerCase().includes(qLower))) {
           return memberMatchesSearch(m, qLower);
@@ -26229,7 +26271,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       });
       const isExpanded = scopeViewMode === "tree" && (expandedSessionIds.has(s.id) || (qLower || scopeRoleFilter !== "all") && matchingChildren.length > 0);
       const tr = document.createElement("tr");
-      tr.className = "clickable tree-row-parent" + (isParentSelected ? " row-in-scope" : "");
+      tr.className = "clickable tree-row-parent" + (isParentSelected ? " row-in-scope" : "") + (s.killed ? " row-killed" : "");
       const chevronHtml = scopeViewMode === "tree" && visMembers.length > 0 ? `<button type="button" class="tree-toggle-btn" aria-label="Expand">${isExpanded ? "&#9662;" : "&#9656;"}</button>` : scopeViewMode === "tree" ? `<span class="tree-spacer"></span>` : "";
       const timeVal = scopeSortBy === "created" ? s.createdTs : s.lastCallTs || s.updatedTs;
       tr.innerHTML = `
@@ -26243,7 +26285,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
           <button type="button" class="mini-btn scope-only-btn">${esc2(t("onlyThis"))}</button>
         </div>
       </td>
-      <td data-col="status">${formatStatusCell(s.status, false, s.inFlightCall)}</td>
+      <td data-col="status">${formatStatusCell(s.status, Boolean(s.killed), s.inFlightCall)}</td>
       <td data-col="models">${formatModelHistoryBadges(s.modelBreakdown)}</td>
       <td data-col="calls" class="num">${s.calls || 0}${s.inFlight ? ` <span style="color:var(--tud-accent)">(+${s.inFlight})</span>` : ""}</td>
       <td data-col="input" class="num">${fmtNum(s.inputTokens || 0)}</td>
@@ -26299,6 +26341,8 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       tbody.appendChild(tr);
       if (isExpanded && matchingChildren.length > 0) {
         const sortedKids = [...matchingChildren].sort((a, b2) => {
+          const kd = (a.killed ? 1 : 0) - (b2.killed ? 1 : 0);
+          if (kd !== 0) return kd;
           const order = { coordinator: 0, swarm_worker: 1, subagent: 2 };
           const rd = (order[a.roleType] ?? 9) - (order[b2.roleType] ?? 9);
           return rd !== 0 ? rd : (b2.totalTokens || 0) - (a.totalTokens || 0);
@@ -26307,7 +26351,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
           const isChildChecked = isParentSelected && !excludedMemberIds.has(m.id);
           const isMemberExp = expandedMemberIds.has(m.id);
           const mTr = document.createElement("tr");
-          mTr.className = "clickable tree-row-child" + (isChildChecked ? " row-in-scope" : "");
+          mTr.className = "clickable tree-row-child" + (isChildChecked ? " row-in-scope" : "") + (m.killed ? " row-killed" : "");
           mTr.innerHTML = `
           <td data-col="cb" style="text-align:center;"><input type="checkbox" class="scope-cb child-cb" /></td>
           <td data-col="name" class="text-cell">
@@ -26913,6 +26957,14 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   el("scopeJumpPill").addEventListener("click", () => {
     el("scopeTableCard").scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  el("btnHideKilled").addEventListener("click", async () => {
+    hideKilled = !hideKilled;
+    renderScopeTable();
+    try {
+      await callServer("save_prefs", { hideKilled });
+    } catch {
+    }
+  });
   el("btnAutoAddNew").addEventListener("click", async () => {
     autoAddNew = !autoAddNew;
     if (autoAddNew) {
@@ -27164,6 +27216,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       if (prefs?.theme && ["auto", "dark", "light"].includes(prefs.theme)) themePref = prefs.theme;
       if (prefs?.scopeView && ["tree", "plain"].includes(prefs.scopeView)) scopeViewMode = prefs.scopeView;
       if (typeof prefs?.autoAddNew === "boolean") autoAddNew = prefs.autoAddNew;
+      if (typeof prefs?.hideKilled === "boolean") hideKilled = prefs.hideKilled;
       if (Array.isArray(prefs?.scopeHiddenCols)) {
         const validKeys = new Set(SCOPE_TOGGLEABLE_COLS.map((c) => c.key));
         scopeHiddenCols = new Set(prefs.scopeHiddenCols.filter((k2) => validKeys.has(k2)));

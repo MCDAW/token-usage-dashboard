@@ -622,6 +622,8 @@
     tr.clickable { cursor: pointer; }
     tr.clickable:hover { background: var(--tud-hover-bg); }
     tr.row-in-scope { background: var(--tud-selected-bg); }
+    tr.row-killed { opacity: 0.66; }
+    tr.row-killed:hover { opacity: 1; }
     tr.tree-row-child { background: var(--tud-surface-child); }
     tr.tree-row-child.row-in-scope { background: var(--tud-selected-bg); }
     tr.tree-row-child:hover { background: var(--tud-hover-bg); }
@@ -640,6 +642,24 @@
     .num { text-align: right; }
 
     /* 1-Click Filter / Sort Pills */
+    .pill-toggle-btn {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--tud-border);
+      background: var(--tud-surface);
+      color: var(--tud-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+    .pill-toggle-btn:hover { color: var(--tud-text); }
+    .pill-toggle-btn.active {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.42);
+      color: var(--tud-red);
+    }
     .scope-toolbar {
       display: flex;
       flex-direction: column;
@@ -1346,6 +1366,7 @@
               <button type="button" class="pill-btn" data-role="swarm_worker" id="pillRoleSwarm"></button>
               <button type="button" class="pill-btn" data-role="subagent" id="pillRoleSub"></button>
             </div>
+            <button type="button" class="pill-toggle-btn" id="btnHideKilled" aria-pressed="false"></button>
           </div>
           <div class="scope-toolbar-cluster">
             <button type="button" id="btnScopePickAll" class="mini-btn"></button>
