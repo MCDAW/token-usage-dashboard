@@ -2004,8 +2004,8 @@
     return "unknown";
   }
   function parsedType(data) {
-    const t2 = typeof data;
-    switch (t2) {
+    const t = typeof data;
+    switch (t) {
       case "number": {
         return Number.isNaN(data) ? "nan" : "number";
       }
@@ -2022,7 +2022,7 @@
         }
       }
     }
-    return t2;
+    return t;
   }
   function issue(...args) {
     const [iss, input2, inst] = args;
@@ -2039,7 +2039,7 @@
   function cleanEnum(obj) {
     return Object.entries(obj).filter(([k2, _2]) => {
       return Number.isNaN(Number.parseInt(k2, 10));
-    }).map((el2) => el2[1]);
+    }).map((el) => el[1]);
   }
   function base64ToUint8Array(base643) {
     const binaryString = atob(base643);
@@ -2218,8 +2218,8 @@
         }
       });
       getParsedType = (data) => {
-        const t2 = typeof data;
-        switch (t2) {
+        const t = typeof data;
+        switch (t) {
           case "undefined":
             return "undefined";
           case "string":
@@ -2258,7 +2258,7 @@
             }
             return "object";
           default:
-            throw new Error(`Unknown data type: ${t2}`);
+            throw new Error(`Unknown data type: ${t}`);
         }
       };
       propertyKeyTypes = /* @__PURE__ */ new Set(["string", "number", "symbol"]);
@@ -2474,23 +2474,23 @@
             let curr = fieldErrors;
             let i2 = 0;
             while (i2 < fullpath.length) {
-              const el2 = fullpath[i2];
+              const el = fullpath[i2];
               const terminal = i2 === fullpath.length - 1;
-              if (el2 === "_errors") {
+              if (el === "_errors") {
                 if (terminal)
                   curr._errors.push(mapper(issue2));
                 i2++;
                 continue;
               }
-              if (!Object.prototype.hasOwnProperty.call(curr, el2)) {
-                Object.defineProperty(curr, el2, {
+              if (!Object.prototype.hasOwnProperty.call(curr, el)) {
+                Object.defineProperty(curr, el, {
                   value: { _errors: [] },
                   enumerable: true,
                   writable: true,
                   configurable: true
                 });
               }
-              const node2 = curr[el2];
+              const node2 = curr[el];
               if (terminal) {
                 node2._errors.push(mapper(issue2));
               }
@@ -2524,23 +2524,23 @@
           let curr = result;
           let i2 = 0;
           while (i2 < fullpath.length) {
-            const el2 = fullpath[i2];
+            const el = fullpath[i2];
             const terminal = i2 === fullpath.length - 1;
-            if (typeof el2 === "string") {
+            if (typeof el === "string") {
               curr.properties ?? (curr.properties = {});
-              if (!Object.prototype.hasOwnProperty.call(curr.properties, el2)) {
-                Object.defineProperty(curr.properties, el2, {
+              if (!Object.prototype.hasOwnProperty.call(curr.properties, el)) {
+                Object.defineProperty(curr.properties, el, {
                   value: { errors: [] },
                   enumerable: true,
                   writable: true,
                   configurable: true
                 });
               }
-              curr = curr.properties[el2];
+              curr = curr.properties[el];
             } else {
               curr.items ?? (curr.items = []);
-              (_a3 = curr.items)[el2] ?? (_a3[el2] = { errors: [] });
-              curr = curr.items[el2];
+              (_a3 = curr.items)[el] ?? (_a3[el] = { errors: [] });
+              curr = curr.items[el];
             }
             if (terminal) {
               curr.errors.push(mapper(issue2));
@@ -3753,7 +3753,7 @@ ${content.join("\n")}
     const unrecognized = [];
     const keySet = def.keySet;
     const _catchall = def.catchall._zod;
-    const t2 = _catchall.def.type;
+    const t = _catchall.def.type;
     const optin = _catchall.optin;
     const optout = _catchall.optout;
     let seen = 0;
@@ -3766,11 +3766,11 @@ ${content.join("\n")}
       if (keySet.has(key))
         continue;
       if (key === "__proto__") {
-        if (t2 === "never")
+        if (t === "never")
           unrecognized.push(key);
         continue;
       }
-      if (t2 === "never") {
+      if (t === "never") {
         unrecognized.push(key);
         continue;
       }
@@ -4903,10 +4903,10 @@ ${content.join("\n")}
             }
             if (key === "__proto__")
               continue;
-            const el2 = shape[key];
-            const optin = el2._zod.optin;
-            const optout = el2._zod.optout;
-            const r = el2._zod.run({ value: input2[key], issues: [] }, ctx);
+            const el = shape[key];
+            const optin = el._zod.optin;
+            const optout = el._zod.optout;
+            const r = el._zod.run({ value: input2[key], issues: [] }, ctx);
             if (r instanceof Promise) {
               proms.push(r.then((r2) => handlePropertyResult(r2, payload, key, input2, optin, optout)));
             } else {
@@ -5262,14 +5262,14 @@ ${content.join("\n")}
             let i2 = items.length - 1;
             const rest = input2.slice(items.length);
             let seen = payload.issues.length;
-            for (const el2 of rest) {
+            for (const el of rest) {
               if (abortEarly && payload.issues.length !== seen) {
                 if (aborted(payload, seen))
                   break;
                 seen = payload.issues.length;
               }
               i2++;
-              const result = def.rest._zod.run({ value: el2, issues: [] }, ctx);
+              const result = def.rest._zod.run({ value: el, issues: [] }, ctx);
               if (result instanceof Promise) {
                 proms.push(result.then((r) => handleTupleResult(r, payload, i2)));
               } else {
@@ -6018,8 +6018,8 @@ ${content.join("\n")}
         check2(def.element);
         break;
       case "tuple":
-        for (const el2 of def.items)
-          check2(el2);
+        for (const el of def.items)
+          check2(el);
         check2(def.rest);
         break;
       case "record":
@@ -6031,8 +6031,8 @@ ${content.join("\n")}
         check2(def.valueType);
         break;
       case "union":
-        for (const el2 of def.options)
-          check2(el2);
+        for (const el of def.options)
+          check2(el);
         break;
       case "intersection":
         check2(def.left);
@@ -6098,8 +6098,8 @@ ${content.join("\n")}
           if (value._zod)
             check2(value);
           else if (Array.isArray(value))
-            for (const el2 of value)
-              check2(el2);
+            for (const el of value)
+              check2(el);
         }
       }
     }
@@ -8718,16 +8718,16 @@ ${content.join("\n")}
           number: { unit: "", shortLabel: "\u05E7\u05D8\u05DF", longLabel: "\u05D2\u05D3\u05D5\u05DC" }
           // no unit
         };
-        const typeEntry = (t2) => t2 ? TypeNames[t2] : void 0;
-        const typeLabel = (t2) => {
-          const e = typeEntry(t2);
+        const typeEntry = (t) => t ? TypeNames[t] : void 0;
+        const typeLabel = (t) => {
+          const e = typeEntry(t);
           if (e)
             return e.label;
-          return t2 ?? TypeNames.unknown.label;
+          return t ?? TypeNames.unknown.label;
         };
-        const withDefinite = (t2) => `\u05D4${typeLabel(t2)}`;
-        const verbFor = (t2) => {
-          const e = typeEntry(t2);
+        const withDefinite = (t) => `\u05D4${typeLabel(t)}`;
+        const verbFor = (t) => {
+          const e = typeEntry(t);
           const gender = e?.gender ?? "m";
           return gender === "f" ? "\u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05D9\u05D5\u05EA" : "\u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA";
         };
@@ -17598,7 +17598,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         json2 = { ...json2, [keyword]: mapped };
     }
     const types = Array.isArray(json2.type) ? json2.type : [json2.type];
-    const numericType = !types.includes("string") && types.some((t2) => t2 === "number" || t2 === "integer");
+    const numericType = !types.includes("string") && types.some((t) => t === "number" || t === "integer");
     const values = json2.enum ?? (json2.const !== void 0 ? [json2.const] : void 0);
     if (!numericType && !values?.some((v2) => typeof v2 === "number"))
       return json2;
@@ -20993,8 +20993,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     const type = schema.type;
     if (Array.isArray(type)) {
-      const typeSchemas = type.map((t2) => {
-        const typeSchema = { ...schema, type: t2 };
+      const typeSchemas = type.map((t) => {
+        const typeSchema = { ...schema, type: t };
         return convertBaseSchema(typeSchema, ctx);
       });
       if (typeSchemas.length === 0) {
@@ -25171,7 +25171,382 @@ container holding the app. Specify either width or maxWidth, and either height o
     }
   };
 
-  // src/app-client.js
+  // src/types.ts
+  var VALID_LANGS = /* @__PURE__ */ new Set(["auto", "zh", "en"]);
+  var VALID_THEMES = /* @__PURE__ */ new Set(["auto", "dark", "light"]);
+  var VALID_SCOPE_VIEWS = /* @__PURE__ */ new Set(["tree", "plain"]);
+  var VALID_SCOPE_COLS = /* @__PURE__ */ new Set([
+    "status",
+    "models",
+    "calls",
+    "input",
+    "cache",
+    "output",
+    "total",
+    "context",
+    "llmTime",
+    "avgTtft",
+    "speed",
+    "time"
+  ]);
+  var DEFAULT_HIDDEN_SCOPE_COLS = [
+    "input",
+    "output",
+    "avgTtft"
+  ];
+  var ID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
+
+  // src/client/format.ts
+  var MODEL_PALETTE = [
+    "#38bdf8",
+    "#f59e0b",
+    "#c084fc",
+    "#34d399",
+    "#fb7185",
+    "#a78bfa",
+    "#2dd4bf",
+    "#facc15"
+  ];
+  function modelColor(m) {
+    if (!m) return "#94a3b8";
+    const s = String(m).toLowerCase();
+    if (s.includes("opus")) return "#f59e0b";
+    if (s.includes("xhigh") || s.includes("ultra")) return "#c084fc";
+    if (s.includes("high") || s.includes("pro") || s.includes("sonnet")) return "#22d3ee";
+    if (s.includes("flash") || s.includes("lite") || s.includes("haiku")) return "#34d399";
+    let hash2 = 0;
+    for (let i2 = 0; i2 < s.length; i2++) hash2 = hash2 * 31 + s.charCodeAt(i2) | 0;
+    return MODEL_PALETTE[Math.abs(hash2) % MODEL_PALETTE.length] ?? "#94a3b8";
+  }
+  function modelBadgeClass(m) {
+    if (!m) return "badge-other";
+    const s = String(m).toLowerCase();
+    if (s.includes("opus")) return "badge-opus";
+    if (s.includes("xhigh") || s.includes("ultra")) return "badge-xhigh";
+    if (s.includes("high") || s.includes("pro") || s.includes("sonnet")) return "badge-high";
+    if (s.includes("flash") || s.includes("lite") || s.includes("haiku")) return "badge-hydro";
+    return "badge-other";
+  }
+  function fmtNum(n) {
+    if (n == null || Number.isNaN(n)) return "-";
+    return Math.round(n).toLocaleString("en-US");
+  }
+  function fmtCompact(n) {
+    if (n == null || Number.isNaN(n)) return "-";
+    if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
+    if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
+    return String(Math.round(n));
+  }
+  function fmtDur(sec) {
+    if (sec == null || Number.isNaN(sec)) return "-";
+    if (sec < 60) return `${sec.toFixed(1)}s`;
+    const m = Math.floor(sec / 60);
+    const s = Math.round(sec % 60);
+    return `${m}m ${String(s).padStart(2, "0")}s`;
+  }
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+  function fmtTime(sec, lang) {
+    if (!sec) return "-";
+    const locale = lang === "zh" ? "zh-CN" : "en-US";
+    return new Date(sec * 1e3).toLocaleTimeString(locale, { hour12: false });
+  }
+  function fmtShortDateTime(sec) {
+    if (!sec) return "-";
+    const d2 = new Date(sec * 1e3);
+    return `${pad2(d2.getMonth() + 1)}-${pad2(d2.getDate())} ${pad2(d2.getHours())}:${pad2(d2.getMinutes())}`;
+  }
+  function esc2(str) {
+    return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function chooseBucketSec(spanSec) {
+    if (spanSec <= 600) return 15;
+    if (spanSec <= 1800) return 30;
+    if (spanSec <= 7200) return 60;
+    if (spanSec <= 28800) return 300;
+    if (spanSec <= 86400) return 900;
+    if (spanSec <= 259200) return 3600;
+    return 21600;
+  }
+  function fmtBucketLabel(sec) {
+    if (sec < 60) return `${sec}s`;
+    if (sec < 3600) return `${sec / 60}m`;
+    return `${sec / 3600}h`;
+  }
+  function isMultiDaySpan(startSec, endSec) {
+    const d1 = new Date(startSec * 1e3);
+    const d2 = new Date(endSec * 1e3);
+    return d1.getFullYear() !== d2.getFullYear() || d1.getMonth() !== d2.getMonth() || d1.getDate() !== d2.getDate();
+  }
+  function fmtAxisTime(sec, spanSec, multiDay) {
+    const d2 = new Date(sec * 1e3);
+    const hhmm = `${pad2(d2.getHours())}:${pad2(d2.getMinutes())}`;
+    if (multiDay) return `${pad2(d2.getMonth() + 1)}-${pad2(d2.getDate())} ${hhmm}`;
+    if (spanSec <= 300) return `${hhmm}:${pad2(d2.getSeconds())}`;
+    return hhmm;
+  }
+  function fmtTooltipTime(sec, multiDay) {
+    if (!sec) return "-";
+    const d2 = new Date(sec * 1e3);
+    const tStr = `${pad2(d2.getHours())}:${pad2(d2.getMinutes())}:${pad2(d2.getSeconds())}`;
+    return multiDay ? `${pad2(d2.getMonth() + 1)}-${pad2(d2.getDate())} ${tStr}` : tStr;
+  }
+  function tsToLocalInputValue(sec) {
+    if (!Number.isFinite(sec)) return "";
+    const d2 = new Date(sec * 1e3);
+    return `${d2.getFullYear()}-${pad2(d2.getMonth() + 1)}-${pad2(d2.getDate())}T${pad2(d2.getHours())}:${pad2(d2.getMinutes())}:${pad2(d2.getSeconds())}`;
+  }
+  function localInputValueToTs(val) {
+    if (!val) return NaN;
+    const ms = Date.parse(val);
+    return Number.isFinite(ms) ? ms / 1e3 : NaN;
+  }
+  function getLocalTodayStartSec() {
+    const now = /* @__PURE__ */ new Date();
+    const midnight = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      0,
+      0,
+      0,
+      0
+    );
+    return Math.floor(midnight.getTime() / 1e3);
+  }
+
+  // src/client/charts.ts
+  function attachChartInteractions(svg, W2, pad, viewStart, viewEnd, ch, cb) {
+    if (!svg) return;
+    const cw = W2 - pad.left - pad.right;
+    const span = Math.max(1, viewEnd - viewStart);
+    const clientXToSvgX = (clientX) => {
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return pad.left;
+      const rawX = (clientX - rect.left) / rect.width * W2;
+      return Math.max(pad.left, Math.min(W2 - pad.right, rawX));
+    };
+    const svgXToTs = (x) => viewStart + (x - pad.left) / cw * span;
+    svg.addEventListener("dblclick", (e) => {
+      e.preventDefault();
+      cb.hideTip();
+      cb.onResetToday();
+    });
+    svg.addEventListener(
+      "wheel",
+      (e) => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        cb.hideTip();
+        const anchorX = clientXToSvgX(e.clientX);
+        const anchorTs = svgXToTs(anchorX);
+        cb.onZoom(e.deltaY < 0 ? 0.7 : 1.4, anchorTs);
+      },
+      { passive: false }
+    );
+    svg.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const rawX = (e.clientX - rect.left) / rect.width * W2;
+      if (rawX < pad.left || rawX > W2 - pad.right) return;
+      const startX = rawX;
+      let curX = startX;
+      const ns = "http://www.w3.org/2000/svg";
+      const brushRect = document.createElementNS(ns, "rect");
+      brushRect.setAttribute("class", "brush-rect");
+      brushRect.setAttribute("y", String(pad.top));
+      brushRect.setAttribute("height", String(ch));
+      brushRect.setAttribute("x", String(startX));
+      brushRect.setAttribute("width", "0");
+      const brushLabel = document.createElementNS(ns, "text");
+      brushLabel.setAttribute("class", "brush-label");
+      brushLabel.setAttribute("y", String(pad.top + 12));
+      brushLabel.setAttribute("text-anchor", "middle");
+      svg.appendChild(brushRect);
+      svg.appendChild(brushLabel);
+      const multi = isMultiDaySpan(viewStart, viewEnd);
+      const onMove = (ev) => {
+        curX = clientXToSvgX(ev.clientX);
+        const x1 = Math.min(startX, curX);
+        const x2 = Math.max(startX, curX);
+        brushRect.setAttribute("x", x1.toFixed(1));
+        brushRect.setAttribute("width", Math.max(1, x2 - x1).toFixed(1));
+        if (x2 - x1 >= 6) {
+          const t1 = svgXToTs(x1);
+          const t2 = svgXToTs(x2);
+          brushLabel.setAttribute("x", ((x1 + x2) / 2).toFixed(1));
+          brushLabel.textContent = `${fmtAxisTime(t1, t2 - t1, multi)} ~ ${fmtAxisTime(t2, t2 - t1, multi)}`;
+        } else {
+          brushLabel.textContent = "";
+        }
+      };
+      const onUp = (ev) => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        brushRect.remove();
+        brushLabel.remove();
+        curX = clientXToSvgX(ev.clientX);
+        const x1 = Math.min(startX, curX);
+        const x2 = Math.max(startX, curX);
+        if (x2 - x1 >= 6) {
+          cb.onBrushRange(svgXToTs(x1), svgXToTs(x2));
+        }
+      };
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    });
+  }
+  function renderTimelineChart(box, legendBox, metric, data, cb) {
+    const tr = cb.pack();
+    const allPts = data.callSeries || [];
+    const eff = cb.getEffectiveRange(data);
+    const models = data.byModel.map((m) => m.model);
+    legendBox.innerHTML = models.map(
+      (m) => `<span class="legend-item"><span class="legend-swatch" style="background:${modelColor(m)}"></span>${esc2(m)}</span>`
+    ).join("");
+    if (!eff || allPts.length === 0) {
+      box.innerHTML = `<div style="color:var(--tud-muted);padding:34px 12px;text-align:center;">${esc2(tr.noTimelineData)}</div>`;
+      return;
+    }
+    const viewStart = eff.start;
+    const viewEnd = eff.end;
+    const span = Math.max(1, viewEnd - viewStart);
+    const useServerBuckets = Array.isArray(data.timelineBuckets) && data.timelineBuckets.length > 0 && (!data.appliedRange || Math.abs(viewStart - data.appliedRange.startTs) < 5 && Math.abs(viewEnd - data.appliedRange.endTs) < 5);
+    const bucketSec = useServerBuckets ? data.timelineBucketSec || chooseBucketSec(span) : chooseBucketSec(span);
+    const multi = isMultiDaySpan(viewStart, viewEnd);
+    const pts = allPts.filter((p2) => p2.ts >= viewStart && p2.ts <= viewEnd);
+    const W2 = 620;
+    const H2 = 175;
+    const pad = { top: 10, right: 12, bottom: 24, left: 48 };
+    const cw = W2 - pad.left - pad.right;
+    const ch = H2 - pad.top - pad.bottom;
+    if (!useServerBuckets && pts.length === 0) {
+      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}"><text x="${W2 / 2}" y="${H2 / 2}" text-anchor="middle" fill="var(--tud-muted)" font-size="11.5">${esc2(tr.noTimelineData)}</text></svg>`;
+      attachChartInteractions(box.querySelector("svg"), W2, pad, viewStart, viewEnd, ch, cb);
+      return;
+    }
+    let buckets = [];
+    if (useServerBuckets) {
+      const valIdx = metric === "outputTokens" ? 2 : metric === "nonCachedTokens" ? 1 : 0;
+      buckets = data.timelineBuckets.map((b2) => {
+        const byModel = {};
+        for (const [m, arr] of Object.entries(b2.byModel || {})) {
+          byModel[m] = Array.isArray(arr) ? arr[valIdx] ?? 0 : 0;
+        }
+        return { ts: b2.ts, byModel };
+      });
+    } else {
+      const bucketMap = /* @__PURE__ */ new Map();
+      for (const p2 of pts) {
+        const bTs = Math.floor(p2.ts / bucketSec) * bucketSec;
+        let slot = bucketMap.get(bTs);
+        if (!slot) {
+          slot = {};
+          bucketMap.set(bTs, slot);
+        }
+        const val = metric === "outputTokens" ? p2.out : metric === "nonCachedTokens" ? p2.input + p2.out : p2.input + p2.cacheRead + p2.out;
+        slot[p2.model] = (slot[p2.model] || 0) + val;
+      }
+      buckets = [...bucketMap.entries()].sort((a, b2) => a[0] - b2[0]).map(([ts, byModel]) => ({ ts, byModel }));
+    }
+    const totals = buckets.map((b2) => models.reduce((acc, m) => acc + (b2.byModel[m] || 0), 0));
+    const maxVal = Math.max(10, ...totals);
+    const barW = Math.max(3, Math.min(26, bucketSec / span * cw - 1.5));
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}" style="overflow:visible;">`;
+    for (let g2 = 0; g2 <= 4; g2++) {
+      const y = pad.top + ch * g2 / 4;
+      const val = maxVal * (1 - g2 / 4);
+      svg += `<line x1="${pad.left}" y1="${y}" x2="${W2 - pad.right}" y2="${y}" stroke="var(--tud-border)" stroke-dasharray="3 3" />`;
+      svg += `<text x="${pad.left - 6}" y="${y + 3.5}" text-anchor="end" fill="var(--tud-muted)" font-size="10" font-family="monospace">${fmtCompact(val)}</text>`;
+    }
+    for (const b2 of buckets) {
+      const bStart = Math.max(viewStart, b2.ts);
+      const bCenter = Math.min(viewEnd, bStart + bucketSec * 0.5);
+      const xCenter = pad.left + (bCenter - viewStart) / span * cw;
+      const x = Math.max(pad.left, Math.min(W2 - pad.right - barW, xCenter - barW / 2));
+      let yCursor = pad.top + ch;
+      const tipRange = `${fmtTooltipTime(b2.ts, multi)} ~ ${fmtTooltipTime(b2.ts + bucketSec, multi)}`;
+      for (const m of models) {
+        const val = b2.byModel[m] || 0;
+        if (val <= 0) continue;
+        const bh = val / maxVal * ch;
+        yCursor -= bh;
+        svg += `<rect class="tbar" x="${x.toFixed(1)}" y="${yCursor.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1.5, bh).toFixed(1)}" fill="${modelColor(m)}" rx="1.5" data-tip="${esc2(tipRange)} | ${esc2(m)}: ${fmtNum(val)}"></rect>`;
+      }
+    }
+    for (let i2 = 0; i2 <= 4; i2++) {
+      const ts = viewStart + span * i2 / 4;
+      const x = pad.left + cw * i2 / 4;
+      svg += `<text x="${x.toFixed(1)}" y="${H2 - 5}" text-anchor="middle" fill="var(--tud-muted)" font-size="10" font-family="monospace">${esc2(fmtAxisTime(ts, span, multi))}</text>`;
+    }
+    svg += `</svg>`;
+    box.innerHTML = svg;
+    box.querySelectorAll(".tbar").forEach((node2) => {
+      node2.addEventListener(
+        "mousemove",
+        (e) => cb.showTip(e, node2.getAttribute("data-tip") || "")
+      );
+      node2.addEventListener("mouseleave", cb.hideTip);
+    });
+    attachChartInteractions(box.querySelector("svg"), W2, pad, viewStart, viewEnd, ch, cb);
+  }
+  function renderLatencyChart(box, data, cb) {
+    const tr = cb.pack();
+    const allPts = data.callSeries || [];
+    const eff = cb.getEffectiveRange(data);
+    if (!eff || allPts.length === 0) {
+      box.innerHTML = `<div style="color:var(--tud-muted);padding:34px 12px;text-align:center;">${esc2(tr.noLatencyData)}</div>`;
+      return;
+    }
+    const viewStart = eff.start;
+    const viewEnd = eff.end;
+    const span = Math.max(1, viewEnd - viewStart);
+    const multi = isMultiDaySpan(viewStart, viewEnd);
+    const pts = allPts.filter((p2) => p2.ts >= viewStart && p2.ts <= viewEnd);
+    const W2 = 620;
+    const H2 = 175;
+    const pad = { top: 10, right: 12, bottom: 24, left: 40 };
+    const cw = W2 - pad.left - pad.right;
+    const ch = H2 - pad.top - pad.bottom;
+    if (pts.length === 0) {
+      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}"><text x="${W2 / 2}" y="${H2 / 2}" text-anchor="middle" fill="var(--tud-muted)" font-size="11.5">${esc2(tr.noLatencyData)}</text></svg>`;
+      attachChartInteractions(box.querySelector("svg"), W2, pad, viewStart, viewEnd, ch, cb);
+      return;
+    }
+    const maxDur = Math.max(10, ...pts.map((p2) => p2.dur));
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}">`;
+    for (let g2 = 0; g2 <= 4; g2++) {
+      const y = pad.top + ch * g2 / 4;
+      const val = maxDur * (1 - g2 / 4);
+      svg += `<line x1="${pad.left}" y1="${y}" x2="${W2 - pad.right}" y2="${y}" stroke="var(--tud-border)" stroke-dasharray="3 3" />`;
+      svg += `<text x="${pad.left - 6}" y="${y + 3.5}" text-anchor="end" fill="var(--tud-muted)" font-size="10" font-family="monospace">${val.toFixed(0)}s</text>`;
+    }
+    for (const p2 of pts) {
+      const x = pad.left + (p2.ts - viewStart) / span * cw;
+      const y = pad.top + ch - p2.dur / maxDur * ch;
+      const tip = tr.tipDot(p2, fmtTooltipTime(p2.ts, multi), data.isMulti);
+      svg += `<circle class="cdot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${modelColor(p2.model)}" fill-opacity="0.84" stroke="var(--tud-bg)" stroke-width="0.7" data-tip="${esc2(tip)}"></circle>`;
+    }
+    for (let i2 = 0; i2 <= 4; i2++) {
+      const ts = viewStart + span * i2 / 4;
+      const x = pad.left + cw * i2 / 4;
+      svg += `<text x="${x.toFixed(1)}" y="${H2 - 5}" text-anchor="middle" fill="var(--tud-muted)" font-size="10" font-family="monospace">${esc2(fmtAxisTime(ts, span, multi))}</text>`;
+    }
+    svg += `</svg>`;
+    box.innerHTML = svg;
+    box.querySelectorAll(".cdot").forEach((node2) => {
+      node2.addEventListener(
+        "mousemove",
+        (e) => cb.showTip(e, (node2.getAttribute("data-tip") || "").replace(/\n/g, "<br>"))
+      );
+      node2.addEventListener("mouseleave", cb.hideTip);
+    });
+    attachChartInteractions(box.querySelector("svg"), W2, pad, viewStart, viewEnd, ch, cb);
+  }
+
+  // src/client/i18n.ts
   var I18N = {
     zh: {
       pageTitle: "Token \u7528\u91CF\u76D1\u63A7\u770B\u677F",
@@ -25462,18 +25837,16 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       connectErr: (m) => `Failed to fetch telemetry: ${m}`
     }
   };
-  var MODEL_PALETTE = [
-    "#38bdf8",
-    "#f59e0b",
-    "#c084fc",
-    "#34d399",
-    "#fb7185",
-    "#a78bfa",
-    "#2dd4bf",
-    "#facc15"
-  ];
-  var ID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
-  var el = (id) => document.getElementById(id);
+
+  // src/client/app.ts
+  function byId(id) {
+    const node2 = document.getElementById(id);
+    if (!node2) throw new Error(`Missing DOM element #${id}`);
+    return node2;
+  }
+  function byIdOpt(id) {
+    return document.getElementById(id);
+  }
   var app = new i({ name: "Token Usage Dashboard", version: "2.2.0" }, {});
   var hostTheme = null;
   var hostLocale = null;
@@ -25505,28 +25878,43 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   var scopeSortDir = "desc";
   var timeState = {
     mode: "today",
-    // "today" | "preset" | "custom" | "full"
     presetSec: null,
     start: null,
     end: null,
     customOpen: false
   };
   var MIN_ZOOM_SPAN_SEC = 30;
-  function getLocalTodayStartSec() {
-    const now = /* @__PURE__ */ new Date();
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-    return Math.floor(midnight.getTime() / 1e3);
-  }
-  function getActiveTimeLabel() {
-    if (timeState.mode === "today") return t("todayRange");
-    if (timeState.mode === "preset") {
-      if (timeState.presetSec === 900) return t("last15m");
-      if (timeState.presetSec === 3600) return t("last1h");
-      if (timeState.presetSec === 86400) return t("last24h");
-      if (timeState.presetSec === 604800) return t("last7d");
+  var SCOPE_COLS_STORAGE_KEY = "tud_scope_hidden_cols_v1";
+  var SCOPE_TOGGLEABLE_COLS = [
+    { key: "status", labelKey: "thScopeStatus", width: 110 },
+    { key: "models", labelKey: "thScopeModels", width: 170 },
+    { key: "calls", labelKey: "thScopeCalls", width: 68 },
+    { key: "input", labelKey: "thScopeInput", width: 78 },
+    { key: "cache", labelKey: "thScopeCache", width: 116 },
+    { key: "output", labelKey: "thScopeOutput", width: 96 },
+    { key: "total", labelKey: "thScopeTotal", width: 92 },
+    { key: "context", labelKey: "thScopeContext", width: 94 },
+    { key: "llmTime", labelKey: "thScopeLlmTime", width: 78 },
+    { key: "avgTtft", labelKey: "thScopeAvgTtft", width: 92 },
+    { key: "speed", labelKey: "thScopeSpeed", width: 62 },
+    { key: "time", labelKey: "thScopeTime", width: 96 }
+  ];
+  var scopeHiddenCols = new Set(loadInitialHiddenCols());
+  var scopeColsMenuWired = false;
+  function loadInitialHiddenCols() {
+    try {
+      const raw = localStorage.getItem(SCOPE_COLS_STORAGE_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          return arr.filter(
+            (k2) => typeof k2 === "string" && VALID_SCOPE_COLS.has(k2)
+          );
+        }
+      }
+    } catch {
     }
-    if (timeState.mode === "custom") return t("customRange");
-    return t("allRange");
+    return [...DEFAULT_HIDDEN_SCOPE_COLS];
   }
   function detectSystemLang() {
     const langs = [
@@ -25534,10 +25922,10 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       ...navigator.languages || [],
       navigator.language,
       Intl.DateTimeFormat().resolvedOptions().locale
-    ].filter(Boolean);
+    ].filter((v2) => Boolean(v2));
     for (const l of langs) {
-      if (/^zh\b/i.test(String(l))) return "zh";
-      if (l === hostLocale && /^[a-z]{2}/i.test(String(l))) return "en";
+      if (/^zh\b/i.test(l)) return "zh";
+      if (l === hostLocale && /^[a-z]{2}/i.test(l)) return "en";
     }
     return "en";
   }
@@ -25545,14 +25933,26 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     if (langPref === "zh" || langPref === "en") return langPref;
     return detectSystemLang();
   }
-  function t(key, ...args) {
-    const lang = resolvedLang();
-    const val = I18N[lang][key] ?? I18N.en[key];
-    return typeof val === "function" ? val(...args) : val;
+  function pack() {
+    return I18N[resolvedLang()];
+  }
+  function getActiveTimeLabel() {
+    const tr = pack();
+    if (timeState.mode === "today") return tr.todayRange;
+    if (timeState.mode === "preset") {
+      if (timeState.presetSec === 900) return tr.last15m;
+      if (timeState.presetSec === 3600) return tr.last1h;
+      if (timeState.presetSec === 86400) return tr.last24h;
+      if (timeState.presetSec === 604800) return tr.last7d;
+    }
+    if (timeState.mode === "custom") return tr.customRange;
+    return tr.allRange;
   }
   function detectHostOrSystemTheme() {
     if (hostTheme === "light" || hostTheme === "dark") return hostTheme;
-    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+      return "light";
+    }
     return "dark";
   }
   function syncTheme() {
@@ -25568,11 +25968,15 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   async function callServer(name, args = {}) {
     const res = await app.callServerTool({ name, arguments: args });
     if (res?.isError) {
-      const errText = res?.content?.[0]?.text || `Tool ${name} failed`;
+      const first2 = res.content?.[0];
+      const errText = first2 && "text" in first2 && typeof first2.text === "string" ? first2.text : `Tool ${name} failed`;
       throw new Error(errText);
     }
-    if (res?.structuredContent !== void 0) return res.structuredContent;
-    const txt = res?.content?.[0]?.text;
+    if (res?.structuredContent !== void 0) {
+      return res.structuredContent;
+    }
+    const first = res?.content?.[0];
+    const txt = first && "text" in first && typeof first.text === "string" ? first.text : "";
     if (txt) {
       try {
         return JSON.parse(txt);
@@ -25582,67 +25986,14 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     }
     return {};
   }
-  function modelColor(m) {
-    if (!m) return "#94a3b8";
-    const s = String(m).toLowerCase();
-    if (s.includes("opus")) return "#f59e0b";
-    if (s.includes("xhigh") || s.includes("ultra")) return "#c084fc";
-    if (s.includes("high") || s.includes("pro") || s.includes("sonnet")) return "#22d3ee";
-    if (s.includes("flash") || s.includes("lite") || s.includes("haiku")) return "#34d399";
-    let hash2 = 0;
-    for (let i2 = 0; i2 < s.length; i2++) hash2 = hash2 * 31 + s.charCodeAt(i2) | 0;
-    return MODEL_PALETTE[Math.abs(hash2) % MODEL_PALETTE.length];
-  }
-  function modelBadgeClass(m) {
-    if (!m) return "badge-other";
-    const s = String(m).toLowerCase();
-    if (s.includes("opus")) return "badge-opus";
-    if (s.includes("xhigh") || s.includes("ultra")) return "badge-xhigh";
-    if (s.includes("high") || s.includes("pro") || s.includes("sonnet")) return "badge-high";
-    if (s.includes("flash") || s.includes("lite") || s.includes("haiku")) return "badge-hydro";
-    return "badge-other";
-  }
-  function fmtNum(n) {
-    if (n == null || isNaN(n)) return "-";
-    return Math.round(n).toLocaleString("en-US");
-  }
-  function fmtCompact(n) {
-    if (n == null || isNaN(n)) return "-";
-    if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
-    if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
-    return String(Math.round(n));
-  }
-  function fmtDur(sec) {
-    if (sec == null || isNaN(sec)) return "-";
-    if (sec < 60) return sec.toFixed(1) + "s";
-    const m = Math.floor(sec / 60);
-    const s = Math.round(sec % 60);
-    return `${m}m ${String(s).padStart(2, "0")}s`;
-  }
-  function fmtTime(sec) {
-    if (!sec) return "-";
-    const locale = resolvedLang() === "zh" ? "zh-CN" : "en-US";
-    return new Date(sec * 1e3).toLocaleTimeString(locale, { hour12: false });
-  }
-  function pad2(n) {
-    return String(n).padStart(2, "0");
-  }
-  function fmtShortDateTime(sec) {
-    if (!sec) return "-";
-    const d2 = new Date(sec * 1e3);
-    return `${pad2(d2.getMonth() + 1)}-${pad2(d2.getDate())} ${pad2(d2.getHours())}:${pad2(d2.getMinutes())}`;
-  }
-  function esc2(str) {
-    return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
   function getTimeQueryParams() {
     if (timeState.mode === "today") {
       return { startTs: getLocalTodayStartSec() };
     }
-    if (timeState.mode === "preset" && Number.isFinite(timeState.presetSec) && timeState.presetSec > 0) {
+    if (timeState.mode === "preset" && timeState.presetSec != null && Number.isFinite(timeState.presetSec) && timeState.presetSec > 0) {
       return { windowSec: timeState.presetSec };
     }
-    if (timeState.mode === "custom" && Number.isFinite(timeState.start) && Number.isFinite(timeState.end) && timeState.end > timeState.start) {
+    if (timeState.mode === "custom" && timeState.start != null && timeState.end != null && Number.isFinite(timeState.start) && Number.isFinite(timeState.end) && timeState.end > timeState.start) {
       return { startTs: timeState.start, endTs: timeState.end };
     }
     return {};
@@ -25655,8 +26006,8 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       await fetchAndRender();
       await refreshExpandedMemberCalls();
     };
-    if (immediate) run();
-    else timeRefreshDebounceId = setTimeout(run, 120);
+    if (immediate) void run();
+    else timeRefreshDebounceId = setTimeout(() => void run(), 120);
   }
   function setTodayRange(refresh = true) {
     timeState.mode = "today";
@@ -25711,9 +26062,11 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       return data.fullBounds;
     }
     const pts = data?.callSeries || [];
-    if (pts.length === 0) return null;
-    let minTs = pts[0].ts;
-    let maxTs = pts[pts.length - 1].ts;
+    const first = pts[0];
+    const last = pts[pts.length - 1];
+    if (!first || !last) return null;
+    let minTs = first.ts;
+    let maxTs = last.ts;
     if (maxTs <= minTs) {
       minTs -= 30;
       maxTs += 30;
@@ -25725,10 +26078,10 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     if (timeState.mode === "today") {
       return { start: getLocalTodayStartSec(), end: nowSec };
     }
-    if (timeState.mode === "preset" && Number.isFinite(timeState.presetSec) && timeState.presetSec > 0) {
+    if (timeState.mode === "preset" && timeState.presetSec != null && Number.isFinite(timeState.presetSec) && timeState.presetSec > 0) {
       return { start: nowSec - timeState.presetSec, end: nowSec };
     }
-    if (timeState.mode === "custom" && Number.isFinite(timeState.start) && Number.isFinite(timeState.end) && timeState.end > timeState.start) {
+    if (timeState.mode === "custom" && timeState.start != null && timeState.end != null && Number.isFinite(timeState.start) && Number.isFinite(timeState.end) && timeState.end > timeState.start) {
       return { start: timeState.start, end: timeState.end };
     }
     if (data?.appliedRange && Number.isFinite(data.appliedRange.startTs) && Number.isFinite(data.appliedRange.endTs)) {
@@ -25766,48 +26119,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     }
     setCustomRange(nextStart, nextEnd);
   }
-  function chooseBucketSec(spanSec) {
-    if (spanSec <= 600) return 15;
-    if (spanSec <= 1800) return 30;
-    if (spanSec <= 7200) return 60;
-    if (spanSec <= 28800) return 300;
-    if (spanSec <= 86400) return 900;
-    if (spanSec <= 259200) return 3600;
-    return 21600;
-  }
-  function fmtBucketLabel(sec) {
-    if (sec < 60) return `${sec}s`;
-    if (sec < 3600) return `${sec / 60}m`;
-    return `${sec / 3600}h`;
-  }
-  function isMultiDaySpan(startSec, endSec) {
-    const d1 = new Date(startSec * 1e3);
-    const d2 = new Date(endSec * 1e3);
-    return d1.getFullYear() !== d2.getFullYear() || d1.getMonth() !== d2.getMonth() || d1.getDate() !== d2.getDate();
-  }
-  function fmtAxisTime(sec, spanSec, multiDay) {
-    const d2 = new Date(sec * 1e3);
-    const hhmm = `${pad2(d2.getHours())}:${pad2(d2.getMinutes())}`;
-    if (multiDay) return `${pad2(d2.getMonth() + 1)}-${pad2(d2.getDate())} ${hhmm}`;
-    if (spanSec <= 300) return `${hhmm}:${pad2(d2.getSeconds())}`;
-    return hhmm;
-  }
-  function fmtTooltipTime(sec, multiDay) {
-    if (!sec) return "-";
-    const d2 = new Date(sec * 1e3);
-    const tStr = `${pad2(d2.getHours())}:${pad2(d2.getMinutes())}:${pad2(d2.getSeconds())}`;
-    return multiDay ? `${pad2(d2.getMonth() + 1)}-${pad2(d2.getDate())} ${tStr}` : tStr;
-  }
-  function tsToLocalInputValue(sec) {
-    if (!Number.isFinite(sec)) return "";
-    const d2 = new Date(sec * 1e3);
-    return `${d2.getFullYear()}-${pad2(d2.getMonth() + 1)}-${pad2(d2.getDate())}T${pad2(d2.getHours())}:${pad2(d2.getMinutes())}:${pad2(d2.getSeconds())}`;
-  }
-  function localInputValueToTs(val) {
-    if (!val) return NaN;
-    const ms = Date.parse(val);
-    return Number.isFinite(ms) ? ms / 1e3 : NaN;
-  }
   function updateSegmentedControls() {
     document.querySelectorAll("#themeSegmented .seg-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-theme-val") === themePref);
@@ -25818,7 +26129,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     document.querySelectorAll("#scopeViewToggle .seg-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-view") === scopeViewMode);
     });
-    const autoBtn = el("btnAutoAddNew");
+    const autoBtn = byIdOpt("btnAutoAddNew");
     if (autoBtn) {
       autoBtn.classList.toggle("active", autoAddNew);
       autoBtn.setAttribute("aria-pressed", String(autoAddNew));
@@ -25833,91 +26144,120 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     });
     updateScopeHeaderSortIndicators();
   }
+  function updateScopeHeaderSortIndicators() {
+    const tr = pack();
+    const arrow = (col) => scopeSortBy === col ? scopeSortDir === "asc" ? " \u2191" : " \u2193" : "";
+    byId("thScopeName").textContent = tr.thScopeName + arrow("name");
+    byId("thScopeCalls").textContent = tr.thScopeCalls + arrow("calls");
+    byId("thScopeTotal").textContent = tr.thScopeTotal + arrow("tokens");
+    byId("thScopeContext").textContent = tr.thScopeContext + arrow("context");
+    byId("thScopeLlmTime").textContent = tr.thScopeLlmTime + arrow("llmTime");
+    const timeKey = scopeSortBy === "created" ? "created" : "updated";
+    byId("thScopeTime").textContent = (scopeSortBy === "created" ? tr.sortCreated : tr.thScopeTime) + arrow(timeKey);
+    document.querySelectorAll("#scopeTable th.sort-th").forEach((th) => {
+      const col = th.getAttribute("data-sort");
+      const isSorted = col === scopeSortBy || col === "updated" && scopeSortBy === "created";
+      th.classList.toggle("sorted", isSorted);
+    });
+  }
+  function updateLiveBadgeText() {
+    const tr = pack();
+    const ms = Number(byId("refreshRate").value);
+    const pill = byId("livePill");
+    if (ms > 0) {
+      pill.classList.remove("paused");
+      byId("liveText").textContent = `${tr.live} (${ms / 1e3}s)`;
+    } else {
+      pill.classList.add("paused");
+      byId("liveText").textContent = tr.paused;
+    }
+  }
   function applyStaticTranslations() {
+    const tr = pack();
     const lang = resolvedLang();
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-    document.title = t("pageTitle");
-    const rOpts = el("refreshRate").options;
-    rOpts[0].textContent = t("refresh2s");
-    rOpts[1].textContent = t("refresh5s");
-    rOpts[2].textContent = t("refresh10s");
-    rOpts[3].textContent = t("refreshPause");
-    el("refreshNowBtn").title = t("refreshNowTitle");
-    el("settingsBtn").title = t("settingsTitle");
-    el("scopeJumpLabel").textContent = t("scopeJumpLabel");
-    el("lblThemeSetting").textContent = t("themeSetting");
-    el("btnThemeAuto").textContent = t("themeAuto");
-    el("btnThemeDark").textContent = t("themeDark");
-    el("btnThemeLight").textContent = t("themeLight");
-    el("lblLangSetting").textContent = t("langSetting");
-    el("btnLangAuto").textContent = t("langAuto", detectSystemLang());
-    el("lblScopeSetting").textContent = t("scopeSetting");
-    el("lblIncludeSubagents").textContent = t("includeSubagents");
-    el("lblKpiTotal").textContent = t("kpiTotal");
-    el("lblKpiNonCached").textContent = t("kpiNonCached");
-    el("lblKpiOutput").textContent = t("kpiOutput");
-    el("lblKpiWorkers").textContent = t("kpiWorkers");
-    el("lblKpiBurn").textContent = t("kpiBurn");
-    el("lblTimeRange").textContent = t("timeRangeLabel");
-    el("btnRangeToday").textContent = t("todayRange");
-    el("btnRange15m").textContent = t("last15m");
-    el("btnRange1h").textContent = t("last1h");
-    el("btnRange24h").textContent = t("last24h");
-    el("btnRange7d").textContent = t("last7d");
-    el("btnRangeAll").textContent = t("allRange");
-    el("btnRangeCustom").textContent = t("customRange");
-    el("btnZoomIn").textContent = t("zoomIn");
-    el("btnZoomOut").textContent = t("zoomOut");
-    el("btnZoomReset").textContent = t("resetZoom");
-    el("lblStartTime").textContent = t("startTime");
-    el("lblEndTime").textContent = t("endTime");
-    el("btnApplyRange").textContent = t("applyTime");
-    el("lblTimelineTitle").textContent = t("timelineTitle");
-    el("lblTimelineNote").textContent = t("timelineNote", fmtBucketLabel(60));
-    const mOpts = el("timelineMetric").options;
-    mOpts[0].textContent = t("metricTotal");
-    mOpts[1].textContent = t("metricNonCached");
-    mOpts[2].textContent = t("metricOutput");
-    el("lblLatencyTitle").textContent = t("latencyTitle");
-    el("lblLatencyNote").textContent = t("latencyNote");
-    el("lblModelSectionTitle").textContent = t("modelSectionTitle");
-    el("lblModelSectionNote").textContent = t("modelSectionNote");
-    el("thModel").textContent = t("thModel");
-    el("thModelCalls").textContent = t("thModelCalls");
-    el("thModelWindow").textContent = t("thModelWindow");
-    el("thModelLlmTime").textContent = t("thModelLlmTime");
-    el("thModelInput").textContent = t("thModelInput");
-    el("thModelCache").textContent = t("thModelCache");
-    el("thModelOutput").textContent = t("thModelOutput");
-    el("thModelTotal").textContent = t("thModelTotal");
-    el("thModelLatency").textContent = t("thModelLatency");
-    el("thModelTtft").textContent = t("thModelTtft");
-    el("thModelEffSpeed").textContent = t("thModelEffSpeed");
-    el("thModelStreamSpeed").textContent = t("thModelStreamSpeed");
-    el("lblScopeTableTitle").textContent = t("scopeTableTitle");
-    el("lblScopeTableNote").textContent = t("scopeTableNote");
-    el("lblAutoAddNew").textContent = t("autoAddNew");
-    el("btnViewTree").textContent = t("viewTree");
-    el("btnViewPlain").textContent = t("viewPlain");
-    el("scopeSearchInput").placeholder = t("scopeSearchPlaceholder");
-    el("pillStatusAll").textContent = t("filterAll");
-    el("pillStatusRunning").textContent = t("filterRunning");
-    el("pillStatusSelected").textContent = t("filterSelected");
-    el("pillRoleAll").textContent = t("roleAll");
-    el("pillRoleCoord").textContent = t("roleCoord");
-    el("pillRoleSwarm").textContent = t("roleSwarm");
-    el("pillRoleSub").textContent = t("roleSub");
-    el("btnScopePickAll").textContent = t("pickAll");
-    el("btnScopePickCurrent").textContent = t("pickCurrent");
-    el("btnScopePickClear").textContent = t("pickClear");
-    el("thScopeStatus").textContent = t("thScopeStatus");
-    el("thScopeModels").textContent = t("thScopeModels");
-    el("thScopeInput").textContent = t("thScopeInput");
-    el("thScopeCache").textContent = t("thScopeCache");
-    el("thScopeOutput").textContent = t("thScopeOutput");
-    el("thScopeAvgTtft").textContent = t("thScopeAvgTtft");
-    el("thScopeSpeed").textContent = t("thScopeSpeed");
-    el("emptyBanner").textContent = t("emptySelectionBanner");
+    document.title = tr.pageTitle;
+    const rOpts = byId("refreshRate").options;
+    if (rOpts[0]) rOpts[0].textContent = tr.refresh2s;
+    if (rOpts[1]) rOpts[1].textContent = tr.refresh5s;
+    if (rOpts[2]) rOpts[2].textContent = tr.refresh10s;
+    if (rOpts[3]) rOpts[3].textContent = tr.refreshPause;
+    byId("refreshNowBtn").title = tr.refreshNowTitle;
+    byId("settingsBtn").title = tr.settingsTitle;
+    byId("scopeJumpLabel").textContent = tr.scopeJumpLabel;
+    byId("lblThemeSetting").textContent = tr.themeSetting;
+    byId("btnThemeAuto").textContent = tr.themeAuto;
+    byId("btnThemeDark").textContent = tr.themeDark;
+    byId("btnThemeLight").textContent = tr.themeLight;
+    byId("lblLangSetting").textContent = tr.langSetting;
+    byId("btnLangAuto").textContent = tr.langAuto(detectSystemLang());
+    byId("lblScopeSetting").textContent = tr.scopeSetting;
+    byId("lblIncludeSubagents").textContent = tr.includeSubagents;
+    byId("lblKpiTotal").textContent = tr.kpiTotal;
+    byId("lblKpiNonCached").textContent = tr.kpiNonCached;
+    byId("lblKpiOutput").textContent = tr.kpiOutput;
+    byId("lblKpiWorkers").textContent = tr.kpiWorkers;
+    byId("lblKpiBurn").textContent = tr.kpiBurn;
+    byId("lblTimeRange").textContent = tr.timeRangeLabel;
+    byId("btnRangeToday").textContent = tr.todayRange;
+    byId("btnRange15m").textContent = tr.last15m;
+    byId("btnRange1h").textContent = tr.last1h;
+    byId("btnRange24h").textContent = tr.last24h;
+    byId("btnRange7d").textContent = tr.last7d;
+    byId("btnRangeAll").textContent = tr.allRange;
+    byId("btnRangeCustom").textContent = tr.customRange;
+    byId("btnZoomIn").textContent = tr.zoomIn;
+    byId("btnZoomOut").textContent = tr.zoomOut;
+    byId("btnZoomReset").textContent = tr.resetZoom;
+    byId("lblStartTime").textContent = tr.startTime;
+    byId("lblEndTime").textContent = tr.endTime;
+    byId("btnApplyRange").textContent = tr.applyTime;
+    byId("lblTimelineTitle").textContent = tr.timelineTitle;
+    byId("lblTimelineNote").textContent = tr.timelineNote(fmtBucketLabel(60));
+    const mOpts = byId("timelineMetric").options;
+    if (mOpts[0]) mOpts[0].textContent = tr.metricTotal;
+    if (mOpts[1]) mOpts[1].textContent = tr.metricNonCached;
+    if (mOpts[2]) mOpts[2].textContent = tr.metricOutput;
+    byId("lblLatencyTitle").textContent = tr.latencyTitle;
+    byId("lblLatencyNote").textContent = tr.latencyNote;
+    byId("lblModelSectionTitle").textContent = tr.modelSectionTitle;
+    byId("lblModelSectionNote").textContent = tr.modelSectionNote;
+    byId("thModel").textContent = tr.thModel;
+    byId("thModelCalls").textContent = tr.thModelCalls;
+    byId("thModelWindow").textContent = tr.thModelWindow;
+    byId("thModelLlmTime").textContent = tr.thModelLlmTime;
+    byId("thModelInput").textContent = tr.thModelInput;
+    byId("thModelCache").textContent = tr.thModelCache;
+    byId("thModelOutput").textContent = tr.thModelOutput;
+    byId("thModelTotal").textContent = tr.thModelTotal;
+    byId("thModelLatency").textContent = tr.thModelLatency;
+    byId("thModelTtft").textContent = tr.thModelTtft;
+    byId("thModelEffSpeed").textContent = tr.thModelEffSpeed;
+    byId("thModelStreamSpeed").textContent = tr.thModelStreamSpeed;
+    byId("lblScopeTableTitle").textContent = tr.scopeTableTitle;
+    byId("lblScopeTableNote").textContent = tr.scopeTableNote;
+    byId("lblAutoAddNew").textContent = tr.autoAddNew;
+    byId("btnViewTree").textContent = tr.viewTree;
+    byId("btnViewPlain").textContent = tr.viewPlain;
+    byId("scopeSearchInput").placeholder = tr.scopeSearchPlaceholder;
+    byId("pillStatusAll").textContent = tr.filterAll;
+    byId("pillStatusRunning").textContent = tr.filterRunning;
+    byId("pillStatusSelected").textContent = tr.filterSelected;
+    byId("pillRoleAll").textContent = tr.roleAll;
+    byId("pillRoleCoord").textContent = tr.roleCoord;
+    byId("pillRoleSwarm").textContent = tr.roleSwarm;
+    byId("pillRoleSub").textContent = tr.roleSub;
+    byId("btnScopePickAll").textContent = tr.pickAll;
+    byId("btnScopePickCurrent").textContent = tr.pickCurrent;
+    byId("btnScopePickClear").textContent = tr.pickClear;
+    byId("thScopeStatus").textContent = tr.thScopeStatus;
+    byId("thScopeModels").textContent = tr.thScopeModels;
+    byId("thScopeInput").textContent = tr.thScopeInput;
+    byId("thScopeCache").textContent = tr.thScopeCache;
+    byId("thScopeOutput").textContent = tr.thScopeOutput;
+    byId("thScopeAvgTtft").textContent = tr.thScopeAvgTtft;
+    byId("thScopeSpeed").textContent = tr.thScopeSpeed;
+    byId("emptyBanner").textContent = tr.emptySelectionBanner;
     updateSegmentedControls();
     updateFilterAndSortPills();
     updateLiveBadgeText();
@@ -25926,34 +26266,8 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     renderTimeToolbar(lastData);
     renderScopeColsPopover();
   }
-  function updateScopeHeaderSortIndicators() {
-    const arrow = (col) => scopeSortBy === col ? scopeSortDir === "asc" ? " \u2191" : " \u2193" : "";
-    el("thScopeName").textContent = t("thScopeName") + arrow("name");
-    el("thScopeCalls").textContent = t("thScopeCalls") + arrow("calls");
-    el("thScopeTotal").textContent = t("thScopeTotal") + arrow("tokens");
-    el("thScopeContext").textContent = t("thScopeContext") + arrow("context");
-    el("thScopeLlmTime").textContent = t("thScopeLlmTime") + arrow("llmTime");
-    const timeKey = scopeSortBy === "created" ? "created" : "updated";
-    el("thScopeTime").textContent = (scopeSortBy === "created" ? t("sortCreated") : t("thScopeTime")) + arrow(timeKey);
-    document.querySelectorAll("#scopeTable th.sort-th").forEach((th) => {
-      const col = th.getAttribute("data-sort");
-      const isSorted = col === scopeSortBy || col === "updated" && scopeSortBy === "created";
-      th.classList.toggle("sorted", isSorted);
-    });
-  }
-  function updateLiveBadgeText() {
-    const ms = Number(el("refreshRate").value);
-    const pill = el("livePill");
-    if (ms > 0) {
-      pill.classList.remove("paused");
-      el("liveText").textContent = `${t("live")} (${ms / 1e3}s)`;
-    } else {
-      pill.classList.add("paused");
-      el("liveText").textContent = t("paused");
-    }
-  }
   function getVisibleMembersForSession(session) {
-    const includeSubagents = el("includeSubagents").checked;
+    const includeSubagents = byId("includeSubagents").checked;
     return (session.members || []).filter((m) => includeSubagents || m.roleType !== "subagent");
   }
   function countSelectedMembersForSession(session) {
@@ -25981,19 +26295,20 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     }
   }
   function updateScopeSummaryIndicators() {
+    const tr = pack();
     const activeSel = getActiveSelectedIds().length;
     const totSess = lastSessions.length;
     let selMembers = 0;
     for (const s of lastSessions) {
       if (selectedSessionIds.has(s.id)) selMembers += countSelectedMembersForSession(s);
     }
-    el("scopeJumpCount").textContent = `${activeSel}/${totSess}`;
-    el("scopeSelectionBadge").textContent = t("scopeBadge", activeSel, totSess, selMembers);
-    el("btnScopePickCurrent").style.display = activeRootSessionId ? "inline-block" : "none";
-    el("btnToggleExpandAll").style.display = scopeViewMode === "tree" ? "inline-block" : "none";
-    el("roleFilterPills").style.display = scopeViewMode === "tree" ? "inline-flex" : "none";
+    byId("scopeJumpCount").textContent = `${activeSel}/${totSess}`;
+    byId("scopeSelectionBadge").textContent = tr.scopeBadge(activeSel, totSess, selMembers);
+    byId("btnScopePickCurrent").style.display = activeRootSessionId ? "inline-block" : "none";
+    byId("btnToggleExpandAll").style.display = scopeViewMode === "tree" ? "inline-block" : "none";
+    byId("roleFilterPills").style.display = scopeViewMode === "tree" ? "inline-flex" : "none";
     const hasExpanded = lastSessions.some((s) => expandedSessionIds.has(s.id));
-    el("btnToggleExpandAll").textContent = hasExpanded ? t("collapseAll") : t("expandAll");
+    byId("btnToggleExpandAll").textContent = hasExpanded ? tr.collapseAll : tr.expandAll;
   }
   function memberMatchesSearch(m, q2) {
     if (!q2) return true;
@@ -26009,11 +26324,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     return false;
   }
   function updateHideKilledBtn(killedCount = 0) {
-    const btn = el("btnHideKilled");
+    const btn = byIdOpt("btnHideKilled");
     if (!btn) return;
+    const tr = pack();
     btn.classList.toggle("active", hideKilled);
     btn.setAttribute("aria-pressed", String(hideKilled));
-    btn.textContent = killedCount > 0 ? t("hideKilledCount", killedCount) : t("hideKilled");
+    btn.textContent = killedCount > 0 ? tr.hideKilledCount(killedCount) : tr.hideKilled;
   }
   function getFilteredAndSortedSessions() {
     const q2 = scopeSearch.trim().toLowerCase();
@@ -26032,8 +26348,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       if (kd !== 0) return kd;
       if (scopeSortBy === "name") return dir * (a.title || a.id).localeCompare(b2.title || b2.id);
       if (scopeSortBy === "created") return dir * ((a.createdTs || 0) - (b2.createdTs || 0));
-      if (scopeSortBy === "tokens") return dir * ((a.familyTokens || 0) - (b2.familyTokens || 0));
-      if (scopeSortBy === "context") return dir * ((a.contextTokens || 0) - (b2.contextTokens || 0));
+      if (scopeSortBy === "tokens") {
+        return dir * ((a.familyTokens || 0) - (b2.familyTokens || 0));
+      }
+      if (scopeSortBy === "context") {
+        return dir * ((a.contextTokens || 0) - (b2.contextTokens || 0));
+      }
       if (scopeSortBy === "calls") return dir * ((a.calls || 0) - (b2.calls || 0));
       if (scopeSortBy === "llmTime") return dir * ((a.sumLlmSec || 0) - (b2.sumLlmSec || 0));
       return dir * ((a.updatedTs || 0) - (b2.updatedTs || 0));
@@ -26041,10 +26361,13 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     return list;
   }
   function formatStatusCell(status, killed, inFlightCall) {
-    let badge = `<span class="badge st-idle">${esc2(t("stIdle"))}</span>`;
-    if (killed) badge = `<span class="badge st-killed">${esc2(t("stKilled"))}</span>`;
-    else if (status === "CASCADE_RUN_STATUS_RUNNING") badge = `<span class="badge st-running">${esc2(t("stRunning"))}</span>`;
-    const inf = inFlightCall ? ` <span class="badge st-inflight">${esc2(t("stInFlight", (inFlightCall.elapsedSec || 0).toFixed(0)))}</span>` : "";
+    const tr = pack();
+    let badge = `<span class="badge st-idle">${esc2(tr.stIdle)}</span>`;
+    if (killed) badge = `<span class="badge st-killed">${esc2(tr.stKilled)}</span>`;
+    else if (status === "CASCADE_RUN_STATUS_RUNNING") {
+      badge = `<span class="badge st-running">${esc2(tr.stRunning)}</span>`;
+    }
+    const inf = inFlightCall ? ` <span class="badge st-inflight">${esc2(tr.stInFlight((inFlightCall.elapsedSec || 0).toFixed(0)))}</span>` : "";
     return badge + inf;
   }
   function formatModelHistoryBadges(modelBreakdown) {
@@ -26057,7 +26380,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const prev = memberCallsCache.get(memberId);
     const effectiveShowAll = showAll || Boolean(prev?.showAll);
     if (!prev) {
-      memberCallsCache.set(memberId, { loading: true, totalInWindow: 0, calls: [], showAll: effectiveShowAll });
+      memberCallsCache.set(memberId, {
+        loading: true,
+        totalInWindow: 0,
+        calls: [],
+        showAll: effectiveShowAll
+      });
       renderScopeTable();
     }
     try {
@@ -26074,7 +26402,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
         showAll: effectiveShowAll
       });
     } catch {
-      memberCallsCache.set(memberId, { loading: false, totalInWindow: 0, calls: [], showAll: effectiveShowAll });
+      memberCallsCache.set(memberId, {
+        loading: false,
+        totalInWindow: 0,
+        calls: [],
+        showAll: effectiveShowAll
+      });
     }
     renderScopeTable();
   }
@@ -26093,34 +26426,6 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       await Promise.all(batch.map((x) => fetchMemberCalls(x.memberId, x.rootSessionId)));
     }
   }
-  var SCOPE_COLS_STORAGE_KEY = "tud_scope_hidden_cols_v1";
-  var SCOPE_DEFAULT_HIDDEN_COLS = ["input", "output", "avgTtft"];
-  var SCOPE_TOGGLEABLE_COLS = [
-    { key: "status", labelKey: "thScopeStatus", width: 110 },
-    { key: "models", labelKey: "thScopeModels", width: 170 },
-    { key: "calls", labelKey: "thScopeCalls", width: 68 },
-    { key: "input", labelKey: "thScopeInput", width: 78 },
-    { key: "cache", labelKey: "thScopeCache", width: 116 },
-    { key: "output", labelKey: "thScopeOutput", width: 96 },
-    { key: "total", labelKey: "thScopeTotal", width: 92 },
-    { key: "context", labelKey: "thScopeContext", width: 94 },
-    { key: "llmTime", labelKey: "thScopeLlmTime", width: 78 },
-    { key: "avgTtft", labelKey: "thScopeAvgTtft", width: 92 },
-    { key: "speed", labelKey: "thScopeSpeed", width: 62 },
-    { key: "time", labelKey: "thScopeTime", width: 96 }
-  ];
-  var scopeHiddenCols = (() => {
-    try {
-      const raw = localStorage.getItem(SCOPE_COLS_STORAGE_KEY);
-      if (raw) {
-        const arr = JSON.parse(raw);
-        if (Array.isArray(arr)) return new Set(arr.filter((k2) => typeof k2 === "string"));
-      }
-    } catch {
-    }
-    return new Set(SCOPE_DEFAULT_HIDDEN_COLS);
-  })();
-  var scopeColsMenuWired = false;
   function saveScopeHiddenCols() {
     const arr = [...scopeHiddenCols];
     try {
@@ -26136,7 +26441,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     return 2 + SCOPE_TOGGLEABLE_COLS.filter((c) => !scopeHiddenCols.has(c.key)).length;
   }
   function applyScopeColumnVisibility() {
-    const table = el("scopeTable");
+    const table = byIdOpt("scopeTable");
     if (!table) return;
     let totalWidth = 28 + 270;
     for (const col of SCOPE_TOGGLEABLE_COLS) {
@@ -26145,16 +26450,17 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       if (!hidden) totalWidth += col.width;
     }
     table.style.minWidth = `${Math.max(480, totalWidth)}px`;
-    const btn = el("btnScopeCols");
+    const btn = byIdOpt("btnScopeCols");
     if (btn) {
       const shown = SCOPE_TOGGLEABLE_COLS.length - scopeHiddenCols.size;
-      btn.textContent = `${t("btnCols")} (${shown}/${SCOPE_TOGGLEABLE_COLS.length})`;
+      btn.textContent = `${pack().btnCols} (${shown}/${SCOPE_TOGGLEABLE_COLS.length})`;
     }
   }
   function renderScopeColsPopover() {
-    const pop = el("scopeColsPopover");
-    const btn = el("btnScopeCols");
+    const pop = byIdOpt("scopeColsPopover");
+    const btn = byIdOpt("btnScopeCols");
     if (!pop) return;
+    const tr = pack();
     if (!scopeColsMenuWired && btn) {
       scopeColsMenuWired = true;
       btn.addEventListener("click", (e) => {
@@ -26180,7 +26486,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
         renderScopeTable();
       });
       const span = document.createElement("span");
-      span.textContent = t(col.labelKey);
+      span.textContent = tr[col.labelKey];
       lbl.appendChild(cb);
       lbl.appendChild(span);
       pop.appendChild(lbl);
@@ -26190,9 +26496,9 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const resetBtn = document.createElement("button");
     resetBtn.type = "button";
     resetBtn.className = "mini-btn";
-    resetBtn.textContent = t("colsReset");
+    resetBtn.textContent = tr.colsReset;
     resetBtn.addEventListener("click", () => {
-      scopeHiddenCols = new Set(SCOPE_DEFAULT_HIDDEN_COLS);
+      scopeHiddenCols = new Set(DEFAULT_HIDDEN_SCOPE_COLS);
       saveScopeHiddenCols();
       applyScopeColumnVisibility();
       renderScopeColsPopover();
@@ -26205,14 +26511,16 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const n = Number(tokens) || 0;
     if (n <= 0) return `<span style="color:var(--tud-muted)">-</span>`;
     const cls = n >= 15e4 ? "ctx-red" : n >= 1e5 ? "ctx-yellow" : "ctx-green";
-    const tip = t("ctxTooltip", fmtNum(n), Number(maxTokens) > 0 ? fmtNum(maxTokens) : "");
+    const tip = pack().ctxTooltip(fmtNum(n), Number(maxTokens) > 0 ? fmtNum(maxTokens) : "");
     return `<span class="ctx-pill ${cls}" title="${esc2(tip)}">${fmtNum(n)}</span>`;
   }
   function renderScopeTable() {
     applyScopeColumnVisibility();
     const visColCount = getScopeVisibleColCount();
-    const tbody = el("scopeTable")?.querySelector("tbody");
+    const tbody = byIdOpt("scopeTable")?.querySelector("tbody");
     if (!tbody) return;
+    const trPack = pack();
+    const lang = resolvedLang();
     const list = getFilteredAndSortedSessions();
     const killedTotal = lastSessions.reduce((acc, s) => {
       const childKilled = (s.members || []).filter((m) => m.killed).length;
@@ -26222,11 +26530,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const qRaw = scopeSearch.trim();
     const qLower = qRaw.toLowerCase();
     const showAddCustom = ID_RE.test(qRaw) && !lastSessions.some((s) => s.id.toLowerCase() === qLower);
-    el("btnAddCustomId").style.display = showAddCustom ? "inline-block" : "none";
-    if (showAddCustom) el("btnAddCustomId").textContent = t("addCustomId", qRaw);
+    const addBtn = byId("btnAddCustomId");
+    addBtn.style.display = showAddCustom ? "inline-block" : "none";
+    if (showAddCustom) addBtn.textContent = trPack.addCustomId(qRaw);
     updateScopeSummaryIndicators();
     updateFilterAndSortPills();
-    const masterCb = el("chkScopeMaster");
+    const masterCb = byIdOpt("chkScopeMaster");
     if (masterCb) {
       const visibleSel = list.filter((s) => selectedSessionIds.has(s.id)).length;
       masterCb.checked = list.length > 0 && visibleSel === list.length;
@@ -26237,10 +26546,10 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       tbody.innerHTML = `
       <tr>
         <td colspan="${visColCount}" style="text-align:center;color:var(--tud-muted);padding:18px;">
-          <div>${esc2(t("emptyWindowSessions", getActiveTimeLabel()))}</div>
+          <div>${esc2(trPack.emptyWindowSessions(getActiveTimeLabel()))}</div>
           <div class="empty-actions">
-            <button type="button" class="mini-btn btn-primary" id="btnEmptySwitch7d">${esc2(t("switch7dBtn"))}</button>
-            <button type="button" class="mini-btn" id="btnEmptySwitchAll">${esc2(t("switchAllBtn"))}</button>
+            <button type="button" class="mini-btn btn-primary" id="btnEmptySwitch7d">${esc2(trPack.switch7dBtn)}</button>
+            <button type="button" class="mini-btn" id="btnEmptySwitchAll">${esc2(trPack.switchAllBtn)}</button>
           </div>
         </td>
       </tr>`;
@@ -26249,10 +26558,15 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       return;
     }
     if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="${visColCount}" style="text-align:center;color:var(--tud-muted);padding:16px;">${esc2(t("emptySessionsList"))}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${visColCount}" style="text-align:center;color:var(--tud-muted);padding:16px;">${esc2(trPack.emptySessionsList)}</td></tr>`;
       return;
     }
-    const roles = t("roleLabels");
+    const roles = trPack.roleLabels;
+    const roleOrder = {
+      coordinator: 0,
+      swarm_worker: 1,
+      subagent: 2
+    };
     for (const s of list) {
       const isParentSelected = selectedSessionIds.has(s.id);
       const visMembers = getVisibleMembersForSession(s);
@@ -26260,7 +26574,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       const hasExcluded = isParentSelected && visMembers.length > 0 && includedChildren.length < visMembers.length;
       const isParentChecked = isParentSelected && !hasExcluded;
       const isParentIndet = isParentSelected && hasExcluded && includedChildren.length > 0;
-      const isCur = activeRootSessionId && s.id === activeRootSessionId;
+      const isCur = Boolean(activeRootSessionId && s.id === activeRootSessionId);
       const matchingChildren = visMembers.filter((m) => {
         if (hideKilled && m.killed) return false;
         if (scopeRoleFilter !== "all" && m.roleType !== scopeRoleFilter) return false;
@@ -26279,10 +26593,10 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       <td data-col="name" class="text-cell">
         <div class="scope-name-cell">
           ${chevronHtml}
-          <strong class="scope-row-label" title="${esc2((s.title || s.id) + " (" + s.id + ")")}">${esc2(s.title || s.id.slice(0, 12))}</strong>
-          ${isCur ? `<span class="tag-pill tag-current">${esc2(t("currentBadge"))}</span>` : ""}
+          <strong class="scope-row-label" title="${esc2(`${s.title || s.id} (${s.id})`)}">${esc2(s.title || s.id.slice(0, 12))}</strong>
+          ${isCur ? `<span class="tag-pill tag-current">${esc2(trPack.currentBadge)}</span>` : ""}
           <span class="tag-pill tag-count">${visMembers.length}</span>
-          <button type="button" class="mini-btn scope-only-btn">${esc2(t("onlyThis"))}</button>
+          <button type="button" class="mini-btn scope-only-btn">${esc2(trPack.onlyThis)}</button>
         </div>
       </td>
       <td data-col="status">${formatStatusCell(s.status, Boolean(s.killed), s.inFlightCall)}</td>
@@ -26299,21 +26613,23 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       <td data-col="time" class="num" style="color:var(--tud-muted)">${fmtShortDateTime(timeVal)}</td>
     `;
       const cb = tr.querySelector(".row-cb");
-      cb.checked = isParentChecked;
-      cb.indeterminate = isParentIndet;
-      cb.addEventListener("click", (e) => e.stopPropagation());
-      cb.addEventListener("change", () => {
-        if (isParentSelected && !hasExcluded) {
-          selectedSessionIds.delete(s.id);
-          manuallyDeselectedSessionIds.add(s.id);
-          for (const m of s.members || []) excludedMemberIds.delete(m.id);
-        } else {
-          selectedSessionIds.add(s.id);
-          manuallyDeselectedSessionIds.delete(s.id);
-          for (const m of s.members || []) excludedMemberIds.delete(m.id);
-        }
-        onScopeSelectionChanged(true);
-      });
+      if (cb) {
+        cb.checked = isParentChecked;
+        cb.indeterminate = isParentIndet;
+        cb.addEventListener("click", (e) => e.stopPropagation());
+        cb.addEventListener("change", () => {
+          if (isParentSelected && !hasExcluded) {
+            selectedSessionIds.delete(s.id);
+            manuallyDeselectedSessionIds.add(s.id);
+            for (const m of s.members || []) excludedMemberIds.delete(m.id);
+          } else {
+            selectedSessionIds.add(s.id);
+            manuallyDeselectedSessionIds.delete(s.id);
+            for (const m of s.members || []) excludedMemberIds.delete(m.id);
+          }
+          onScopeSelectionChanged(true);
+        });
+      }
       const toggleExpandSession = () => {
         if (scopeViewMode !== "tree" || visMembers.length === 0) return;
         if (expandedSessionIds.has(s.id)) expandedSessionIds.delete(s.id);
@@ -26324,7 +26640,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
         e.stopPropagation();
         toggleExpandSession();
       });
-      tr.querySelector(".scope-only-btn").addEventListener("click", (e) => {
+      tr.querySelector(".scope-only-btn")?.addEventListener("click", (e) => {
         e.stopPropagation();
         for (const other of lastSessions) {
           if (other.id !== s.id) manuallyDeselectedSessionIds.add(other.id);
@@ -26335,16 +26651,13 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
         expandedSessionIds.add(s.id);
         onScopeSelectionChanged(true);
       });
-      tr.addEventListener("click", () => {
-        toggleExpandSession();
-      });
+      tr.addEventListener("click", toggleExpandSession);
       tbody.appendChild(tr);
       if (isExpanded && matchingChildren.length > 0) {
         const sortedKids = [...matchingChildren].sort((a, b2) => {
           const kd = (a.killed ? 1 : 0) - (b2.killed ? 1 : 0);
           if (kd !== 0) return kd;
-          const order = { coordinator: 0, swarm_worker: 1, subagent: 2 };
-          const rd = (order[a.roleType] ?? 9) - (order[b2.roleType] ?? 9);
+          const rd = (roleOrder[a.roleType] ?? 9) - (roleOrder[b2.roleType] ?? 9);
           return rd !== 0 ? rd : (b2.totalTokens || 0) - (a.totalTokens || 0);
         });
         for (const m of sortedKids) {
@@ -26352,15 +26665,16 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
           const isMemberExp = expandedMemberIds.has(m.id);
           const mTr = document.createElement("tr");
           mTr.className = "clickable tree-row-child" + (isChildChecked ? " row-in-scope" : "") + (m.killed ? " row-killed" : "");
+          const nameTitle = m.agentType && m.agentType !== m.name ? `${m.name} (${m.agentType})` : m.name;
           mTr.innerHTML = `
           <td data-col="cb" style="text-align:center;"><input type="checkbox" class="scope-cb child-cb" /></td>
           <td data-col="name" class="text-cell">
             <div class="scope-name-cell">
               <span class="tree-indent"></span>
               <button type="button" class="tree-toggle-btn mem-toggle-btn" aria-label="Expand calls">${isMemberExp ? "&#9662;" : "&#9656;"}</button>
-              <span class="scope-row-label" title="${esc2(m.agentType && m.agentType !== m.name ? `${m.name} (${m.agentType})` : m.name)}">${esc2(m.name)}</span>
+              <span class="scope-row-label" title="${esc2(nameTitle)}">${esc2(m.name)}</span>
               <span class="tag-pill tag-role">${esc2(roles[m.roleType] || m.roleType)}</span>
-              <button type="button" class="mini-btn scope-only-btn">${esc2(t("onlyThis"))}</button>
+              <button type="button" class="mini-btn scope-only-btn">${esc2(trPack.onlyThis)}</button>
             </div>
           </td>
           <td data-col="status">${formatStatusCell(m.status, m.killed, m.inFlightCall)}</td>
@@ -26374,48 +26688,50 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
           <td data-col="llmTime" class="num">${fmtDur(m.sumLlmSec || 0)}</td>
           <td data-col="avgTtft" class="num">${(m.avgCallSec || 0).toFixed(1)}s / ${(m.avgTtftSec || 0).toFixed(1)}s</td>
           <td data-col="speed" class="num"><strong>${(m.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
-          <td data-col="time" class="num" style="color:var(--tud-muted)">${m.lastCallTs ? fmtTime(m.lastCallTs) : "-"}</td>
+          <td data-col="time" class="num" style="color:var(--tud-muted)">${m.lastCallTs ? fmtTime(m.lastCallTs, lang) : "-"}</td>
         `;
           const childCb = mTr.querySelector(".child-cb");
-          childCb.checked = isChildChecked;
-          childCb.addEventListener("click", (e) => e.stopPropagation());
-          childCb.addEventListener("change", () => {
-            if (childCb.checked) {
-              if (!selectedSessionIds.has(s.id)) {
-                selectedSessionIds.add(s.id);
-                manuallyDeselectedSessionIds.delete(s.id);
-                for (const sib of visMembers) {
-                  if (sib.id !== m.id) excludedMemberIds.add(sib.id);
-                  else excludedMemberIds.delete(sib.id);
+          if (childCb) {
+            childCb.checked = isChildChecked;
+            childCb.addEventListener("click", (e) => e.stopPropagation());
+            childCb.addEventListener("change", () => {
+              if (childCb.checked) {
+                if (!selectedSessionIds.has(s.id)) {
+                  selectedSessionIds.add(s.id);
+                  manuallyDeselectedSessionIds.delete(s.id);
+                  for (const sib of visMembers) {
+                    if (sib.id !== m.id) excludedMemberIds.add(sib.id);
+                    else excludedMemberIds.delete(sib.id);
+                  }
+                } else {
+                  excludedMemberIds.delete(m.id);
                 }
               } else {
-                excludedMemberIds.delete(m.id);
+                excludedMemberIds.add(m.id);
+                const remaining = visMembers.filter((sib) => !excludedMemberIds.has(sib.id));
+                if (remaining.length === 0) {
+                  selectedSessionIds.delete(s.id);
+                  manuallyDeselectedSessionIds.add(s.id);
+                  for (const sib of s.members || []) excludedMemberIds.delete(sib.id);
+                }
               }
-            } else {
-              excludedMemberIds.add(m.id);
-              const remaining = visMembers.filter((sib) => !excludedMemberIds.has(sib.id));
-              if (remaining.length === 0) {
-                selectedSessionIds.delete(s.id);
-                manuallyDeselectedSessionIds.add(s.id);
-                for (const sib of s.members || []) excludedMemberIds.delete(sib.id);
-              }
-            }
-            onScopeSelectionChanged(true);
-          });
+              onScopeSelectionChanged(true);
+            });
+          }
           const toggleMemberCalls = () => {
             if (expandedMemberIds.has(m.id)) {
               expandedMemberIds.delete(m.id);
               renderScopeTable();
             } else {
               expandedMemberIds.add(m.id);
-              fetchMemberCalls(m.id, s.id, false);
+              void fetchMemberCalls(m.id, s.id, false);
             }
           };
-          mTr.querySelector(".mem-toggle-btn").addEventListener("click", (e) => {
+          mTr.querySelector(".mem-toggle-btn")?.addEventListener("click", (e) => {
             e.stopPropagation();
             toggleMemberCalls();
           });
-          mTr.querySelector(".scope-only-btn").addEventListener("click", (e) => {
+          mTr.querySelector(".scope-only-btn")?.addEventListener("click", (e) => {
             e.stopPropagation();
             for (const other of lastSessions) {
               if (other.id !== s.id) manuallyDeselectedSessionIds.add(other.id);
@@ -26428,7 +26744,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
             }
             expandedSessionIds.add(s.id);
             expandedMemberIds.add(m.id);
-            fetchMemberCalls(m.id, s.id, false);
+            void fetchMemberCalls(m.id, s.id, false);
             onScopeSelectionChanged(true);
           });
           mTr.addEventListener("click", toggleMemberCalls);
@@ -26438,21 +26754,21 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
             if (!cached2 || cached2.loading) {
               const loadTr = document.createElement("tr");
               loadTr.className = "tree-row-call";
-              loadTr.innerHTML = `<td data-col="cb"></td><td colspan="${visColCount - 1}" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("loadingCalls"))}</td>`;
+              loadTr.innerHTML = `<td data-col="cb"></td><td colspan="${visColCount - 1}" style="color:var(--tud-muted);padding-left:38px;">${esc2(trPack.loadingCalls)}</td>`;
               tbody.appendChild(loadTr);
             } else if (!cached2.calls || cached2.calls.length === 0) {
               const noneTr = document.createElement("tr");
               noneTr.className = "tree-row-call";
-              noneTr.innerHTML = `<td data-col="cb"></td><td colspan="${visColCount - 1}" style="color:var(--tud-muted);padding-left:38px;">${esc2(t("noMemberCalls"))}</td>`;
+              noneTr.innerHTML = `<td data-col="cb"></td><td colspan="${visColCount - 1}" style="color:var(--tud-muted);padding-left:38px;">${esc2(trPack.noMemberCalls)}</td>`;
               tbody.appendChild(noneTr);
             } else {
               for (const c of cached2.calls) {
                 const hitPct = c.input + c.cacheRead > 0 ? Math.round(c.cacheRead / (c.input + c.cacheRead) * 100) : 0;
-                const stHtml = c.inFlight ? `<span class="badge st-inflight">${esc2(t("callRunning"))}</span>` : `<span class="badge st-idle">${esc2(t("callDone"))}</span>`;
-                const durText = c.inFlight ? `<span style="color:var(--tud-accent)">${c.elapsedSec != null ? c.elapsedSec.toFixed(1) + "s..." : "-"}</span>` : c.dur != null ? c.dur.toFixed(2) + "s" : "-";
+                const stHtml = c.inFlight ? `<span class="badge st-inflight">${esc2(trPack.callRunning)}</span>` : `<span class="badge st-idle">${esc2(trPack.callDone)}</span>`;
+                const durText = c.inFlight ? `<span style="color:var(--tud-accent)">${c.elapsedSec != null ? `${c.elapsedSec.toFixed(1)}s...` : "-"}</span>` : c.dur != null ? `${c.dur.toFixed(2)}s` : "-";
+                const ctxTokens = c.inFlight ? 0 : (c.input || 0) + (c.cacheRead || 0);
                 const cTr = document.createElement("tr");
                 cTr.className = "tree-row-call";
-                const ctxTokens = c.inFlight ? 0 : (c.input || 0) + (c.cacheRead || 0);
                 cTr.innerHTML = `
                 <td data-col="cb"></td>
                 <td data-col="name" class="text-cell">
@@ -26471,9 +26787,9 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
                 <td data-col="total" class="num">${fmtNum(c.totalTokens)}</td>
                 <td data-col="context" class="num">${fmtContextCell(ctxTokens, 0)}</td>
                 <td data-col="llmTime" class="num">${durText}</td>
-                <td data-col="avgTtft" class="num">${c.ttft != null ? c.ttft.toFixed(2) + "s" : "-"}</td>
+                <td data-col="avgTtft" class="num">${c.ttft != null ? `${c.ttft.toFixed(2)}s` : "-"}</td>
                 <td data-col="speed" class="num">${c.outPerSec != null ? c.outPerSec.toFixed(1) : "-"}</td>
-                <td data-col="time" class="num" style="color:var(--tud-muted)">${fmtTime(c.created)}</td>
+                <td data-col="time" class="num" style="color:var(--tud-muted)">${fmtTime(c.created, lang)}</td>
               `;
                 tbody.appendChild(cTr);
               }
@@ -26483,11 +26799,11 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
                 moreTr.innerHTML = `
                 <td data-col="cb"></td>
                 <td colspan="${visColCount - 1}" style="padding-left:38px;">
-                  <button type="button" class="mini-btn btn-primary btn-load-more">${esc2(t("loadMoreCalls", cached2.calls.length, cached2.totalInWindow))}</button>
+                  <button type="button" class="mini-btn btn-primary btn-load-more">${esc2(trPack.loadMoreCalls(cached2.calls.length, cached2.totalInWindow))}</button>
                 </td>`;
-                moreTr.querySelector(".btn-load-more").addEventListener("click", (e) => {
+                moreTr.querySelector(".btn-load-more")?.addEventListener("click", (e) => {
                   e.stopPropagation();
-                  fetchMemberCalls(m.id, s.id, true);
+                  void fetchMemberCalls(m.id, s.id, true);
                 });
                 tbody.appendChild(moreTr);
               }
@@ -26512,12 +26828,12 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     updateScopeSummaryIndicators();
     renderScopeTable();
     if (fetchDebounceId) clearTimeout(fetchDebounceId);
-    if (immediate) fetchAndRender();
-    else fetchDebounceId = setTimeout(fetchAndRender, 120);
+    if (immediate) void fetchAndRender();
+    else fetchDebounceId = setTimeout(() => void fetchAndRender(), 120);
   }
   async function loadSessionList() {
     try {
-      const includeSubagents = el("includeSubagents").checked;
+      const includeSubagents = byId("includeSubagents").checked;
       const res = await callServer("list_sessions", {
         includeSubagents,
         onlyActiveInWindow: timeState.mode !== "full",
@@ -26541,10 +26857,10 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     if (activeIds.length === 0) {
       lastData = null;
       hideError();
-      el("emptyBanner").style.display = lastSessions.length > 0 ? "block" : "none";
-      el("metricsSections").style.display = "none";
-      el("sessionTitle").textContent = lastSessions.length === 0 ? t("defaultTitle") : t("pickerNone");
-      el("sessionSubtitle").textContent = lastSessions.length === 0 ? getActiveTimeLabel() : "-";
+      byId("emptyBanner").style.display = lastSessions.length > 0 ? "block" : "none";
+      byId("metricsSections").style.display = "none";
+      byId("sessionTitle").textContent = lastSessions.length === 0 ? pack().defaultTitle : pack().pickerNone;
+      byId("sessionSubtitle").textContent = lastSessions.length === 0 ? getActiveTimeLabel() : "-";
       renderTimeToolbar(null);
       return;
     }
@@ -26554,9 +26870,9 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     }
     isFetching = true;
     pendingRefetch = false;
-    el("emptyBanner").style.display = "none";
-    el("metricsSections").style.display = "block";
-    const includeSubagents = el("includeSubagents").checked;
+    byId("emptyBanner").style.display = "none";
+    byId("metricsSections").style.display = "block";
+    const includeSubagents = byId("includeSubagents").checked;
     const excludeIds = getExcludedMemberIdsArray();
     const isAll = excludeIds.length === 0 && timeState.mode === "full" && lastSessions.length > 1 && activeIds.length >= lastSessions.length && lastSessions.every((s) => selectedSessionIds.has(s.id));
     try {
@@ -26570,44 +26886,83 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       lastData = data;
       renderAll(data);
     } catch (err) {
-      showError(t("connectErr", err?.message || String(err)));
+      showError(pack().connectErr(err instanceof Error ? err.message : String(err)));
     } finally {
       isFetching = false;
       if (pendingRefetch) {
         pendingRefetch = false;
-        fetchAndRender();
+        void fetchAndRender();
       }
     }
   }
   function showError(msg) {
-    const b2 = el("errorBanner");
+    const b2 = byId("errorBanner");
     b2.textContent = msg;
     b2.style.display = "block";
   }
   function hideError() {
-    el("errorBanner").style.display = "none";
+    byId("errorBanner").style.display = "none";
   }
+  function showTip(e, html) {
+    const tip = byId("tooltip");
+    tip.innerHTML = html;
+    tip.style.display = "block";
+    tip.style.left = `${Math.min(window.innerWidth - 330, e.clientX + 12)}px`;
+    tip.style.top = `${Math.min(window.innerHeight - 90, e.clientY + 12)}px`;
+  }
+  function hideTip() {
+    byId("tooltip").style.display = "none";
+  }
+  var chartCallbacks = {
+    pack,
+    getEffectiveRange,
+    onResetToday: () => setTodayRange(true),
+    onZoom: (factor, anchorTs) => zoomRange(factor, anchorTs),
+    onBrushRange: (start, end) => setCustomRange(start, end),
+    showTip,
+    hideTip
+  };
   function renderAll(data) {
     const s = data.summary;
+    const tr = pack();
     const locale = resolvedLang() === "zh" ? "zh-CN" : "en-US";
     const updStr = new Date(data.generatedAt).toLocaleTimeString(locale, { hour12: false });
     if (data.isMulti) {
-      el("sessionTitle").textContent = t("multiTitle", data.sessionIds.length, lastSessions.length);
-      el("sessionSubtitle").textContent = t("subMulti", data.sessionIds.length, data.memberCounts.total, updStr);
+      byId("sessionTitle").textContent = tr.multiTitle(data.sessionIds.length, lastSessions.length);
+      byId("sessionSubtitle").textContent = tr.subMulti(
+        data.sessionIds.length,
+        data.memberCounts.total,
+        updStr
+      );
     } else {
-      el("sessionTitle").textContent = data.title || t("defaultTitle");
-      el("sessionSubtitle").textContent = `${data.sessionId.slice(0, 8)}... | ${t("subMembers", data.memberCounts.total, data.memberCounts.swarmWorkers, data.memberCounts.subagents, updStr)}`;
+      byId("sessionTitle").textContent = data.title || tr.defaultTitle;
+      byId("sessionSubtitle").textContent = `${data.sessionId.slice(0, 8)}... | ${tr.subMembers(
+        data.memberCounts.total,
+        data.memberCounts.swarmWorkers,
+        data.memberCounts.subagents,
+        updStr
+      )}`;
     }
-    el("kpiTotalTokens").textContent = fmtNum(s.totalTokens);
-    el("kpiTotalSub").textContent = t("kpiTotalSub", fmtCompact(s.swarmOnly.totalTokens), fmtCompact(s.cacheReadTokens));
-    el("kpiNonCached").textContent = fmtNum(s.nonCachedTokens);
-    el("kpiCacheSub").textContent = t("kpiCacheSub", fmtCompact(s.inputTokens), (s.cacheHitRate * 100).toFixed(1));
-    el("kpiOutput").textContent = fmtNum(s.outputTokens);
-    el("kpiOutputSub").textContent = t("kpiOutputSub", fmtCompact(s.thinkingTokens), s.calls, s.inFlight);
-    el("kpiWorkers").textContent = `${data.memberCounts.activeWorkers} / ${data.memberCounts.total}`;
-    el("kpiWorkersSub").textContent = s.inFlight > 0 ? t("kpiInFlightActive", s.inFlight) : t("kpiInFlightNone", data.status.replace("CASCADE_RUN_STATUS_", ""));
-    el("kpiBurnRate").textContent = `${fmtCompact(s.recentBurn3m.totalTokensPerMin)}/m`;
-    el("kpiTimeSub").textContent = t("kpiTimeSub", fmtDur(s.wallSec), fmtDur(s.sumLlmSec));
+    byId("kpiTotalTokens").textContent = fmtNum(s.totalTokens);
+    byId("kpiTotalSub").textContent = tr.kpiTotalSub(
+      fmtCompact(s.swarmOnly.totalTokens),
+      fmtCompact(s.cacheReadTokens)
+    );
+    byId("kpiNonCached").textContent = fmtNum(s.nonCachedTokens);
+    byId("kpiCacheSub").textContent = tr.kpiCacheSub(
+      fmtCompact(s.inputTokens),
+      (s.cacheHitRate * 100).toFixed(1)
+    );
+    byId("kpiOutput").textContent = fmtNum(s.outputTokens);
+    byId("kpiOutputSub").textContent = tr.kpiOutputSub(
+      fmtCompact(s.thinkingTokens),
+      s.calls,
+      s.inFlight
+    );
+    byId("kpiWorkers").textContent = `${data.memberCounts.activeWorkers} / ${data.memberCounts.total}`;
+    byId("kpiWorkersSub").textContent = s.inFlight > 0 ? tr.kpiInFlightActive(s.inFlight) : tr.kpiInFlightNone(data.status.replace("CASCADE_RUN_STATUS_", ""));
+    byId("kpiBurnRate").textContent = `${fmtCompact(s.recentBurn3m.totalTokensPerMin)}/m`;
+    byId("kpiTimeSub").textContent = tr.kpiTimeSub(fmtDur(s.wallSec), fmtDur(s.sumLlmSec));
     updateScopeSummaryIndicators();
     renderChartsAndToolbar(data);
     renderModelTable(data);
@@ -26615,26 +26970,43 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   }
   function renderChartsAndToolbar(data) {
     renderTimeToolbar(data);
-    renderTimelineChart(data);
-    renderLatencyChart(data);
+    const metric = byId("timelineMetric").value;
+    renderTimelineChart(byId("timelineChart"), byId("chartLegend"), metric, data, chartCallbacks);
+    renderLatencyChart(byId("latencyChart"), data, chartCallbacks);
   }
   function renderTimeToolbar(data) {
-    el("btnRangeToday").classList.toggle("active", timeState.mode === "today");
-    el("btnRange15m").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 900);
-    el("btnRange1h").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 3600);
-    el("btnRange24h").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 86400);
-    el("btnRange7d").classList.toggle("active", timeState.mode === "preset" && timeState.presetSec === 604800);
-    el("btnRangeAll").classList.toggle("active", timeState.mode === "full");
-    el("btnRangeCustom").classList.toggle("active", timeState.customOpen || timeState.mode === "custom");
-    const subRow = el("timeSubRow");
-    subRow.style.display = timeState.customOpen ? "flex" : "none";
+    byId("btnRangeToday").classList.toggle("active", timeState.mode === "today");
+    byId("btnRange15m").classList.toggle(
+      "active",
+      timeState.mode === "preset" && timeState.presetSec === 900
+    );
+    byId("btnRange1h").classList.toggle(
+      "active",
+      timeState.mode === "preset" && timeState.presetSec === 3600
+    );
+    byId("btnRange24h").classList.toggle(
+      "active",
+      timeState.mode === "preset" && timeState.presetSec === 86400
+    );
+    byId("btnRange7d").classList.toggle(
+      "active",
+      timeState.mode === "preset" && timeState.presetSec === 604800
+    );
+    byId("btnRangeAll").classList.toggle("active", timeState.mode === "full");
+    byId("btnRangeCustom").classList.toggle(
+      "active",
+      timeState.customOpen || timeState.mode === "custom"
+    );
+    byId("timeSubRow").style.display = timeState.customOpen ? "flex" : "none";
+    const startIn = byId("rangeStartInput");
+    const endIn = byId("rangeEndInput");
     const eff = getEffectiveRange(data);
     if (!data || !eff) {
-      el("rangeSummary").textContent = "";
+      byId("rangeSummary").textContent = "";
       if (timeState.customOpen) {
         const nowSec = Math.floor(Date.now() / 1e3);
-        if (!el("rangeStartInput").value) el("rangeStartInput").value = tsToLocalInputValue(getLocalTodayStartSec());
-        if (!el("rangeEndInput").value) el("rangeEndInput").value = tsToLocalInputValue(nowSec);
+        if (!startIn.value) startIn.value = tsToLocalInputValue(getLocalTodayStartSec());
+        if (!endIn.value) endIn.value = tsToLocalInputValue(nowSec);
       }
       return;
     }
@@ -26643,15 +27015,21 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     const effSpan = Math.max(1, eff.end - eff.start);
     const bucketSec = data.timelineBucketSec || chooseBucketSec(effSpan);
     const shownCount = data.callSeriesSampled && data.appliedRange && Math.abs(eff.start - data.appliedRange.startTs) < 2 && Math.abs(eff.end - data.appliedRange.endTs) < 2 ? data.callSeriesTotal ?? pts.length : pts.filter((p2) => p2.ts >= eff.start && p2.ts <= eff.end).length;
-    el("lblTimelineNote").textContent = t("timelineNote", fmtBucketLabel(bucketSec));
-    el("rangeSummary").textContent = t("callsInRange", shownCount, totalCalls, fmtBucketLabel(bucketSec));
-    const startIn = el("rangeStartInput");
-    const endIn = el("rangeEndInput");
+    const tr = pack();
+    byId("lblTimelineNote").textContent = tr.timelineNote(fmtBucketLabel(bucketSec));
+    byId("rangeSummary").textContent = tr.callsInRange(
+      shownCount,
+      totalCalls,
+      fmtBucketLabel(bucketSec)
+    );
     if (document.activeElement !== startIn) startIn.value = tsToLocalInputValue(eff.start);
     if (document.activeElement !== endIn) endIn.value = tsToLocalInputValue(eff.end);
   }
   function renderModelTable(data) {
-    const tbody = el("modelTable").querySelector("tbody");
+    const trPack = pack();
+    const lang = resolvedLang();
+    const tbody = byId("modelTable").querySelector("tbody");
+    if (!tbody) return;
     tbody.innerHTML = "";
     const maxSpeed = Math.max(1, ...data.byModel.map((m) => m.effectiveOutTokPerSec || 0));
     for (const m of data.byModel) {
@@ -26661,7 +27039,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       tr.innerHTML = `
       <td><span class="badge ${modelBadgeClass(m.model)}">${esc2(m.model)}</span></td>
       <td class="num">${m.calls}${m.inFlight ? ` <span style="color:var(--tud-accent)">(+${m.inFlight})</span>` : ""}</td>
-      <td class="num">${fmtTime(m.firstTs)} - ${fmtTime(m.lastTs)} (${fmtDur(m.wallSec)})</td>
+      <td class="num">${fmtTime(m.firstTs, lang)} - ${fmtTime(m.lastTs, lang)} (${fmtDur(m.wallSec)})</td>
       <td class="num">${fmtDur(m.sumLlmSec)}</td>
       <td class="num">${fmtNum(m.inputTokens)}</td>
       <td class="num">${fmtNum(m.cacheReadTokens)} <span style="color:var(--tud-muted)">(${(m.cacheHitRate * 100).toFixed(1)}%)</span></td>
@@ -26677,364 +27055,45 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     `;
       tbody.appendChild(tr);
     }
-    const insight = el("opusInsight");
+    const insight = byId("opusInsight");
     if (data.opusBreakdown && data.opusBreakdown.swarmBurst.calls > 0) {
       const pre = data.opusBreakdown.preSwarm;
       const burst = data.opusBreakdown.swarmBurst;
       insight.style.display = "flex";
       insight.innerHTML = `
-      <div><strong>${esc2(t("opusInsightPrefix"))}</strong></div>
-      <div>${t("opusPreSwarm", fmtDur(pre.wallSec), pre.calls, fmtCompact(pre.totalTokens))}</div>
-      <div>${t("opusSwarmBurst", fmtDur(burst.wallSec), fmtDur(burst.sumLlmSec), burst.calls, fmtCompact(burst.totalTokens), burst.effectiveOutTokPerSec.toFixed(1))}</div>
+      <div><strong>${esc2(trPack.opusInsightPrefix)}</strong></div>
+      <div>${trPack.opusPreSwarm(fmtDur(pre.wallSec), pre.calls, fmtCompact(pre.totalTokens))}</div>
+      <div>${trPack.opusSwarmBurst(
+        fmtDur(burst.wallSec),
+        fmtDur(burst.sumLlmSec),
+        burst.calls,
+        fmtCompact(burst.totalTokens),
+        burst.effectiveOutTokPerSec.toFixed(1)
+      )}</div>
     `;
     } else {
       insight.style.display = "none";
     }
   }
-  function attachChartInteractions(svg, W2, pad, viewStart, viewEnd, ch) {
-    if (!svg) return;
-    const cw = W2 - pad.left - pad.right;
-    const span = Math.max(1, viewEnd - viewStart);
-    function clientXToSvgX(clientX) {
-      const rect = svg.getBoundingClientRect();
-      if (!rect.width) return pad.left;
-      const rawX = (clientX - rect.left) / rect.width * W2;
-      return Math.max(pad.left, Math.min(W2 - pad.right, rawX));
-    }
-    function svgXToTs(x) {
-      return viewStart + (x - pad.left) / cw * span;
-    }
-    svg.addEventListener("dblclick", (e) => {
-      e.preventDefault();
-      hideTip();
-      setTodayRange(true);
-    });
-    svg.addEventListener(
-      "wheel",
-      (e) => {
-        if (!e.ctrlKey && !e.metaKey) return;
-        e.preventDefault();
-        hideTip();
-        const anchorX = clientXToSvgX(e.clientX);
-        const anchorTs = svgXToTs(anchorX);
-        zoomRange(e.deltaY < 0 ? 0.7 : 1.4, anchorTs);
-      },
-      { passive: false }
-    );
-    svg.addEventListener("mousedown", (e) => {
-      if (e.button !== 0) return;
-      const rect = svg.getBoundingClientRect();
-      if (!rect.width) return;
-      const rawX = (e.clientX - rect.left) / rect.width * W2;
-      if (rawX < pad.left || rawX > W2 - pad.right) return;
-      const startX = rawX;
-      let curX = startX;
-      const ns = "http://www.w3.org/2000/svg";
-      const brushRect = document.createElementNS(ns, "rect");
-      brushRect.setAttribute("class", "brush-rect");
-      brushRect.setAttribute("y", String(pad.top));
-      brushRect.setAttribute("height", String(ch));
-      brushRect.setAttribute("x", String(startX));
-      brushRect.setAttribute("width", "0");
-      const brushLabel = document.createElementNS(ns, "text");
-      brushLabel.setAttribute("class", "brush-label");
-      brushLabel.setAttribute("y", String(pad.top + 12));
-      brushLabel.setAttribute("text-anchor", "middle");
-      svg.appendChild(brushRect);
-      svg.appendChild(brushLabel);
-      const multi = isMultiDaySpan(viewStart, viewEnd);
-      const onMove = (ev) => {
-        curX = clientXToSvgX(ev.clientX);
-        const x1 = Math.min(startX, curX);
-        const x2 = Math.max(startX, curX);
-        brushRect.setAttribute("x", x1.toFixed(1));
-        brushRect.setAttribute("width", Math.max(1, x2 - x1).toFixed(1));
-        if (x2 - x1 >= 6) {
-          const t1 = svgXToTs(x1);
-          const t2 = svgXToTs(x2);
-          brushLabel.setAttribute("x", ((x1 + x2) / 2).toFixed(1));
-          brushLabel.textContent = `${fmtAxisTime(t1, t2 - t1, multi)} ~ ${fmtAxisTime(t2, t2 - t1, multi)}`;
-        } else {
-          brushLabel.textContent = "";
-        }
-      };
-      const onUp = (ev) => {
-        window.removeEventListener("mousemove", onMove);
-        window.removeEventListener("mouseup", onUp);
-        brushRect.remove();
-        brushLabel.remove();
-        curX = clientXToSvgX(ev.clientX);
-        const x1 = Math.min(startX, curX);
-        const x2 = Math.max(startX, curX);
-        if (x2 - x1 >= 6) {
-          setCustomRange(svgXToTs(x1), svgXToTs(x2));
-        }
-      };
-      window.addEventListener("mousemove", onMove);
-      window.addEventListener("mouseup", onUp);
-    });
-  }
-  function renderTimelineChart(data) {
-    const box = el("timelineChart");
-    const metric = el("timelineMetric").value;
-    const allPts = data.callSeries || [];
-    const eff = getEffectiveRange(data);
-    const models = data.byModel.map((m) => m.model);
-    el("chartLegend").innerHTML = models.map((m) => `<span class="legend-item"><span class="legend-swatch" style="background:${modelColor(m)}"></span>${esc2(m)}</span>`).join("");
-    if (!eff || allPts.length === 0) {
-      box.innerHTML = `<div style="color:var(--tud-muted);padding:34px 12px;text-align:center;">${esc2(t("noTimelineData"))}</div>`;
-      return;
-    }
-    const viewStart = eff.start;
-    const viewEnd = eff.end;
-    const span = Math.max(1, viewEnd - viewStart);
-    const useServerBuckets = Array.isArray(data.timelineBuckets) && data.timelineBuckets.length > 0 && (!data.appliedRange || Math.abs(viewStart - data.appliedRange.startTs) < 5 && Math.abs(viewEnd - data.appliedRange.endTs) < 5);
-    const bucketSec = useServerBuckets ? data.timelineBucketSec || chooseBucketSec(span) : chooseBucketSec(span);
-    const multi = isMultiDaySpan(viewStart, viewEnd);
-    const pts = allPts.filter((p2) => p2.ts >= viewStart && p2.ts <= viewEnd);
-    const W2 = 620;
-    const H2 = 175;
-    const pad = { top: 10, right: 12, bottom: 24, left: 48 };
-    const cw = W2 - pad.left - pad.right;
-    const ch = H2 - pad.top - pad.bottom;
-    if (!useServerBuckets && pts.length === 0) {
-      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}"><text x="${W2 / 2}" y="${H2 / 2}" text-anchor="middle" fill="var(--tud-muted)" font-size="11.5">${esc2(t("noTimelineData"))}</text></svg>`;
-      attachChartInteractions(box.querySelector("svg"), W2, pad, viewStart, viewEnd, ch);
-      return;
-    }
-    let buckets = [];
-    if (useServerBuckets) {
-      const valIdx = metric === "outputTokens" ? 2 : metric === "nonCachedTokens" ? 1 : 0;
-      buckets = data.timelineBuckets.map((b2) => {
-        const byModel = {};
-        for (const [m, arr] of Object.entries(b2.byModel || {})) {
-          byModel[m] = Array.isArray(arr) ? arr[valIdx] || 0 : 0;
-        }
-        return { ts: b2.ts, byModel };
-      });
-    } else {
-      const bucketMap = /* @__PURE__ */ new Map();
-      for (const p2 of pts) {
-        const bTs = Math.floor(p2.ts / bucketSec) * bucketSec;
-        if (!bucketMap.has(bTs)) bucketMap.set(bTs, {});
-        const slot = bucketMap.get(bTs);
-        const val = metric === "outputTokens" ? p2.out : metric === "nonCachedTokens" ? p2.input + p2.out : p2.input + p2.cacheRead + p2.out;
-        slot[p2.model] = (slot[p2.model] || 0) + val;
-      }
-      buckets = [...bucketMap.entries()].sort((a, b2) => a[0] - b2[0]).map(([ts, byModel]) => ({ ts, byModel }));
-    }
-    const totals = buckets.map((b2) => models.reduce((acc, m) => acc + (b2.byModel[m] || 0), 0));
-    const maxVal = Math.max(10, ...totals);
-    const barW = Math.max(3, Math.min(26, bucketSec / span * cw - 1.5));
-    let svg = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}" style="overflow:visible;">`;
-    for (let g2 = 0; g2 <= 4; g2++) {
-      const y = pad.top + ch * g2 / 4;
-      const val = maxVal * (1 - g2 / 4);
-      svg += `<line x1="${pad.left}" y1="${y}" x2="${W2 - pad.right}" y2="${y}" stroke="var(--tud-border)" stroke-dasharray="3 3" />`;
-      svg += `<text x="${pad.left - 6}" y="${y + 3.5}" text-anchor="end" fill="var(--tud-muted)" font-size="10" font-family="monospace">${fmtCompact(val)}</text>`;
-    }
-    for (const b2 of buckets) {
-      const bStart = Math.max(viewStart, b2.ts);
-      const bCenter = Math.min(viewEnd, bStart + bucketSec * 0.5);
-      const xCenter = pad.left + (bCenter - viewStart) / span * cw;
-      const x = Math.max(pad.left, Math.min(W2 - pad.right - barW, xCenter - barW / 2));
-      let yCursor = pad.top + ch;
-      const tipRange = `${fmtTooltipTime(b2.ts, multi)} ~ ${fmtTooltipTime(b2.ts + bucketSec, multi)}`;
-      for (const m of models) {
-        const val = b2.byModel[m] || 0;
-        if (val <= 0) continue;
-        const bh = val / maxVal * ch;
-        yCursor -= bh;
-        svg += `<rect class="tbar" x="${x.toFixed(1)}" y="${yCursor.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1.5, bh).toFixed(1)}" fill="${modelColor(m)}" rx="1.5" data-tip="${esc2(tipRange)} | ${esc2(m)}: ${fmtNum(val)}"></rect>`;
-      }
-    }
-    for (let i2 = 0; i2 <= 4; i2++) {
-      const ts = viewStart + span * i2 / 4;
-      const x = pad.left + cw * i2 / 4;
-      svg += `<text x="${x.toFixed(1)}" y="${H2 - 5}" text-anchor="middle" fill="var(--tud-muted)" font-size="10" font-family="monospace">${esc2(fmtAxisTime(ts, span, multi))}</text>`;
-    }
-    svg += `</svg>`;
-    box.innerHTML = svg;
-    box.querySelectorAll(".tbar").forEach((node2) => {
-      node2.addEventListener("mousemove", (e) => showTip(e, node2.getAttribute("data-tip")));
-      node2.addEventListener("mouseleave", hideTip);
-    });
-    attachChartInteractions(box.querySelector("svg"), W2, pad, viewStart, viewEnd, ch);
-  }
-  function renderLatencyChart(data) {
-    const box = el("latencyChart");
-    const allPts = data.callSeries || [];
-    const eff = getEffectiveRange(data);
-    if (!eff || allPts.length === 0) {
-      box.innerHTML = `<div style="color:var(--tud-muted);padding:34px 12px;text-align:center;">${esc2(t("noLatencyData"))}</div>`;
-      return;
-    }
-    const viewStart = eff.start;
-    const viewEnd = eff.end;
-    const span = Math.max(1, viewEnd - viewStart);
-    const multi = isMultiDaySpan(viewStart, viewEnd);
-    const pts = allPts.filter((p2) => p2.ts >= viewStart && p2.ts <= viewEnd);
-    const W2 = 620;
-    const H2 = 175;
-    const pad = { top: 10, right: 12, bottom: 24, left: 40 };
-    const cw = W2 - pad.left - pad.right;
-    const ch = H2 - pad.top - pad.bottom;
-    if (pts.length === 0) {
-      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}"><text x="${W2 / 2}" y="${H2 / 2}" text-anchor="middle" fill="var(--tud-muted)" font-size="11.5">${esc2(t("noLatencyData"))}</text></svg>`;
-      attachChartInteractions(box.querySelector("svg"), W2, pad, viewStart, viewEnd, ch);
-      return;
-    }
-    const maxDur = Math.max(10, ...pts.map((p2) => p2.dur));
-    let svg = `<svg class="chart-svg" viewBox="0 0 ${W2} ${H2}" width="100%" height="${H2}">`;
-    for (let g2 = 0; g2 <= 4; g2++) {
-      const y = pad.top + ch * g2 / 4;
-      const val = maxDur * (1 - g2 / 4);
-      svg += `<line x1="${pad.left}" y1="${y}" x2="${W2 - pad.right}" y2="${y}" stroke="var(--tud-border)" stroke-dasharray="3 3" />`;
-      svg += `<text x="${pad.left - 6}" y="${y + 3.5}" text-anchor="end" fill="var(--tud-muted)" font-size="10" font-family="monospace">${val.toFixed(0)}s</text>`;
-    }
-    for (const p2 of pts) {
-      const x = pad.left + (p2.ts - viewStart) / span * cw;
-      const y = pad.top + ch - p2.dur / maxDur * ch;
-      const tip = t("tipDot", p2, fmtTooltipTime(p2.ts, multi), data.isMulti);
-      svg += `<circle class="cdot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${modelColor(p2.model)}" fill-opacity="0.84" stroke="var(--tud-bg)" stroke-width="0.7" data-tip="${esc2(tip)}"></circle>`;
-    }
-    for (let i2 = 0; i2 <= 4; i2++) {
-      const ts = viewStart + span * i2 / 4;
-      const x = pad.left + cw * i2 / 4;
-      svg += `<text x="${x.toFixed(1)}" y="${H2 - 5}" text-anchor="middle" fill="var(--tud-muted)" font-size="10" font-family="monospace">${esc2(fmtAxisTime(ts, span, multi))}</text>`;
-    }
-    svg += `</svg>`;
-    box.innerHTML = svg;
-    box.querySelectorAll(".cdot").forEach((node2) => {
-      node2.addEventListener("mousemove", (e) => showTip(e, node2.getAttribute("data-tip").replace(/\n/g, "<br>")));
-      node2.addEventListener("mouseleave", hideTip);
-    });
-    attachChartInteractions(box.querySelector("svg"), W2, pad, viewStart, viewEnd, ch);
-  }
-  function showTip(e, html) {
-    const tip = el("tooltip");
-    tip.innerHTML = html;
-    tip.style.display = "block";
-    tip.style.left = Math.min(window.innerWidth - 330, e.clientX + 12) + "px";
-    tip.style.top = Math.min(window.innerHeight - 90, e.clientY + 12) + "px";
-  }
-  function hideTip() {
-    el("tooltip").style.display = "none";
-  }
   function resetTimer() {
     if (timerId) clearInterval(timerId);
-    const ms = Number(el("refreshRate").value);
+    const ms = Number(byId("refreshRate").value);
     updateLiveBadgeText();
     if (ms > 0) {
-      timerId = setInterval(async () => {
-        await loadSessionList();
-        await fetchAndRender();
-        await refreshExpandedMemberCalls();
+      timerId = setInterval(() => {
+        void (async () => {
+          await loadSessionList();
+          await fetchAndRender();
+          await refreshExpandedMemberCalls();
+        })();
       }, ms);
     }
   }
   function closePopovers() {
-    el("settingsPopover").classList.remove("open");
-    el("settingsBtn").classList.remove("active");
-    el("settingsBtn").setAttribute("aria-expanded", "false");
+    byId("settingsPopover").classList.remove("open");
+    byId("settingsBtn").classList.remove("active");
+    byId("settingsBtn").setAttribute("aria-expanded", "false");
   }
-  el("settingsBtn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    const pop = el("settingsPopover");
-    const willOpen = !pop.classList.contains("open");
-    closePopovers();
-    if (willOpen) {
-      pop.classList.add("open");
-      el("settingsBtn").classList.add("active");
-      el("settingsBtn").setAttribute("aria-expanded", "true");
-    }
-  });
-  el("settingsPopover").addEventListener("click", (e) => e.stopPropagation());
-  document.addEventListener("click", () => closePopovers());
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closePopovers();
-  });
-  el("scopeJumpPill").addEventListener("click", () => {
-    el("scopeTableCard").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  el("btnHideKilled").addEventListener("click", async () => {
-    hideKilled = !hideKilled;
-    renderScopeTable();
-    try {
-      await callServer("save_prefs", { hideKilled });
-    } catch {
-    }
-  });
-  el("btnAutoAddNew").addEventListener("click", async () => {
-    autoAddNew = !autoAddNew;
-    if (autoAddNew) {
-      reconcileAutoAdd(lastSessions);
-      onScopeSelectionChanged(true);
-    } else {
-      updateSegmentedControls();
-    }
-    try {
-      await callServer("save_prefs", { autoAddNew });
-    } catch {
-    }
-  });
-  document.querySelectorAll("#scopeViewToggle .seg-btn").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      scopeViewMode = btn.getAttribute("data-view") === "plain" ? "plain" : "tree";
-      updateSegmentedControls();
-      updateScopeSummaryIndicators();
-      renderScopeTable();
-      try {
-        await callServer("save_prefs", { scopeView: scopeViewMode });
-      } catch {
-      }
-    });
-  });
-  el("btnToggleExpandAll").addEventListener("click", () => {
-    const visible = getFilteredAndSortedSessions();
-    const hasAny = visible.some((s) => expandedSessionIds.has(s.id));
-    if (hasAny) {
-      for (const s of visible) expandedSessionIds.delete(s.id);
-      expandedMemberIds.clear();
-    } else {
-      for (const s of visible) expandedSessionIds.add(s.id);
-    }
-    updateScopeSummaryIndicators();
-    renderScopeTable();
-  });
-  el("scopeSearchInput").addEventListener("input", (e) => {
-    scopeSearch = e.target.value;
-    el("scopeSearchClearBtn").style.display = scopeSearch ? "inline-block" : "none";
-    renderScopeTable();
-  });
-  el("scopeSearchClearBtn").addEventListener("click", () => {
-    scopeSearch = "";
-    el("scopeSearchInput").value = "";
-    el("scopeSearchClearBtn").style.display = "none";
-    renderScopeTable();
-    el("scopeSearchInput").focus();
-  });
-  el("btnAddCustomId").addEventListener("click", () => {
-    const q2 = scopeSearch.trim();
-    if (!ID_RE.test(q2)) return;
-    selectedSessionIds.add(q2);
-    manuallyDeselectedSessionIds.delete(q2);
-    onScopeSelectionChanged(true);
-  });
-  document.querySelectorAll("#statusFilterPills .pill-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      scopeStatusFilter = btn.getAttribute("data-status") || "all";
-      updateFilterAndSortPills();
-      renderScopeTable();
-    });
-  });
-  document.querySelectorAll("#roleFilterPills .pill-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      scopeRoleFilter = btn.getAttribute("data-role") || "all";
-      updateFilterAndSortPills();
-      renderScopeTable();
-    });
-  });
   function setSort(col) {
     if (scopeSortBy === col) {
       scopeSortDir = scopeSortDir === "asc" ? "desc" : "asc";
@@ -27045,117 +27104,238 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     updateFilterAndSortPills();
     renderScopeTable();
   }
-  document.querySelectorAll("#scopeTable th.sort-th").forEach((th) => {
-    th.addEventListener("click", () => {
-      const col = th.getAttribute("data-sort");
-      if (col) setSort(col);
-    });
-  });
-  el("chkScopeMaster").addEventListener("change", (e) => {
-    const visible = getFilteredAndSortedSessions();
-    if (e.target.checked) {
-      for (const s of visible) {
-        selectedSessionIds.add(s.id);
-        manuallyDeselectedSessionIds.delete(s.id);
-        for (const m of s.members || []) excludedMemberIds.delete(m.id);
-      }
-    } else {
-      for (const s of visible) {
-        selectedSessionIds.delete(s.id);
-        manuallyDeselectedSessionIds.add(s.id);
-        for (const m of s.members || []) excludedMemberIds.delete(m.id);
-      }
-    }
-    onScopeSelectionChanged(true);
-  });
-  el("btnScopePickAll").addEventListener("click", () => {
-    const visible = getFilteredAndSortedSessions();
-    for (const s of visible) {
-      selectedSessionIds.add(s.id);
-      manuallyDeselectedSessionIds.delete(s.id);
-      for (const m of s.members || []) excludedMemberIds.delete(m.id);
-    }
-    onScopeSelectionChanged(true);
-  });
-  el("btnScopePickCurrent").addEventListener("click", () => {
-    if (!activeRootSessionId) return;
-    for (const s of lastSessions) {
-      if (s.id !== activeRootSessionId) manuallyDeselectedSessionIds.add(s.id);
-    }
-    manuallyDeselectedSessionIds.delete(activeRootSessionId);
-    selectedSessionIds = /* @__PURE__ */ new Set([activeRootSessionId]);
-    excludedMemberIds.clear();
-    expandedSessionIds.add(activeRootSessionId);
-    onScopeSelectionChanged(true);
-  });
-  el("btnScopePickClear").addEventListener("click", () => {
-    for (const s of lastSessions) manuallyDeselectedSessionIds.add(s.id);
-    selectedSessionIds.clear();
-    excludedMemberIds.clear();
-    onScopeSelectionChanged(true);
-  });
-  document.querySelectorAll("#themeSegmented .seg-btn").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      themePref = btn.getAttribute("data-theme-val");
-      syncTheme();
-      try {
-        await callServer("save_prefs", { theme: themePref });
-      } catch {
-      }
-    });
-  });
-  document.querySelectorAll("#langSegmented .seg-btn").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      langPref = btn.getAttribute("data-lang-val");
-      applyStaticTranslations();
-      if (lastData) renderAll(lastData);
-      try {
-        await callServer("save_prefs", { lang: langPref });
-      } catch {
-      }
-    });
-  });
   function applyManualTimeRange() {
-    const s = localInputValueToTs(el("rangeStartInput").value);
-    const e = localInputValueToTs(el("rangeEndInput").value);
+    const s = localInputValueToTs(byId("rangeStartInput").value);
+    const e = localInputValueToTs(byId("rangeEndInput").value);
     if (!Number.isFinite(s) || !Number.isFinite(e) || s >= e) {
-      showError(t("invalidRangeErr"));
+      showError(pack().invalidRangeErr);
       return;
     }
     hideError();
     setCustomRange(s, e);
   }
-  el("btnRangeToday").addEventListener("click", () => setTodayRange(true));
-  el("btnRange15m").addEventListener("click", () => setPresetRange(900));
-  el("btnRange1h").addEventListener("click", () => setPresetRange(3600));
-  el("btnRange24h").addEventListener("click", () => setPresetRange(86400));
-  el("btnRange7d").addEventListener("click", () => setPresetRange(604800));
-  el("btnRangeAll").addEventListener("click", () => resetTimeRange(true));
-  el("btnRangeCustom").addEventListener("click", () => {
-    timeState.customOpen = !timeState.customOpen;
-    renderTimeToolbar(lastData);
-  });
-  el("btnZoomIn").addEventListener("click", () => zoomRange(0.5));
-  el("btnZoomOut").addEventListener("click", () => zoomRange(2));
-  el("btnZoomReset").addEventListener("click", () => setTodayRange(true));
-  el("btnApplyRange").addEventListener("click", applyManualTimeRange);
-  el("rangeStartInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") applyManualTimeRange();
-  });
-  el("rangeEndInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") applyManualTimeRange();
-  });
-  el("includeSubagents").addEventListener("change", async () => {
-    await loadSessionList();
-    await fetchAndRender();
-  });
-  el("timelineMetric").addEventListener("change", () => lastData && renderTimelineChart(lastData));
-  el("refreshRate").addEventListener("change", resetTimer);
-  el("refreshNowBtn").addEventListener("click", async () => {
-    await loadSessionList();
-    await fetchAndRender();
-    await refreshExpandedMemberCalls();
-  });
+  function wireEvents() {
+    byId("settingsBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const pop = byId("settingsPopover");
+      const willOpen = !pop.classList.contains("open");
+      closePopovers();
+      if (willOpen) {
+        pop.classList.add("open");
+        byId("settingsBtn").classList.add("active");
+        byId("settingsBtn").setAttribute("aria-expanded", "true");
+      }
+    });
+    byId("settingsPopover").addEventListener("click", (e) => e.stopPropagation());
+    document.addEventListener("click", () => closePopovers());
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closePopovers();
+    });
+    byId("scopeJumpPill").addEventListener("click", () => {
+      byId("scopeTableCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    byId("btnHideKilled").addEventListener("click", async () => {
+      hideKilled = !hideKilled;
+      renderScopeTable();
+      try {
+        await callServer("save_prefs", { hideKilled });
+      } catch {
+      }
+    });
+    byId("btnAutoAddNew").addEventListener("click", async () => {
+      autoAddNew = !autoAddNew;
+      if (autoAddNew) {
+        reconcileAutoAdd(lastSessions);
+        onScopeSelectionChanged(true);
+      } else {
+        updateSegmentedControls();
+      }
+      try {
+        await callServer("save_prefs", { autoAddNew });
+      } catch {
+      }
+    });
+    document.querySelectorAll("#scopeViewToggle .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        scopeViewMode = btn.getAttribute("data-view") === "plain" ? "plain" : "tree";
+        updateSegmentedControls();
+        updateScopeSummaryIndicators();
+        renderScopeTable();
+        try {
+          await callServer("save_prefs", { scopeView: scopeViewMode });
+        } catch {
+        }
+      });
+    });
+    byId("btnToggleExpandAll").addEventListener("click", () => {
+      const visible = getFilteredAndSortedSessions();
+      const hasAny = visible.some((s) => expandedSessionIds.has(s.id));
+      if (hasAny) {
+        for (const s of visible) expandedSessionIds.delete(s.id);
+        expandedMemberIds.clear();
+      } else {
+        for (const s of visible) expandedSessionIds.add(s.id);
+      }
+      updateScopeSummaryIndicators();
+      renderScopeTable();
+    });
+    byId("scopeSearchInput").addEventListener("input", (e) => {
+      const target = e.target;
+      scopeSearch = target.value;
+      byId("scopeSearchClearBtn").style.display = scopeSearch ? "inline-block" : "none";
+      renderScopeTable();
+    });
+    byId("scopeSearchClearBtn").addEventListener("click", () => {
+      scopeSearch = "";
+      const input2 = byId("scopeSearchInput");
+      input2.value = "";
+      byId("scopeSearchClearBtn").style.display = "none";
+      renderScopeTable();
+      input2.focus();
+    });
+    byId("btnAddCustomId").addEventListener("click", () => {
+      const q2 = scopeSearch.trim();
+      if (!ID_RE.test(q2)) return;
+      selectedSessionIds.add(q2);
+      manuallyDeselectedSessionIds.delete(q2);
+      onScopeSelectionChanged(true);
+    });
+    document.querySelectorAll("#statusFilterPills .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-status");
+        scopeStatusFilter = val === "running" || val === "selected" ? val : "all";
+        updateFilterAndSortPills();
+        renderScopeTable();
+      });
+    });
+    document.querySelectorAll("#roleFilterPills .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-role");
+        scopeRoleFilter = val === "coordinator" || val === "swarm_worker" || val === "subagent" ? val : "all";
+        updateFilterAndSortPills();
+        renderScopeTable();
+      });
+    });
+    document.querySelectorAll("#scopeTable th.sort-th").forEach((th) => {
+      th.addEventListener("click", () => {
+        const col = th.getAttribute("data-sort");
+        if (col) setSort(col);
+      });
+    });
+    byId("chkScopeMaster").addEventListener("change", (e) => {
+      const checked = e.target.checked;
+      const visible = getFilteredAndSortedSessions();
+      if (checked) {
+        for (const s of visible) {
+          selectedSessionIds.add(s.id);
+          manuallyDeselectedSessionIds.delete(s.id);
+          for (const m of s.members || []) excludedMemberIds.delete(m.id);
+        }
+      } else {
+        for (const s of visible) {
+          selectedSessionIds.delete(s.id);
+          manuallyDeselectedSessionIds.add(s.id);
+          for (const m of s.members || []) excludedMemberIds.delete(m.id);
+        }
+      }
+      onScopeSelectionChanged(true);
+    });
+    byId("btnScopePickAll").addEventListener("click", () => {
+      const visible = getFilteredAndSortedSessions();
+      for (const s of visible) {
+        selectedSessionIds.add(s.id);
+        manuallyDeselectedSessionIds.delete(s.id);
+        for (const m of s.members || []) excludedMemberIds.delete(m.id);
+      }
+      onScopeSelectionChanged(true);
+    });
+    byId("btnScopePickCurrent").addEventListener("click", () => {
+      if (!activeRootSessionId) return;
+      for (const s of lastSessions) {
+        if (s.id !== activeRootSessionId) manuallyDeselectedSessionIds.add(s.id);
+      }
+      manuallyDeselectedSessionIds.delete(activeRootSessionId);
+      selectedSessionIds = /* @__PURE__ */ new Set([activeRootSessionId]);
+      excludedMemberIds.clear();
+      expandedSessionIds.add(activeRootSessionId);
+      onScopeSelectionChanged(true);
+    });
+    byId("btnScopePickClear").addEventListener("click", () => {
+      for (const s of lastSessions) manuallyDeselectedSessionIds.add(s.id);
+      selectedSessionIds.clear();
+      excludedMemberIds.clear();
+      onScopeSelectionChanged(true);
+    });
+    document.querySelectorAll("#themeSegmented .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const val = btn.getAttribute("data-theme-val");
+        if (val && VALID_THEMES.has(val)) themePref = val;
+        syncTheme();
+        try {
+          await callServer("save_prefs", { theme: themePref });
+        } catch {
+        }
+      });
+    });
+    document.querySelectorAll("#langSegmented .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const val = btn.getAttribute("data-lang-val");
+        if (val && VALID_LANGS.has(val)) langPref = val;
+        applyStaticTranslations();
+        if (lastData) renderAll(lastData);
+        try {
+          await callServer("save_prefs", { lang: langPref });
+        } catch {
+        }
+      });
+    });
+    byId("btnRangeToday").addEventListener("click", () => setTodayRange(true));
+    byId("btnRange15m").addEventListener("click", () => setPresetRange(900));
+    byId("btnRange1h").addEventListener("click", () => setPresetRange(3600));
+    byId("btnRange24h").addEventListener("click", () => setPresetRange(86400));
+    byId("btnRange7d").addEventListener("click", () => setPresetRange(604800));
+    byId("btnRangeAll").addEventListener("click", () => resetTimeRange(true));
+    byId("btnRangeCustom").addEventListener("click", () => {
+      timeState.customOpen = !timeState.customOpen;
+      renderTimeToolbar(lastData);
+    });
+    byId("btnZoomIn").addEventListener("click", () => zoomRange(0.5));
+    byId("btnZoomOut").addEventListener("click", () => zoomRange(2));
+    byId("btnZoomReset").addEventListener("click", () => setTodayRange(true));
+    byId("btnApplyRange").addEventListener("click", applyManualTimeRange);
+    byId("rangeStartInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") applyManualTimeRange();
+    });
+    byId("rangeEndInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") applyManualTimeRange();
+    });
+    byId("includeSubagents").addEventListener("change", () => {
+      void (async () => {
+        await loadSessionList();
+        await fetchAndRender();
+      })();
+    });
+    byId("timelineMetric").addEventListener("change", () => {
+      if (lastData) {
+        const metric = byId("timelineMetric").value;
+        renderTimelineChart(
+          byId("timelineChart"),
+          byId("chartLegend"),
+          metric,
+          lastData,
+          chartCallbacks
+        );
+      }
+    });
+    byId("refreshRate").addEventListener("change", resetTimer);
+    byId("refreshNowBtn").addEventListener("click", () => {
+      void (async () => {
+        await loadSessionList();
+        await fetchAndRender();
+        await refreshExpandedMemberCalls();
+      })();
+    });
+  }
   function applyHostContext(ctx) {
     if (!ctx) return;
     if (ctx.theme === "light" || ctx.theme === "dark") hostTheme = ctx.theme;
@@ -27170,7 +27350,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     if (!payload || payload.mode !== "open") return false;
     toolSelectionApplied = true;
     if (typeof payload.includeSubagents === "boolean") {
-      el("includeSubagents").checked = payload.includeSubagents;
+      byId("includeSubagents").checked = payload.includeSubagents;
     }
     excludedMemberIds.clear();
     if (payload.all) {
@@ -27179,13 +27359,13 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
       selectedSessionIds = new Set(lastSessions.map((s) => s.id));
     } else if (Array.isArray(payload.selectedSessionIds) && payload.selectedSessionIds.length > 0) {
       const requested = payload.selectedSessionIds;
-      activeRootSessionId = requested[0];
+      activeRootSessionId = requested[0] ?? "";
       if (lastSessions.length === 0 || !requested.every((id) => lastSessions.some((s) => s.id === id))) {
         timeState.mode = "full";
         await loadSessionList();
       }
       selectedSessionIds = new Set(requested);
-      expandedSessionIds.add(activeRootSessionId);
+      if (activeRootSessionId) expandedSessionIds.add(activeRootSessionId);
     }
     updateScopeSummaryIndicators();
     renderScopeTable();
@@ -27194,32 +27374,38 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   app.onhostcontextchanged = (ctx) => applyHostContext(ctx);
   app.ontoolinput = ({ arguments: args }) => {
     if (args && typeof args.includeSubagents === "boolean") {
-      el("includeSubagents").checked = args.includeSubagents;
+      byId("includeSubagents").checked = args.includeSubagents;
     }
   };
   app.ontoolresult = (result) => {
     const sc = result?.structuredContent;
     if (sc && initialized) {
-      applyToolOpenArgs(sc).then((applied) => {
-        if (applied) fetchAndRender();
+      void applyToolOpenArgs(sc).then((applied) => {
+        if (applied) void fetchAndRender();
       });
     }
   };
   async function init() {
+    wireEvents();
     syncTheme();
     applyStaticTranslations();
     await app.connect();
     applyHostContext(app.getHostContext());
     try {
       const prefs = await callServer("get_prefs", {});
-      if (prefs?.lang && ["auto", "zh", "en"].includes(prefs.lang)) langPref = prefs.lang;
-      if (prefs?.theme && ["auto", "dark", "light"].includes(prefs.theme)) themePref = prefs.theme;
-      if (prefs?.scopeView && ["tree", "plain"].includes(prefs.scopeView)) scopeViewMode = prefs.scopeView;
+      if (prefs?.lang && VALID_LANGS.has(prefs.lang)) langPref = prefs.lang;
+      if (prefs?.theme && VALID_THEMES.has(prefs.theme)) themePref = prefs.theme;
+      if (prefs?.scopeView && VALID_SCOPE_VIEWS.has(prefs.scopeView)) {
+        scopeViewMode = prefs.scopeView;
+      }
       if (typeof prefs?.autoAddNew === "boolean") autoAddNew = prefs.autoAddNew;
       if (typeof prefs?.hideKilled === "boolean") hideKilled = prefs.hideKilled;
       if (Array.isArray(prefs?.scopeHiddenCols)) {
-        const validKeys = new Set(SCOPE_TOGGLEABLE_COLS.map((c) => c.key));
-        scopeHiddenCols = new Set(prefs.scopeHiddenCols.filter((k2) => validKeys.has(k2)));
+        scopeHiddenCols = new Set(
+          prefs.scopeHiddenCols.filter(
+            (k2) => typeof k2 === "string" && VALID_SCOPE_COLS.has(k2)
+          )
+        );
       }
     } catch {
     }
@@ -27237,7 +27423,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
     await fetchAndRender();
     resetTimer();
   }
-  init();
+  void init();
 })();
 </script>
 </body>

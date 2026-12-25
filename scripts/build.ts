@@ -12,7 +12,7 @@ fs.mkdirSync(DIST_DIR, { recursive: true });
 
 // 1. Bundle Node.js stdio MCP server into zero-dependency dist/mcp-server.mjs
 await esbuild.build({
-  entryPoints: [path.join(ROOT, "src", "mcp-server.mjs")],
+  entryPoints: [path.join(ROOT, "src", "mcp-server.ts")],
   outfile: path.join(DIST_DIR, "mcp-server.mjs"),
   bundle: true,
   platform: "node",
@@ -25,9 +25,9 @@ await esbuild.build({
   logLevel: "info",
 });
 
-// 2. Bundle browser MCP App client JS and inline into single-file dist/app.html
+// 2. Bundle browser MCP App client TS and inline into single-file dist/app.html
 const clientResult = await esbuild.build({
-  entryPoints: [path.join(ROOT, "src", "app-client.js")],
+  entryPoints: [path.join(ROOT, "src", "client", "app.ts")],
   bundle: true,
   platform: "browser",
   format: "iife",
@@ -37,7 +37,12 @@ const clientResult = await esbuild.build({
   logLevel: "info",
 });
 
-const jsCode = clientResult.outputFiles[0].text.replace(/<\/script>/gi, "<\\/script>");
+const bundledOutput = clientResult.outputFiles[0];
+if (!bundledOutput) {
+  throw new Error("esbuild produced no output for src/client/app.ts");
+}
+
+const jsCode = bundledOutput.text.replace(/<\/script>/gi, "<\\/script>");
 const templatePath = path.join(ROOT, "src", "app.template.html");
 const template = fs.readFileSync(templatePath, "utf8");
 const placeholder = "/*__APP_BUNDLE__*/";

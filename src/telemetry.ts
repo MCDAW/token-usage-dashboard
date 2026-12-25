@@ -2,97 +2,272 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import {
+  DEFAULT_HIDDEN_SCOPE_COLS,
+  ID_RE,
+  VALID_LANGS,
+  VALID_SCOPE_COLS,
+  VALID_SCOPE_VIEWS,
+  VALID_THEMES,
+  type AppliedRange,
+  type CallSeriesPoint,
+  type CallStatsSummary,
+  type CompactModelBreakdown,
+  type DashboardPrefs,
+  type DetailedCallRecord,
+  type FullBounds,
+  type LangPref,
+  type MemberCallRow,
+  type MemberCallsError,
+  type MemberCallsResult,
+  type MemberSummary,
+  type ModelMetricsRow,
+  type MultiSessionMetrics,
+  type OpusBreakdown,
+  type PrefsPatch,
+  type RoleType,
+  type ScopeColKey,
+  type ScopeViewMode,
+  type SelectedSessionMeta,
+  type SessionSummary,
+  type ThemePref,
+  type TimeWindowOptions,
+  type TimelineBucket,
+  type TranscriptEvent,
+} from "./types.ts";
 
-export const VALID_LANGS = new Set(["auto", "zh", "en"]);
-export const VALID_THEMES = new Set(["auto", "dark", "light"]);
-export const VALID_SCOPE_VIEWS = new Set(["tree", "plain"]);
-export const VALID_SCOPE_COLS = new Set([
-  "status",
-  "models",
-  "calls",
-  "input",
-  "cache",
-  "output",
-  "total",
-  "context",
-  "llmTime",
-  "avgTtft",
-  "speed",
-  "time",
-]);
-export const DEFAULT_HIDDEN_SCOPE_COLS = ["input", "output", "avgTtft"];
-export const ID_RE = /^[a-zA-Z0-9_-]{8,80}$/;
+export {
+  DEFAULT_HIDDEN_SCOPE_COLS,
+  ID_RE,
+  VALID_LANGS,
+  VALID_SCOPE_COLS,
+  VALID_SCOPE_VIEWS,
+  VALID_THEMES,
+};
 
-const SUBAGENT_NAMES = new Set(["browser", "research"]);
-const discoveredModelEnumMap = new Map();
-const convCallCache = new Map();
+const SUBAGENT_NAMES: ReadonlySet<string> = new Set(["browser", "research"]);
+const discoveredModelEnumMap = new Map<number, string>();
+const convCallCache = new Map<string, CachedConversationData>();
 
-export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
+type ProtoField =
+  | { f: number; w: 0; v: number }
+  | { f: number; w: 2; buf: Buffer }
+  | { f: number; w: 1 }
+  | { f: number; w: 5 };
+
+interface UsageProto {
+  modelEnum: number;
+  input: number;
+  output: number;
+  cacheRead: number;
+  thinking: number;
+  nonThinking: number;
+}
+
+interface StepMetadata {
+  created: number | null;
+  firstToken: number | null;
+  completed: number | null;
+  usage: UsageProto | null;
+  modelEnum: number | null;
+}
+
+interface TranscriptEntry {
+  step_index?: number;
+  type?: string;
+  model?: string;
+  created_at?: string;
+  content?: unknown;
+  input_tokens?: number;
+  cache_read_tokens?: number;
+  output_tokens?: number;
+}
+
+interface StepRow {
+  idx: number;
+  step_type: number;
+  status: number;
+  metadata: Uint8Array | Buffer | null;
+}
+
+interface CachedConversationData {
+  sig: string;
+  hasInFlight: boolean;
+  calls: DetailedCallRecord[];
+  events: TranscriptEvent[];
+  dbBytes: number;
+  totalTokens: number;
+  stepRows: number;
+  firstCreatedTs: number | null;
+}
+
+interface SummaryRow {
+  conversation_id: string;
+  title?: string | null;
+  agent_name?: string | null;
+  parent_conversation_id?: string | null;
+  nesting_depth?: number | null;
+  status?: string | null;
+  step_count?: number | null;
+  last_modified_time?: string | null;
+  not_fully_idle?: number | boolean | null;
+  killed?: number | boolean | null;
+  raw_summary?: Uint8Array | Buffer | null;
+}
+
+interface ParentEdgeRow {
+  conversation_id: string;
+  parent_id: string;
+}
+
+interface FamilyMember {
+  id: string;
+  depth: number;
+  parentId: string | null;
+  row: Partial<SummaryRow>;
+}
+
+interface MemberWithCalls {
+  id: string;
+  rootSessionId: string;
+  sessionTitle: string;
+  name: string;
+  agentType: string;
+  workerKey: string;
+  roleType: RoleType;
+  depth: number;
+  parentId: string | null;
+  status: string;
+  killed: boolean;
+  notFullyIdle: boolean;
+  stepCount: number;
+  lastModifiedTime: string | null;
+  excluded: boolean;
+  calls: DetailedCallRecord[];
+}
+
+export interface ListSessionsOptions extends TimeWindowOptions {
+  includeSubagents?: boolean;
+  onlyActiveInWindow?: boolean;
+}
+
+export interface CollectMetricsOptions extends TimeWindowOptions {
+  includeSubagents?: boolean;
+  excludeMemberIds?: readonly unknown[];
+}
+
+export interface GetMemberCallsOptions extends TimeWindowOptions {
+  conversationId?: unknown;
+  rootSessionId?: unknown;
+  limit?: unknown;
+}
+
+export interface ResolveSessionArgs {
+  all?: unknown;
+  ids?: unknown;
+  sessionIds?: unknown;
+  sessionId?: unknown;
+  id?: unknown;
+}
+
+export interface TelemetryContextOptions {
+  antigravityDir?: string;
+  dataDir?: string;
+}
+
+export interface TelemetryContext {
+  readonly antigravityDir: string;
+  readonly dataDir: string;
+  readPrefs(): DashboardPrefs;
+  writePrefs(patch?: PrefsPatch | null): DashboardPrefs;
+  listRootSessions(options?: ListSessionsOptions): SessionSummary[];
+  collectMultiSessionMetrics(
+    rootIds: string[],
+    options?: boolean | CollectMetricsOptions
+  ): MultiSessionMetrics;
+  getMemberCalls(options?: GetMemberCallsOptions): MemberCallsResult | MemberCallsError;
+  resolveRootSessionId(convId: string): string;
+  resolveRequestedSessionIds(
+    args?: ResolveSessionArgs
+  ): { ids: string[]; error?: undefined } | { error: string; ids?: undefined };
+  formatTextSummary(metrics: MultiSessionMetrics): string;
+}
+
+function asLangPref(v: unknown): LangPref {
+  return typeof v === "string" && VALID_LANGS.has(v) ? (v as LangPref) : "auto";
+}
+
+function asThemePref(v: unknown): ThemePref {
+  return typeof v === "string" && VALID_THEMES.has(v) ? (v as ThemePref) : "auto";
+}
+
+function asScopeViewMode(v: unknown): ScopeViewMode {
+  return typeof v === "string" && VALID_SCOPE_VIEWS.has(v) ? (v as ScopeViewMode) : "tree";
+}
+
+function defaultPrefs(): DashboardPrefs {
+  return {
+    lang: "auto",
+    theme: "auto",
+    scopeView: "tree",
+    autoAddNew: true,
+    hideKilled: false,
+    scopeHiddenCols: [...DEFAULT_HIDDEN_SCOPE_COLS],
+  };
+}
+
+export function createTelemetryContext(
+  { antigravityDir, dataDir }: TelemetryContextOptions = {}
+): TelemetryContext {
   const resolvedAntigravityDir =
     antigravityDir ||
     process.env.ANTIGRAVITY_DIR ||
     path.join(os.homedir(), ".gemini", "antigravity");
   const resolvedDataDir =
-    dataDir ||
-    process.env.ANTIGRAVITY_PLUGIN_DATA ||
-    os.tmpdir();
+    dataDir || process.env.ANTIGRAVITY_PLUGIN_DATA || os.tmpdir();
   const prefsPath = path.join(resolvedDataDir, "prefs.json");
 
-  function normalizeHiddenCols(raw) {
+  function normalizeHiddenCols(raw: unknown): ScopeColKey[] {
     if (!Array.isArray(raw)) return [...DEFAULT_HIDDEN_SCOPE_COLS];
-    const out = [];
-    const seen = new Set();
+    const out: ScopeColKey[] = [];
+    const seen = new Set<string>();
     for (const k of raw) {
       if (typeof k === "string" && VALID_SCOPE_COLS.has(k) && !seen.has(k)) {
         seen.add(k);
-        out.push(k);
+        out.push(k as ScopeColKey);
       }
     }
     return out;
   }
 
-  function readPrefs() {
+  function readPrefs(): DashboardPrefs {
     try {
-      if (!fs.existsSync(prefsPath)) {
-        return {
-          lang: "auto",
-          theme: "auto",
-          scopeView: "tree",
-          autoAddNew: true,
-          hideKilled: false,
-          scopeHiddenCols: [...DEFAULT_HIDDEN_SCOPE_COLS],
-        };
-      }
-      const parsed = JSON.parse(fs.readFileSync(prefsPath, "utf8"));
+      if (!fs.existsSync(prefsPath)) return defaultPrefs();
+      const parsed = JSON.parse(fs.readFileSync(prefsPath, "utf8")) as Partial<
+        Record<keyof DashboardPrefs, unknown>
+      > | null;
       return {
-        lang: VALID_LANGS.has(parsed?.lang) ? parsed.lang : "auto",
-        theme: VALID_THEMES.has(parsed?.theme) ? parsed.theme : "auto",
-        scopeView: VALID_SCOPE_VIEWS.has(parsed?.scopeView) ? parsed.scopeView : "tree",
+        lang: asLangPref(parsed?.lang),
+        theme: asThemePref(parsed?.theme),
+        scopeView: asScopeViewMode(parsed?.scopeView),
         autoAddNew: typeof parsed?.autoAddNew === "boolean" ? parsed.autoAddNew : true,
         hideKilled: typeof parsed?.hideKilled === "boolean" ? parsed.hideKilled : false,
         scopeHiddenCols: normalizeHiddenCols(parsed?.scopeHiddenCols),
       };
     } catch {
-      return {
-        lang: "auto",
-        theme: "auto",
-        scopeView: "tree",
-        autoAddNew: true,
-        hideKilled: false,
-        scopeHiddenCols: [...DEFAULT_HIDDEN_SCOPE_COLS],
-      };
+      return defaultPrefs();
     }
   }
 
-  function writePrefs(patch) {
-    const next = { ...readPrefs() };
-    if (patch && VALID_LANGS.has(patch.lang)) {
+  function writePrefs(patch?: PrefsPatch | null): DashboardPrefs {
+    const next: DashboardPrefs = { ...readPrefs() };
+    if (patch && patch.lang && VALID_LANGS.has(patch.lang)) {
       next.lang = patch.lang;
     }
-    if (patch && VALID_THEMES.has(patch.theme)) {
+    if (patch && patch.theme && VALID_THEMES.has(patch.theme)) {
       next.theme = patch.theme;
     }
-    if (patch && VALID_SCOPE_VIEWS.has(patch.scopeView)) {
+    if (patch && patch.scopeView && VALID_SCOPE_VIEWS.has(patch.scopeView)) {
       next.scopeView = patch.scopeView;
     }
     if (patch && typeof patch.autoAddNew === "boolean") {
@@ -113,22 +288,22 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return next;
   }
 
-  function sleepSync(ms) {
+  function sleepSync(ms: number): void {
     const sab = new SharedArrayBuffer(4);
     const ia = new Int32Array(sab);
     Atomics.wait(ia, 0, 0, ms);
   }
 
-  function withReadOnlyDb(dbPath, fn) {
-    let lastErr = null;
+  function withReadOnlyDb<T>(dbPath: string, fn: (db: DatabaseSync) => T): T {
+    let lastErr: unknown = null;
     for (let attempt = 0; attempt < 4; attempt++) {
-      let db = null;
+      let db: DatabaseSync | null = null;
       try {
         db = new DatabaseSync(dbPath, { readOnly: true });
         return fn(db);
       } catch (err) {
         lastErr = err;
-        const msg = String(err?.message || err);
+        const msg = err instanceof Error ? err.message : String(err);
         if (
           attempt < 3 &&
           (msg.includes("SQLITE_BUSY") ||
@@ -152,7 +327,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     throw lastErr;
   }
 
-  function safeStat(filePath) {
+  function safeStat(filePath: string): fs.Stats | null {
     try {
       return fs.statSync(filePath);
     } catch {
@@ -160,19 +335,19 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     }
   }
 
-  function statSig(st) {
+  function statSig(st: fs.Stats | null): string {
     if (!st) return "0:0";
     return `${st.mtimeMs}:${st.size}`;
   }
 
-  function decodeProto(buf) {
-    const out = [];
+  function decodeProto(buf: Buffer): ProtoField[] {
+    const out: ProtoField[] = [];
     let i = 0;
     while (i < buf.length) {
       let tag = 0;
       let shift = 0;
       while (i < buf.length) {
-        const b = buf[i++];
+        const b = buf[i++] ?? 0;
         tag |= (b & 0x7f) << shift;
         if (!(b & 0x80)) break;
         shift += 7;
@@ -183,7 +358,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         let val = 0n;
         let s = 0n;
         while (i < buf.length) {
-          const b = buf[i++];
+          const b = buf[i++] ?? 0;
           val |= BigInt(b & 0x7f) << s;
           if (!(b & 0x80)) break;
           s += 7n;
@@ -193,7 +368,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         let len = 0;
         let s = 0;
         while (i < buf.length) {
-          const b = buf[i++];
+          const b = buf[i++] ?? 0;
           len |= (b & 0x7f) << s;
           if (!(b & 0x80)) break;
           s += 7;
@@ -215,7 +390,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return out;
   }
 
-  function parseTimestamp(buf) {
+  function parseTimestamp(buf: Buffer | undefined): number | null {
     if (!buf || buf.length === 0) return null;
     let sec = 0;
     let nanos = 0;
@@ -227,7 +402,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return sec + nanos / 1e9;
   }
 
-  function parseStepMetadata(buf) {
+  function parseStepMetadata(buf: Buffer | undefined): StepMetadata {
     if (!buf || buf.length === 0) {
       return {
         created: null,
@@ -237,11 +412,11 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         modelEnum: null,
       };
     }
-    let created = null;
-    let firstToken = null;
-    let completed = null;
-    let usage = null;
-    let modelEnum = null;
+    let created: number | null = null;
+    let firstToken: number | null = null;
+    let completed: number | null = null;
+    let usage: UsageProto | null = null;
+    let modelEnum: number | null = null;
 
     for (const x of decodeProto(buf)) {
       if (x.f === 1 && x.w === 2) created = parseTimestamp(x.buf);
@@ -270,23 +445,26 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return { created, firstToken, completed, usage, modelEnum };
   }
 
-  function readTranscriptInfo(tpath, isRoot) {
-    const stepMap = new Map();
-    const events = [];
+  function readTranscriptInfo(
+    tpath: string,
+    isRoot: boolean
+  ): { stepMap: Map<number, TranscriptEntry>; events: TranscriptEvent[] } {
+    const stepMap = new Map<number, TranscriptEntry>();
+    const events: TranscriptEvent[] = [];
     if (!fs.existsSync(tpath)) return { stepMap, events };
 
     const raw = fs.readFileSync(tpath, "utf8");
     const lines = raw.split("\n");
-    let prevModel = null;
+    let prevModel: string | null = null;
 
     for (const line of lines) {
       if (!line) continue;
       if (!isRoot && !line.includes('"model"') && !line.includes('"PLANNER_RESPONSE"')) {
         continue;
       }
-      let obj;
+      let obj: TranscriptEntry;
       try {
-        obj = JSON.parse(line);
+        obj = JSON.parse(line) as TranscriptEntry;
       } catch {
         continue;
       }
@@ -296,7 +474,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       if (isRoot) {
         if (obj.model && obj.model !== prevModel) {
           events.push({
-            step: obj.step_index,
+            step: obj.step_index ?? 0,
             time: obj.created_at,
             kind: "model_switch",
             model: obj.model,
@@ -304,7 +482,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           });
           prevModel = obj.model;
         }
-        if (obj.type === "USER_INPUT" && obj.step_index > 0) {
+        if (obj.type === "USER_INPUT" && (obj.step_index ?? 0) > 0) {
           const clean = String(obj.content || "")
             .replace(/<[^>]+>/g, " ")
             .replace(/\s+/g, " ")
@@ -312,7 +490,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
             .slice(0, 140);
           if (clean) {
             events.push({
-              step: obj.step_index,
+              step: obj.step_index ?? 0,
               time: obj.created_at,
               kind: "user_input",
               label: clean,
@@ -324,7 +502,11 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return { stepMap, events };
   }
 
-  function loadConversationData(convId, isRoot, modelEnumMap = discoveredModelEnumMap) {
+  function loadConversationData(
+    convId: string,
+    isRoot: boolean,
+    modelEnumMap: Map<number, string> = discoveredModelEnumMap
+  ): CachedConversationData {
     const dbPath = path.join(resolvedAntigravityDir, "conversations", `${convId}.db`);
     const walPath = `${dbPath}-wal`;
     const tpath = path.join(
@@ -349,21 +531,21 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     }
 
     const { stepMap, events } = readTranscriptInfo(tpath, isRoot);
-    let steps = [];
+    let steps: StepRow[] = [];
     if (dbStat) {
       steps = withReadOnlyDb(dbPath, (db) =>
         db
           .prepare(
             "SELECT idx, step_type, status, metadata FROM steps WHERE step_type = 15 ORDER BY idx"
           )
-          .all()
+          .all() as unknown as StepRow[]
       );
     }
 
-    const calls = [];
+    const calls: DetailedCallRecord[] = [];
     let hasInFlight = false;
     let totalTokens = 0;
-    let firstCreatedTs = null;
+    let firstCreatedTs: number | null = null;
 
     for (const s of steps) {
       if (!s.metadata) continue;
@@ -440,7 +622,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       firstCreatedTs = dbStat.birthtimeMs / 1000;
     }
 
-    const entry = {
+    const entry: CachedConversationData = {
       sig,
       hasInFlight,
       calls,
@@ -454,7 +636,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return entry;
   }
 
-  function readSummaryGraph() {
+  function readSummaryGraph(): { allRows: SummaryRow[]; parentEdges: ParentEdgeRow[] } {
     const summaryDbPath = path.join(resolvedAntigravityDir, "conversation_summaries.db");
     if (!fs.existsSync(summaryDbPath)) {
       return { allRows: [], parentEdges: [] };
@@ -467,45 +649,65 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
                   not_fully_idle, killed, raw_summary
            FROM conversation_summaries`
         )
-        .all();
+        .all() as unknown as SummaryRow[];
       const parentEdges = db
         .prepare("SELECT conversation_id, parent_id FROM conversation_parents")
-        .all();
+        .all() as unknown as ParentEdgeRow[];
       return { allRows, parentEdges };
     });
   }
 
-  function buildGraphIndexes(allRows, parentEdges) {
-    const byId = new Map(allRows.map((r) => [r.conversation_id, r]));
-    const childrenOf = new Map();
-    const parentOf = new Map();
+  function buildGraphIndexes(
+    allRows: SummaryRow[],
+    parentEdges: ParentEdgeRow[]
+  ): {
+    byId: Map<string, SummaryRow>;
+    childrenOf: Map<string, Set<string>>;
+    parentOf: Map<string, string>;
+  } {
+    const byId = new Map<string, SummaryRow>(allRows.map((r) => [r.conversation_id, r]));
+    const childrenOf = new Map<string, Set<string>>();
+    const parentOf = new Map<string, string>();
 
     for (const e of parentEdges) {
       if (e.conversation_id && e.parent_id) {
         parentOf.set(e.conversation_id, e.parent_id);
-        if (!childrenOf.has(e.parent_id)) childrenOf.set(e.parent_id, new Set());
-        childrenOf.get(e.parent_id).add(e.conversation_id);
+        let kids = childrenOf.get(e.parent_id);
+        if (!kids) {
+          kids = new Set();
+          childrenOf.set(e.parent_id, kids);
+        }
+        kids.add(e.conversation_id);
       }
     }
     for (const r of allRows) {
       if (r.parent_conversation_id) {
         parentOf.set(r.conversation_id, r.parent_conversation_id);
-        if (!childrenOf.has(r.parent_conversation_id)) {
-          childrenOf.set(r.parent_conversation_id, new Set());
+        let kids = childrenOf.get(r.parent_conversation_id);
+        if (!kids) {
+          kids = new Set();
+          childrenOf.set(r.parent_conversation_id, kids);
         }
-        childrenOf.get(r.parent_conversation_id).add(r.conversation_id);
+        kids.add(r.conversation_id);
       }
     }
     return { byId, childrenOf, parentOf };
   }
 
-  function traverseFamily(rootId, byId, childrenOf) {
-    const family = [];
-    const seen = new Set([rootId]);
-    const queue = [{ id: rootId, depth: 0, parentId: null }];
+  function traverseFamily(
+    rootId: string,
+    byId: Map<string, SummaryRow>,
+    childrenOf: Map<string, Set<string>>
+  ): FamilyMember[] {
+    const family: FamilyMember[] = [];
+    const seen = new Set<string>([rootId]);
+    const queue: Array<{ id: string; depth: number; parentId: string | null }> = [
+      { id: rootId, depth: 0, parentId: null },
+    ];
 
     while (queue.length > 0) {
       const cur = queue.shift();
+      if (!cur) break;
       family.push({
         id: cur.id,
         depth: cur.depth,
@@ -525,13 +727,13 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return family;
   }
 
-  function resolveRootSessionId(convId) {
+  function resolveRootSessionId(convId: string): string {
     if (!convId || !ID_RE.test(convId)) return "";
     const { allRows, parentEdges } = readSummaryGraph();
     const { parentOf } = buildGraphIndexes(allRows, parentEdges);
 
     let cur = convId;
-    const seen = new Set([cur]);
+    const seen = new Set<string>([cur]);
     while (parentOf.has(cur)) {
       const next = parentOf.get(cur);
       if (!next || seen.has(next)) break;
@@ -541,20 +743,25 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return cur;
   }
 
-  function parseSqliteTimeSec(str) {
+  function parseSqliteTimeSec(str: string | null | undefined): number | null {
     if (!str) return null;
     const ms = Date.parse(String(str).replace(" ", "T"));
     return Number.isFinite(ms) ? ms / 1000 : null;
   }
 
-  function resolveTimeWindow(options = {}, nowSec = Date.now() / 1000) {
+  function resolveTimeWindow(
+    options: TimeWindowOptions = {},
+    nowSec: number = Date.now() / 1000
+  ): AppliedRange | null {
     if (!options || typeof options !== "object") return null;
     const windowSec = Number(options.windowSec);
     if (Number.isFinite(windowSec) && windowSec > 0) {
       return { startTs: nowSec - windowSec, endTs: nowSec, windowSec, isLive: true };
     }
-    const hasStart = options.startTs !== undefined && options.startTs !== null && options.startTs !== "";
-    const hasEnd = options.endTs !== undefined && options.endTs !== null && options.endTs !== "";
+    const hasStart =
+      options.startTs !== undefined && options.startTs !== null && options.startTs !== "";
+    const hasEnd =
+      options.endTs !== undefined && options.endTs !== null && options.endTs !== "";
     const startTs = hasStart ? Number(options.startTs) : NaN;
     const endTs = hasEnd ? Number(options.endTs) : NaN;
     if (Number.isFinite(startTs) && Number.isFinite(endTs) && endTs > startTs) {
@@ -566,7 +773,9 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return null;
   }
 
-  function filterCallsByWindow(calls, win, nowSec) {
+  function filterCallsByWindow<
+    T extends { inFlight: boolean; created: number | null; completed: number | null },
+  >(calls: T[], win: AppliedRange | null, nowSec: number): T[] {
     if (!win) return calls;
     return calls.filter((c) => {
       if (c.inFlight) {
@@ -578,14 +787,20 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     });
   }
 
-  function extractSubagentRole(rawSummary) {
+  function extractSubagentRole(rawSummary: Uint8Array | Buffer | null | undefined): string {
     if (!rawSummary) return "";
     try {
-      const f17 = decodeProto(Buffer.from(rawSummary)).find((x) => x.f === 17 && x.w === 2);
+      const f17 = decodeProto(Buffer.from(rawSummary)).find(
+        (x): x is Extract<ProtoField, { w: 2 }> => x.f === 17 && x.w === 2
+      );
       if (!f17) return "";
-      const f8 = decodeProto(f17.buf).find((x) => x.f === 8 && x.w === 2);
+      const f8 = decodeProto(f17.buf).find(
+        (x): x is Extract<ProtoField, { w: 2 }> => x.f === 8 && x.w === 2
+      );
       if (!f8) return "";
-      const f2 = decodeProto(f8.buf).find((x) => x.f === 2 && x.w === 2);
+      const f2 = decodeProto(f8.buf).find(
+        (x): x is Extract<ProtoField, { w: 2 }> => x.f === 2 && x.w === 2
+      );
       if (!f2) return "";
       return f2.buf.toString("utf8").trim();
     } catch {
@@ -593,14 +808,19 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     }
   }
 
-  function classifyMember(member) {
+  function classifyMember(member: FamilyMember): {
+    isRoot: boolean;
+    name: string;
+    agentType: string;
+    roleType: RoleType;
+  } {
     const isRoot = member.depth === 0;
     const rawName = member.row?.agent_name || "";
     const rawRole = isRoot ? "" : extractSubagentRole(member.row?.raw_summary);
     const roleLabel =
       rawRole && /^Swarm Worker \(.+\)$/.test(rawRole) && rawName ? rawName : rawRole;
     const name = isRoot ? "coordinator" : roleLabel || rawName || member.id.slice(0, 8);
-    const roleType = isRoot
+    const roleType: RoleType = isRoot
       ? "coordinator"
       : SUBAGENT_NAMES.has(rawName)
         ? "subagent"
@@ -608,11 +828,128 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return { isRoot, name, agentType: isRoot ? "coordinator" : rawName, roleType };
   }
 
-  function summarizeCompactModels(calls, nowSec) {
-    const byM = new Map();
+  function percentile(sortedArr: number[], p: number): number | null {
+    if (sortedArr.length === 0) return null;
+    const idx = Math.min(
+      sortedArr.length - 1,
+      Math.max(0, Math.floor((sortedArr.length - 1) * p))
+    );
+    return sortedArr[idx] ?? null;
+  }
+
+  function summarizeCalls(calls: DetailedCallRecord[], nowSec: number): CallStatsSummary {
+    let callsCompleted = 0;
+    let inFlightCount = 0;
+    let inputTokens = 0;
+    let cacheReadTokens = 0;
+    let outputTokens = 0;
+    let thinkingTokens = 0;
+    let nonThinkingOutputTokens = 0;
+    let sumLlmSec = 0;
+    let durCount = 0;
+    let ttftSum = 0;
+    let ttftCount = 0;
+    let streamDurSum = 0;
+    let streamOutSum = 0;
+    let minTs = Infinity;
+    let maxTs = -Infinity;
+    let lastCtxTs = -Infinity;
+    let lastContextTokens = 0;
+    let maxContextTokens = 0;
+    const durations: number[] = [];
+    const ttfts: number[] = [];
+
     for (const c of calls) {
-      if (!byM.has(c.model)) byM.set(c.model, []);
-      byM.get(c.model).push(c);
+      if (c.created && c.created < minTs) minTs = c.created;
+      const endTs = c.completed || (c.inFlight ? nowSec : c.created);
+      if (endTs && endTs > maxTs) maxTs = endTs;
+
+      if (c.inFlight) {
+        inFlightCount++;
+        continue;
+      }
+
+      callsCompleted++;
+      const ctxSize = (c.input || 0) + (c.cacheRead || 0);
+      if (ctxSize > maxContextTokens) maxContextTokens = ctxSize;
+      if (endTs && endTs >= lastCtxTs) {
+        lastCtxTs = endTs;
+        lastContextTokens = ctxSize;
+      }
+      inputTokens += c.input;
+      cacheReadTokens += c.cacheRead;
+      outputTokens += c.output;
+      thinkingTokens += c.thinking;
+      nonThinkingOutputTokens += c.nonThinking;
+
+      if (c.dur != null && c.dur >= 0) {
+        sumLlmSec += c.dur;
+        durCount++;
+        durations.push(c.dur);
+      }
+      if (c.ttft != null && c.ttft >= 0) {
+        ttftSum += c.ttft;
+        ttftCount++;
+        ttfts.push(c.ttft);
+      }
+      if (c.streamDur != null && c.streamDur > 0) {
+        streamDurSum += c.streamDur;
+        streamOutSum += c.output;
+      }
+    }
+
+    durations.sort((a, b) => a - b);
+    ttfts.sort((a, b) => a - b);
+
+    const totalInputAll = inputTokens + cacheReadTokens;
+    const totalTokens = inputTokens + cacheReadTokens + outputTokens;
+    const nonCachedTokens = inputTokens + outputTokens;
+    const cacheHitRate = totalInputAll > 0 ? cacheReadTokens / totalInputAll : 0;
+    const wallSec =
+      Number.isFinite(minTs) && Number.isFinite(maxTs) && maxTs >= minTs ? maxTs - minTs : 0;
+
+    return {
+      calls: callsCompleted,
+      inFlight: inFlightCount,
+      inputTokens,
+      cacheReadTokens,
+      outputTokens,
+      thinkingTokens,
+      nonThinkingOutputTokens,
+      totalTokens,
+      nonCachedTokens,
+      cacheHitRate,
+      lastContextTokens,
+      maxContextTokens,
+      firstTs: Number.isFinite(minTs) ? minTs : null,
+      lastTs: Number.isFinite(maxTs) ? maxTs : null,
+      wallSec,
+      sumLlmSec,
+      avgCallSec: durCount > 0 ? sumLlmSec / durCount : 0,
+      medianCallSec: percentile(durations, 0.5) || 0,
+      p90CallSec: percentile(durations, 0.9) || 0,
+      avgTtftSec: ttftCount > 0 ? ttftSum / ttftCount : 0,
+      medianTtftSec: percentile(ttfts, 0.5) || 0,
+      effectiveOutTokPerSec: sumLlmSec > 0 ? outputTokens / sumLlmSec : 0,
+      streamOutTokPerSec: streamDurSum > 0 ? streamOutSum / streamDurSum : 0,
+      avgOutPerCall: callsCompleted > 0 ? outputTokens / callsCompleted : 0,
+      callsPerWallMin: wallSec > 0 ? callsCompleted / (wallSec / 60) : 0,
+      outTokPerWallMin: wallSec > 0 ? outputTokens / (wallSec / 60) : 0,
+    };
+  }
+
+  function summarizeCompactModels(
+    calls: DetailedCallRecord[],
+    nowSec: number
+  ): CompactModelBreakdown[] {
+    const byM = new Map<string, DetailedCallRecord[]>();
+    for (const c of calls) {
+      let list = byM.get(c.model);
+      if (!list) {
+        list = [];
+        byM.set(c.model, list);
+      }
+      list.push(c);
     }
     return [...byM.entries()]
       .map(([model, list]) => {
@@ -628,7 +965,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       .sort((a, b) => (a.firstTs || 0) - (b.firstTs || 0));
   }
 
-  function listRootSessions(options = {}) {
+  function listRootSessions(options: ListSessionsOptions = {}): SessionSummary[] {
     const nowSec = Date.now() / 1000;
     const includeSubagents = options?.includeSubagents !== false;
     const onlyActiveInWindow = options?.onlyActiveInWindow === true;
@@ -644,18 +981,18 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       )
       .slice(0, 100);
 
-    const sessions = roots.map((r) => {
+    const sessions: SessionSummary[] = roots.map((r) => {
       const rootId = r.conversation_id;
       const family = traverseFamily(rootId, byId, childrenOf);
       let familySteps = 0;
       let allTimeTokens = 0;
       let dbBytes = 0;
       let activeCount = 0;
-      let createdTs = null;
+      let createdTs: number | null = null;
       let updatedTs = parseSqliteTimeSec(r.last_modified_time);
 
-      const members = [];
-      const rootCallsInWin = [];
+      const members: MemberSummary[] = [];
+      const rootCallsInWin: DetailedCallRecord[] = [];
 
       for (const m of family) {
         const { isRoot, name, agentType, roleType } = classifyMember(m);
@@ -781,118 +1118,11 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return sessions;
   }
 
-  function percentile(sortedArr, p) {
-    if (sortedArr.length === 0) return null;
-    const idx = Math.min(
-      sortedArr.length - 1,
-      Math.max(0, Math.floor((sortedArr.length - 1) * p))
-    );
-    return sortedArr[idx];
-  }
-
-  function summarizeCalls(calls, nowSec) {
-    let callsCompleted = 0;
-    let inFlightCount = 0;
-    let inputTokens = 0;
-    let cacheReadTokens = 0;
-    let outputTokens = 0;
-    let thinkingTokens = 0;
-    let nonThinkingOutputTokens = 0;
-    let sumLlmSec = 0;
-    let durCount = 0;
-    let ttftSum = 0;
-    let ttftCount = 0;
-    let streamDurSum = 0;
-    let streamOutSum = 0;
-    let minTs = Infinity;
-    let maxTs = -Infinity;
-    let lastCtxTs = -Infinity;
-    let lastContextTokens = 0;
-    let maxContextTokens = 0;
-    const durations = [];
-    const ttfts = [];
-
-    for (const c of calls) {
-      if (c.created && c.created < minTs) minTs = c.created;
-      const endTs = c.completed || (c.inFlight ? nowSec : c.created);
-      if (endTs && endTs > maxTs) maxTs = endTs;
-
-      if (c.inFlight) {
-        inFlightCount++;
-        continue;
-      }
-
-      callsCompleted++;
-      const ctxSize = (c.input || 0) + (c.cacheRead || 0);
-      if (ctxSize > maxContextTokens) maxContextTokens = ctxSize;
-      if (endTs && endTs >= lastCtxTs) {
-        lastCtxTs = endTs;
-        lastContextTokens = ctxSize;
-      }
-      inputTokens += c.input;
-      cacheReadTokens += c.cacheRead;
-      outputTokens += c.output;
-      thinkingTokens += c.thinking;
-      nonThinkingOutputTokens += c.nonThinking;
-
-      if (c.dur != null && c.dur >= 0) {
-        sumLlmSec += c.dur;
-        durCount++;
-        durations.push(c.dur);
-      }
-      if (c.ttft != null && c.ttft >= 0) {
-        ttftSum += c.ttft;
-        ttftCount++;
-        ttfts.push(c.ttft);
-      }
-      if (c.streamDur != null && c.streamDur > 0) {
-        streamDurSum += c.streamDur;
-        streamOutSum += c.output;
-      }
-    }
-
-    durations.sort((a, b) => a - b);
-    ttfts.sort((a, b) => a - b);
-
-    const totalInputAll = inputTokens + cacheReadTokens;
-    const totalTokens = inputTokens + cacheReadTokens + outputTokens;
-    const nonCachedTokens = inputTokens + outputTokens;
-    const cacheHitRate = totalInputAll > 0 ? cacheReadTokens / totalInputAll : 0;
-    const wallSec =
-      isFinite(minTs) && isFinite(maxTs) && maxTs >= minTs ? maxTs - minTs : 0;
-
-    return {
-      calls: callsCompleted,
-      inFlight: inFlightCount,
-      inputTokens,
-      cacheReadTokens,
-      outputTokens,
-      thinkingTokens,
-      nonThinkingOutputTokens,
-      totalTokens,
-      nonCachedTokens,
-      cacheHitRate,
-      lastContextTokens,
-      maxContextTokens,
-      firstTs: isFinite(minTs) ? minTs : null,
-      lastTs: isFinite(maxTs) ? maxTs : null,
-      wallSec,
-      sumLlmSec,
-      avgCallSec: durCount > 0 ? sumLlmSec / durCount : 0,
-      medianCallSec: percentile(durations, 0.5) || 0,
-      p90CallSec: percentile(durations, 0.9) || 0,
-      avgTtftSec: ttftCount > 0 ? ttftSum / ttftCount : 0,
-      medianTtftSec: percentile(ttfts, 0.5) || 0,
-      effectiveOutTokPerSec: sumLlmSec > 0 ? outputTokens / sumLlmSec : 0,
-      streamOutTokPerSec: streamDurSum > 0 ? streamOutSum / streamDurSum : 0,
-      avgOutPerCall: callsCompleted > 0 ? outputTokens / callsCompleted : 0,
-      callsPerWallMin: wallSec > 0 ? callsCompleted / (wallSec / 60) : 0,
-      outTokPerWallMin: wallSec > 0 ? outputTokens / (wallSec / 60) : 0,
-    };
-  }
-
-  function collectMultiSessionMetrics(rootIds, options = true) {
-    const opts =
+  function collectMultiSessionMetrics(
+    rootIds: string[],
+    options: boolean | CollectMetricsOptions = true
+  ): MultiSessionMetrics {
+    const opts: CollectMetricsOptions =
       typeof options === "boolean"
         ? { includeSubagents: options }
         : options && typeof options === "object"
@@ -911,21 +1141,21 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     const { byId, childrenOf } = buildGraphIndexes(allRows, parentEdges);
     const modelEnumMap = discoveredModelEnumMap;
 
-    const rawMembers = [];
-    const unfilteredCalls = [];
-    const allCalls = [];
-    const seenConvIds = new Set();
-    const selectedSessions = [];
-    const firstWorkerSpawnByRoot = new Map();
-    let rootEvents = [];
+    const rawMembers: MemberWithCalls[] = [];
+    const unfilteredCalls: DetailedCallRecord[] = [];
+    const allCalls: DetailedCallRecord[] = [];
+    const seenConvIds = new Set<string>();
+    const selectedSessions: SelectedSessionMeta[] = [];
+    const firstWorkerSpawnByRoot = new Map<string, number>();
+    let rootEvents: TranscriptEvent[] = [];
 
     for (const rootId of rootIds) {
-      const family =
+      const family: FamilyMember[] =
         allRows.length > 0
           ? traverseFamily(rootId, byId, childrenOf)
           : [{ id: rootId, depth: 0, parentId: null, row: {} }];
 
-      const rootRow = byId.get(rootId) || {};
+      const rootRow: Partial<SummaryRow> = byId.get(rootId) || {};
       const sessionTitle = rootRow.title || rootId.slice(0, 8);
       let sessionTokens = 0;
       let sessionMembers = 0;
@@ -944,7 +1174,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           rootEvents = convData.events;
         }
 
-        const rawMemberCalls = convData.calls.map((c) => {
+        const rawMemberCalls: DetailedCallRecord[] = convData.calls.map((c) => {
           const elapsedSec =
             c.inFlight && c.created ? Math.max(0, nowSec - c.created) : c.elapsedSec;
           return {
@@ -1012,17 +1242,17 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       (m) => (includeSubagents || m.roleType !== "subagent") && !m.excluded
     );
 
-    const fullCompletedTimes = [];
+    const fullCompletedTimes: number[] = [];
     for (const c of unfilteredCalls) {
       if (c.inFlight) continue;
       const ts = c.created || c.completed;
       if (ts != null) fullCompletedTimes.push(ts);
     }
     fullCompletedTimes.sort((a, b) => a - b);
-    let fullBounds = null;
+    let fullBounds: FullBounds | null = null;
     if (fullCompletedTimes.length > 0) {
-      let minTs = fullCompletedTimes[0];
-      let maxTs = fullCompletedTimes[fullCompletedTimes.length - 1];
+      let minTs = fullCompletedTimes[0] ?? 0;
+      let maxTs = fullCompletedTimes[fullCompletedTimes.length - 1] ?? minTs;
       if (maxTs <= minTs) {
         minTs -= 30;
         maxTs += 30;
@@ -1058,23 +1288,27 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       .filter((c) => c.inFlight)
       .sort((a, b) => (b.elapsedSec || 0) - (a.elapsedSec || 0));
 
-    const modelGroups = new Map();
+    const modelGroups = new Map<string, DetailedCallRecord[]>();
     for (const c of allCalls) {
-      if (!modelGroups.has(c.model)) modelGroups.set(c.model, []);
-      modelGroups.get(c.model).push(c);
+      let list = modelGroups.get(c.model);
+      if (!list) {
+        list = [];
+        modelGroups.set(c.model, list);
+      }
+      list.push(c);
     }
-    const byModel = [...modelGroups.entries()]
+    const byModel: ModelMetricsRow[] = [...modelGroups.entries()]
       .map(([model, list]) => ({
         model,
         ...summarizeCalls(list, nowSec),
       }))
       .sort((a, b) => (a.firstTs || 0) - (b.firstTs || 0));
 
-    let opusBreakdown = null;
+    let opusBreakdown: OpusBreakdown | null = null;
     if (rootIds.length === 1) {
       const opusCalls = allCalls.filter((c) => c.model.includes("opus"));
       if (opusCalls.length > 0) {
-        const splitTs = firstWorkerSpawnByRoot.get(rootIds[0]) ?? null;
+        const splitTs = firstWorkerSpawnByRoot.get(rootIds[0] ?? "") ?? null;
         const preSwarm = splitTs
           ? opusCalls.filter((c) => (c.created || 0) < splitTs)
           : opusCalls;
@@ -1089,58 +1323,6 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       }
     }
 
-    const workers = filteredMembers.map((m) => {
-      const stats = summarizeCalls(m.calls, nowSec);
-      const inFlight = m.calls.find((c) => c.inFlight) || null;
-      const lastCall = m.calls.length > 0 ? m.calls[m.calls.length - 1] : null;
-      const byM = new Map();
-      for (const c of m.calls) {
-        if (!byM.has(c.model)) byM.set(c.model, []);
-        byM.get(c.model).push(c);
-      }
-      const modelBreakdown = [...byM.entries()]
-        .map(([model, list]) => ({
-          model,
-          ...summarizeCalls(list, nowSec),
-        }))
-        .sort((a, b) => (a.firstTs || 0) - (b.firstTs || 0));
-
-      return {
-        id: m.id,
-        rootSessionId: m.rootSessionId,
-        sessionTitle: m.sessionTitle,
-        name: m.name,
-        workerKey: m.workerKey,
-        roleType: m.roleType,
-        status: m.status,
-        killed: m.killed,
-        notFullyIdle: m.notFullyIdle,
-        stepCount: m.stepCount,
-        currentModel: lastCall ? lastCall.model : null,
-        modelsUsed: modelBreakdown.map((x) => x.model),
-        inFlightCall: inFlight
-          ? {
-              step: inFlight.step,
-              model: inFlight.model,
-              created: inFlight.created,
-              elapsedSec: inFlight.elapsedSec,
-            }
-          : null,
-        ...stats,
-        modelBreakdown,
-      };
-    });
-
-    const roleOrder = { coordinator: 0, swarm_worker: 1, subagent: 2 };
-    workers.sort((a, b) => {
-      if (rootIds.length > 1) {
-        return b.totalTokens - a.totalTokens;
-      }
-      const rd = (roleOrder[a.roleType] ?? 9) - (roleOrder[b.roleType] ?? 9);
-      if (rd !== 0) return rd;
-      return b.totalTokens - a.totalTokens;
-    });
-
     const sortedCalls = [...allCalls].sort((a, b) => {
       if (a.inFlight !== b.inFlight) return a.inFlight ? -1 : 1;
       const ta = a.completed || a.created || 0;
@@ -1149,11 +1331,14 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     });
 
     const isMulti = rootIds.length > 1;
-    const callSeries = allCalls
-      .filter((c) => !c.inFlight && c.created && c.dur != null)
+    const callSeries: CallSeriesPoint[] = allCalls
+      .filter(
+        (c): c is DetailedCallRecord & { created: number; dur: number } =>
+          !c.inFlight && c.created != null && c.dur != null
+      )
       .sort((a, b) => a.created - b.created)
       .map((c) => {
-        const pt = {
+        const pt: CallSeriesPoint = {
           ts: Math.round(c.created),
           dur: Number(c.dur.toFixed(2)),
           out: c.output,
@@ -1161,7 +1346,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           cacheRead: c.cacheRead,
           outPerSec: c.outPerSec != null ? Number(c.outPerSec.toFixed(1)) : 0,
           model: c.model,
-          worker: c.worker,
+          worker: c.worker || "",
           step: c.step,
         };
         if (c.ttft != null) pt.ttft = Number(c.ttft.toFixed(2));
@@ -1171,10 +1356,14 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
 
     // Build exact server-side timeline buckets (always tiny, exact across unlimited calls)
     const callSeriesTotal = callSeries.length;
-    const tViewStart = win ? win.startTs : callSeriesTotal > 0 ? callSeries[0].ts : 0;
-    const tViewEnd = win ? win.endTs : callSeriesTotal > 0 ? callSeries[callSeriesTotal - 1].ts : 0;
+    const tViewStart = win ? win.startTs : callSeriesTotal > 0 ? (callSeries[0]?.ts ?? 0) : 0;
+    const tViewEnd = win
+      ? win.endTs
+      : callSeriesTotal > 0
+        ? (callSeries[callSeriesTotal - 1]?.ts ?? 0)
+        : 0;
     const tSpan = Math.max(1, tViewEnd - tViewStart);
-    const chooseBucketSec = (spanSec) => {
+    const chooseBucketSec = (spanSec: number): number => {
       if (spanSec <= 600) return 15;
       if (spanSec <= 1800) return 30;
       if (spanSec <= 7200) return 60;
@@ -1185,18 +1374,24 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       return 86400;
     };
     const timelineBucketSec = chooseBucketSec(tSpan);
-    const tbMap = new Map();
+    const tbMap = new Map<number, Record<string, [number, number, number]>>();
     for (const p of callSeries) {
       const bTs = Math.floor(p.ts / timelineBucketSec) * timelineBucketSec;
-      if (!tbMap.has(bTs)) tbMap.set(bTs, {});
-      const slot = tbMap.get(bTs);
-      if (!slot[p.model]) slot[p.model] = [0, 0, 0];
-      const arr = slot[p.model];
-      arr[0] += p.input + p.cacheRead + p.out; // total
-      arr[1] += p.input + p.out;               // nonCached
-      arr[2] += p.out;                         // output
+      let slot = tbMap.get(bTs);
+      if (!slot) {
+        slot = {};
+        tbMap.set(bTs, slot);
+      }
+      let arr = slot[p.model];
+      if (!arr) {
+        arr = [0, 0, 0];
+        slot[p.model] = arr;
+      }
+      arr[0] += p.input + p.cacheRead + p.out;
+      arr[1] += p.input + p.out;
+      arr[2] += p.out;
     }
-    const timelineBuckets = [...tbMap.entries()]
+    const timelineBuckets: TimelineBucket[] = [...tbMap.entries()]
       .sort((a, b) => a[0] - b[0])
       .map(([ts, byModel]) => ({ ts, byModel }));
 
@@ -1211,15 +1406,16 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       for (let i = 0; i < MAX_CALL_SERIES; i++) {
         const sIdx = Math.floor(i * stride);
         const eIdx = Math.min(callSeries.length, Math.floor((i + 1) * stride));
-        let best = callSeries[sIdx];
+        let best = callSeries[sIdx]!;
         for (let j = sIdx + 1; j < eIdx; j++) {
-          if (callSeries[j].dur > best.dur) best = callSeries[j];
+          const candidate = callSeries[j]!;
+          if (candidate.dur > best.dur) best = candidate;
         }
         boundedCallSeries.push(best);
       }
     }
 
-    const singleMeta = selectedSessions[0] || {};
+    const singleMeta = selectedSessions[0];
     const anyRunning =
       activeWorkers > 0 ||
       selectedSessions.some((s) => s.status === "CASCADE_RUN_STATUS_RUNNING");
@@ -1231,12 +1427,12 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       sessionIds: rootIds,
       isMulti,
       selectedSessions,
-      title: isMulti ? "" : singleMeta.title || rootIds[0] || "",
+      title: isMulti ? "" : singleMeta?.title || rootIds[0] || "",
       status: isMulti
         ? anyRunning
           ? "CASCADE_RUN_STATUS_RUNNING"
           : "CASCADE_RUN_STATUS_IDLE"
-        : singleMeta.status || "UNKNOWN",
+        : singleMeta?.status || "UNKNOWN",
       includeSubagents,
       memberCounts: {
         total: filteredMembers.length,
@@ -1272,7 +1468,9 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     };
   }
 
-  function getMemberCalls(options = {}) {
+  function getMemberCalls(
+    options: GetMemberCallsOptions = {}
+  ): MemberCallsResult | MemberCallsError {
     const conversationId = String(options?.conversationId || "").trim();
     if (!conversationId || !ID_RE.test(conversationId)) {
       return { error: "Invalid conversationId format" };
@@ -1287,7 +1485,7 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       : 30;
 
     const convData = loadConversationData(conversationId, isRoot);
-    const mapped = convData.calls.map((c) => ({
+    const mapped: MemberCallRow[] = convData.calls.map((c) => ({
       step: c.step,
       model: c.model,
       inFlight: c.inFlight,
@@ -1319,14 +1517,16 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     };
   }
 
-  function resolveRequestedSessionIds(args = {}) {
+  function resolveRequestedSessionIds(
+    args: ResolveSessionArgs = {}
+  ): { ids: string[]; error?: undefined } | { error: string; ids?: undefined } {
     if (args.all === true || args.ids === "all") {
       const all = listRootSessions().map((s) => s.id);
       if (all.length === 0) return { error: "No sessions available" };
       return { ids: all };
     }
 
-    const rawList = Array.isArray(args.sessionIds)
+    const rawList: unknown[] | null = Array.isArray(args.sessionIds)
       ? args.sessionIds
       : Array.isArray(args.ids)
         ? args.ids
@@ -1335,8 +1535,8 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           : null;
 
     if (rawList) {
-      const unique = [];
-      const seen = new Set();
+      const unique: string[] = [];
+      const seen = new Set<string>();
       for (const item of rawList) {
         const p = String(item || "").trim();
         if (!p) continue;
@@ -1351,7 +1551,8 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       return { ids: unique };
     }
 
-    const single = args.sessionId || args.id || "";
+    const singleRaw = args.sessionId || args.id || "";
+    const single = typeof singleRaw === "string" ? singleRaw : "";
     if (single) {
       if (!ID_RE.test(single)) return { error: "Invalid session ID format" };
       return { ids: [resolveRootSessionId(single) || single] };
@@ -1362,12 +1563,12 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     return { error: "No sessions available" };
   }
 
-  function formatTextSummary(metrics) {
+  function formatTextSummary(metrics: MultiSessionMetrics): string {
     const s = metrics.summary;
     const header = metrics.isMulti
       ? `Token Usage Summary (${metrics.sessionIds.length} sessions, ${metrics.memberCounts.total} members)`
       : `Token Usage Summary: ${metrics.title || metrics.sessionId} (${metrics.memberCounts.total} members)`;
-    const lines = [
+    const lines: string[] = [
       header,
       `- Total Tokens: ${Math.round(s.totalTokens).toLocaleString("en-US")} (Non-Cached: ${Math.round(s.nonCachedTokens).toLocaleString("en-US")}, Cache Hit: ${(s.cacheHitRate * 100).toFixed(1)}%)`,
       `- Output Tokens: ${Math.round(s.outputTokens).toLocaleString("en-US")} (Thinking: ${Math.round(s.thinkingTokens).toLocaleString("en-US")})`,
@@ -1376,7 +1577,10 @@ export function createTelemetryContext({ antigravityDir, dataDir } = {}) {
     ];
 
     if (metrics.byModel.length > 0) {
-      lines.push("", "| Model | Calls | Total Tokens | Cache Hit | Avg Dur | Avg TTFT | Eff tok/s |");
+      lines.push(
+        "",
+        "| Model | Calls | Total Tokens | Cache Hit | Avg Dur | Avg TTFT | Eff tok/s |"
+      );
       lines.push("| :--- | ---: | ---: | ---: | ---: | ---: | ---: |");
       for (const m of metrics.byModel) {
         lines.push(
