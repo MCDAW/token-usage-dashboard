@@ -916,6 +916,7 @@ function memberMatchesSearch(m, q) {
   return (
     m.id.toLowerCase().includes(q) ||
     (m.name || "").toLowerCase().includes(q) ||
+    (m.agentType || "").toLowerCase().includes(q) ||
     (m.roleType || "").toLowerCase().includes(q) ||
     (m.modelsUsed || []).some((mod) => mod.toLowerCase().includes(q))
   );
@@ -1312,7 +1313,7 @@ function renderScopeTable() {
             <div class="scope-name-cell">
               <span class="tree-indent"></span>
               <button type="button" class="tree-toggle-btn mem-toggle-btn" aria-label="Expand calls">${isMemberExp ? "&#9662;" : "&#9656;"}</button>
-              <span class="scope-row-label" title="${esc(m.name)}">${esc(m.name)}</span>
+              <span class="scope-row-label" title="${esc(m.agentType && m.agentType !== m.name ? `${m.name} (${m.agentType})` : m.name)}">${esc(m.name)}</span>
               <span class="tag-pill tag-role">${esc(roles[m.roleType] || m.roleType)}</span>
               <button type="button" class="mini-btn scope-only-btn">${esc(t("onlyThis"))}</button>
             </div>

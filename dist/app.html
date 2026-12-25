@@ -25971,7 +25971,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
   }
   function memberMatchesSearch(m, q2) {
     if (!q2) return true;
-    return m.id.toLowerCase().includes(q2) || (m.name || "").toLowerCase().includes(q2) || (m.roleType || "").toLowerCase().includes(q2) || (m.modelsUsed || []).some((mod) => mod.toLowerCase().includes(q2));
+    return m.id.toLowerCase().includes(q2) || (m.name || "").toLowerCase().includes(q2) || (m.agentType || "").toLowerCase().includes(q2) || (m.roleType || "").toLowerCase().includes(q2) || (m.modelsUsed || []).some((mod) => mod.toLowerCase().includes(q2));
   }
   function sessionMatchesSearch(s, q2) {
     if (!q2) return true;
@@ -26314,7 +26314,7 @@ Output: ${p2.out} tok (${p2.outPerSec} tok/s)`,
             <div class="scope-name-cell">
               <span class="tree-indent"></span>
               <button type="button" class="tree-toggle-btn mem-toggle-btn" aria-label="Expand calls">${isMemberExp ? "&#9662;" : "&#9656;"}</button>
-              <span class="scope-row-label" title="${esc2(m.name)}">${esc2(m.name)}</span>
+              <span class="scope-row-label" title="${esc2(m.agentType && m.agentType !== m.name ? `${m.name} (${m.agentType})` : m.name)}">${esc2(m.name)}</span>
               <span class="tag-pill tag-role">${esc2(roles[m.roleType] || m.roleType)}</span>
               <button type="button" class="mini-btn scope-only-btn">${esc2(t("onlyThis"))}</button>
             </div>

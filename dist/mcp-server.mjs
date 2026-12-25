@@ -17441,7 +17441,7 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       const allRows = db.prepare(
         `SELECT conversation_id, title, agent_name, parent_conversation_id,
                   nesting_depth, status, step_count, last_modified_time,
-                  not_fully_idle, killed
+                  not_fully_idle, killed, raw_summary
            FROM conversation_summaries`
       ).all();
       const parentEdges = db.prepare("SELECT conversation_id, parent_id FROM conversation_parents").all();
@@ -17542,12 +17542,28 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       return ts != null && ts >= win.startTs && ts <= win.endTs;
     });
   }
+  function extractSubagentRole(rawSummary) {
+    if (!rawSummary) return "";
+    try {
+      const f17 = decodeProto(Buffer.from(rawSummary)).find((x) => x.f === 17 && x.w === 2);
+      if (!f17) return "";
+      const f8 = decodeProto(f17.buf).find((x) => x.f === 8 && x.w === 2);
+      if (!f8) return "";
+      const f2 = decodeProto(f8.buf).find((x) => x.f === 2 && x.w === 2);
+      if (!f2) return "";
+      return f2.buf.toString("utf8").trim();
+    } catch {
+      return "";
+    }
+  }
   function classifyMember(member) {
     const isRoot = member.depth === 0;
     const rawName = member.row?.agent_name || "";
-    const name = isRoot ? "coordinator" : rawName || member.id.slice(0, 8);
-    const roleType = isRoot ? "coordinator" : SUBAGENT_NAMES.has(name) ? "subagent" : "swarm_worker";
-    return { isRoot, name, roleType };
+    const rawRole = isRoot ? "" : extractSubagentRole(member.row?.raw_summary);
+    const roleLabel = rawRole && /^Swarm Worker \(.+\)$/.test(rawRole) && rawName ? rawName : rawRole;
+    const name = isRoot ? "coordinator" : roleLabel || rawName || member.id.slice(0, 8);
+    const roleType = isRoot ? "coordinator" : SUBAGENT_NAMES.has(rawName) ? "subagent" : "swarm_worker";
+    return { isRoot, name, agentType: isRoot ? "coordinator" : rawName, roleType };
   }
   function summarizeCompactModels(calls, nowSec) {
     const byM = /* @__PURE__ */ new Map();
@@ -17589,7 +17605,7 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       const members2 = [];
       const rootCallsInWin = [];
       for (const m of family) {
-        const { isRoot, name, roleType } = classifyMember(m);
+        const { isRoot, name, agentType, roleType } = classifyMember(m);
         const stepCount = m.row?.step_count || 0;
         familySteps += stepCount;
         const isRunningMember = m.row?.status === "CASCADE_RUN_STATUS_RUNNING" && !m.row?.killed;
@@ -17624,6 +17640,7 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           id: m.id,
           rootSessionId: rootId,
           name,
+          agentType,
           workerKey: `${rootId}:${m.id}`,
           roleType,
           depth: m.depth,
@@ -17823,7 +17840,7 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         seenConvIds.add(member.id);
         sessionMembers++;
         const id = member.id;
-        const { isRoot, name, roleType } = classifyMember(member);
+        const { isRoot, name, agentType, roleType } = classifyMember(member);
         const workerKey = `${rootId}:${id}`;
         const convData = loadConversationData(id, isRoot, modelEnumMap);
         if (rootIds.length === 1 && isRoot) {
@@ -17865,6 +17882,7 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           rootSessionId: rootId,
           sessionTitle,
           name,
+          agentType,
           workerKey,
           roleType,
           depth: member.depth,
