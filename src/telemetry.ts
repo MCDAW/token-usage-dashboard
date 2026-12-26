@@ -90,6 +90,12 @@ interface StepRow {
   metadata: Uint8Array | Buffer | null;
 }
 
+interface CheckpointInfo {
+  step: number;
+  ts: number | null;
+  summaryTokens: number;
+}
+
 interface CachedConversationData {
   sig: string;
   hasInFlight: boolean;
@@ -99,6 +105,8 @@ interface CachedConversationData {
   totalTokens: number;
   stepRows: number;
   firstCreatedTs: number | null;
+  firstCallInputTokens: number;
+  checkpoints: CheckpointInfo[];
 }
 
 interface SummaryRow {
@@ -536,20 +544,37 @@ export function createTelemetryContext(
       steps = withReadOnlyDb(dbPath, (db) =>
         db
           .prepare(
-            "SELECT idx, step_type, status, metadata FROM steps WHERE step_type = 15 ORDER BY idx"
+            "SELECT idx, step_type, status, metadata FROM steps WHERE step_type IN (15, 23) ORDER BY idx"
           )
           .all() as unknown as StepRow[]
       );
     }
 
     const calls: DetailedCallRecord[] = [];
+    const checkpoints: CheckpointInfo[] = [];
     let hasInFlight = false;
     let totalTokens = 0;
+    let stepRows = 0;
     let firstCreatedTs: number | null = null;
+    let firstCallInputTokens = 0;
 
     for (const s of steps) {
       if (!s.metadata) continue;
       const meta = parseStepMetadata(Buffer.from(s.metadata));
+      if (s.step_type === 23) {
+        if (s.status === 3) {
+          const summaryTokens = meta.usage
+            ? meta.usage.nonThinking || Math.max(0, meta.usage.output - meta.usage.thinking)
+            : 0;
+          checkpoints.push({
+            step: s.idx,
+            ts: meta.completed ?? meta.created,
+            summaryTokens,
+          });
+        }
+        continue;
+      }
+      stepRows++;
       const tr = stepMap.get(s.idx);
       const enumId = meta.usage?.modelEnum || meta.modelEnum || null;
       if (enumId && tr?.model) {
@@ -570,6 +595,9 @@ export function createTelemetryContext(
       const output = meta.usage ? meta.usage.output : tr?.output_tokens || 0;
       const thinking = meta.usage ? meta.usage.thinking : 0;
       const nonThinking = meta.usage ? meta.usage.nonThinking : 0;
+      if (!inFlight && firstCallInputTokens === 0 && input + cacheRead > 0) {
+        firstCallInputTokens = input + cacheRead;
+      }
 
       const created = meta.created;
       if (created && (!firstCreatedTs || created < firstCreatedTs)) {
@@ -629,8 +657,10 @@ export function createTelemetryContext(
       events,
       dbBytes,
       totalTokens,
-      stepRows: steps.length,
+      stepRows,
       firstCreatedTs,
+      firstCallInputTokens,
+      checkpoints,
     };
     convCallCache.set(convId, entry);
     return entry;
@@ -965,6 +995,33 @@ export function createTelemetryContext(
       .sort((a, b) => (a.firstTs || 0) - (b.firstTs || 0));
   }
 
+  function applyPostCompactEstimate(
+    stats: CallStatsSummary,
+    filteredCalls: DetailedCallRecord[],
+    convData: CachedConversationData,
+    win: AppliedRange | null
+  ): CallStatsSummary {
+    if (convData.checkpoints.length === 0) return stats;
+    let latestCp: CheckpointInfo | null = null;
+    for (const cp of convData.checkpoints) {
+      if (win && cp.ts != null && (cp.ts < win.startTs || cp.ts > win.endTs)) continue;
+      if (!latestCp || cp.step > latestCp.step) latestCp = cp;
+    }
+    if (!latestCp) return stats;
+    let lastCompletedStep = -1;
+    for (const c of filteredCalls) {
+      if (!c.inFlight && c.step > lastCompletedStep) lastCompletedStep = c.step;
+    }
+    if (latestCp.step <= lastCompletedStep) return stats;
+    const estTokens = convData.firstCallInputTokens + latestCp.summaryTokens;
+    if (estTokens <= 0) return stats;
+    return {
+      ...stats,
+      lastContextTokens: estTokens,
+      contextEstimated: true,
+    };
+  }
+
   function listRootSessions(options: ListSessionsOptions = {}): SessionSummary[] {
     const nowSec = Date.now() / 1000;
     const includeSubagents = options?.includeSubagents !== false;
@@ -1018,9 +1075,19 @@ export function createTelemetryContext(
           elapsedSec:
             c.inFlight && c.created ? Math.max(0, nowSec - c.created) : c.elapsedSec,
         }));
-        const allStats = summarizeCalls(memberAllCalls, nowSec);
+        const allStats = applyPostCompactEstimate(
+          summarizeCalls(memberAllCalls, nowSec),
+          memberAllCalls,
+          convData,
+          null
+        );
         const filteredCalls = filterCallsByWindow(memberAllCalls, win, nowSec);
-        const winStats = summarizeCalls(filteredCalls, nowSec);
+        const winStats = applyPostCompactEstimate(
+          summarizeCalls(filteredCalls, nowSec),
+          filteredCalls,
+          convData,
+          win
+        );
         const inFlight = filteredCalls.find((c) => c.inFlight) || null;
         const modelBreakdown = summarizeCompactModels(filteredCalls, nowSec);
 
@@ -1069,10 +1136,12 @@ export function createTelemetryContext(
       const rootModelBreakdown = summarizeCompactModels(rootCallsInWin, nowSec);
       const rootInFlight = rootCallsInWin.find((c) => c.inFlight) || null;
       let maxMemberContextTokens = 0;
+      let contextEstimated = false;
       for (const mem of members) {
         if (includeSubagents || mem.roleType !== "subagent") {
           if ((mem.lastContextTokens || 0) > maxMemberContextTokens) {
             maxMemberContextTokens = mem.lastContextTokens || 0;
+            contextEstimated = Boolean(mem.contextEstimated);
           }
         }
       }
@@ -1091,6 +1160,7 @@ export function createTelemetryContext(
         familyTokens: rootWinStats.totalTokens,
         allTimeTokens,
         contextTokens,
+        contextEstimated,
         dbBytes,
         createdTs,
         createdTime: createdTs ? new Date(createdTs * 1000).toISOString() : null,

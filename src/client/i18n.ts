@@ -125,7 +125,7 @@ export interface TranslationPack {
   colsReset: string;
   thScopeTotal: string;
   thScopeContext: string;
-  ctxTooltip: (cur: string, max: string) => string;
+  ctxTooltip: (cur: string, max: string, estimated?: boolean) => string;
   thScopeLlmTime: string;
   thScopeAvgTtft: string;
   thScopeSpeed: string;
@@ -278,7 +278,10 @@ export const I18N: Record<ResolvedLang, TranslationPack> = {
     colsReset: "恢复默认",
     thScopeTotal: "总 Token",
     thScopeContext: "上下文",
-    ctxTooltip: (cur, max) => (max ? `当前: ${cur} | 峰值: ${max}` : `当前: ${cur}`),
+    ctxTooltip: (cur, max, estimated) => {
+      const curLabel = estimated ? `~${cur}（已压缩估算，待下次调用确认）` : cur;
+      return max ? `当前: ${curLabel} | 峰值: ${max}` : `当前: ${curLabel}`;
+    },
     thScopeLlmTime: "LLM / 耗时",
     thScopeAvgTtft: "均耗时 / TTFT",
     thScopeSpeed: "tok/s",
@@ -429,7 +432,10 @@ export const I18N: Record<ResolvedLang, TranslationPack> = {
     colsReset: "Reset",
     thScopeTotal: "Total Tokens",
     thScopeContext: "Context",
-    ctxTooltip: (cur, max) => (max ? `Latest: ${cur} | Peak: ${max}` : `Latest: ${cur}`),
+    ctxTooltip: (cur, max, estimated) => {
+      const curLabel = estimated ? `~${cur} (compacted estimate; updates on next call)` : cur;
+      return max ? `Latest: ${curLabel} | Peak: ${max}` : `Latest: ${curLabel}`;
+    },
     thScopeLlmTime: "LLM / Dur",
     thScopeAvgTtft: "Avg / TTFT",
     thScopeSpeed: "tok/s",

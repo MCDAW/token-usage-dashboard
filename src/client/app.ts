@@ -894,12 +894,17 @@ function renderScopeColsPopover(): void {
   pop.appendChild(foot);
 }
 
-function fmtContextCell(tokens: number, maxTokens: number): string {
+function fmtContextCell(tokens: number, maxTokens: number, estimated = false): string {
   const n = Number(tokens) || 0;
   if (n <= 0) return `<span style="color:var(--tud-muted)">-</span>`;
   const cls = n >= 150000 ? "ctx-red" : n >= 100000 ? "ctx-yellow" : "ctx-green";
-  const tip = pack().ctxTooltip(fmtNum(n), Number(maxTokens) > 0 ? fmtNum(maxTokens) : "");
-  return `<span class="ctx-pill ${cls}" title="${esc(tip)}">${fmtNum(n)}</span>`;
+  const tip = pack().ctxTooltip(
+    fmtNum(n),
+    Number(maxTokens) > 0 ? fmtNum(maxTokens) : "",
+    estimated
+  );
+  const label = estimated ? `~${fmtNum(n)}` : fmtNum(n);
+  return `<span class="ctx-pill ${cls}${estimated ? " ctx-est" : ""}" title="${esc(tip)}">${label}</span>`;
 }
 
 function renderScopeTable(): void {
@@ -1027,7 +1032,7 @@ function renderScopeTable(): void {
       <td data-col="cache" class="num">${fmtNum(s.cacheReadTokens || 0)} <span style="color:var(--tud-muted)">(${((s.cacheHitRate || 0) * 100).toFixed(0)}%)</span></td>
       <td data-col="output" class="num">${fmtNum(s.outputTokens || 0)}</td>
       <td data-col="total" class="num"><strong>${fmtNum(s.totalTokens || s.familyTokens || 0)}</strong></td>
-      <td data-col="context" class="num">${fmtContextCell(s.contextTokens || s.lastContextTokens || 0, s.maxContextTokens || 0)}</td>
+      <td data-col="context" class="num">${fmtContextCell(s.contextTokens || s.lastContextTokens || 0, s.maxContextTokens || 0, Boolean(s.contextEstimated))}</td>
       <td data-col="llmTime" class="num">${fmtDur(s.sumLlmSec || 0)}</td>
       <td data-col="avgTtft" class="num">${(s.avgCallSec || 0).toFixed(1)}s / ${(s.avgTtftSec || 0).toFixed(1)}s</td>
       <td data-col="speed" class="num"><strong>${(s.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>
@@ -1120,7 +1125,7 @@ function renderScopeTable(): void {
           <td data-col="cache" class="num">${fmtNum(m.cacheReadTokens || 0)} <span style="color:var(--tud-muted)">(${((m.cacheHitRate || 0) * 100).toFixed(0)}%)</span></td>
           <td data-col="output" class="num">${fmtNum(m.outputTokens || 0)}</td>
           <td data-col="total" class="num"><strong>${fmtNum(m.totalTokens || 0)}</strong></td>
-          <td data-col="context" class="num">${fmtContextCell(m.lastContextTokens || 0, m.maxContextTokens || 0)}</td>
+          <td data-col="context" class="num">${fmtContextCell(m.lastContextTokens || 0, m.maxContextTokens || 0, Boolean(m.contextEstimated))}</td>
           <td data-col="llmTime" class="num">${fmtDur(m.sumLlmSec || 0)}</td>
           <td data-col="avgTtft" class="num">${(m.avgCallSec || 0).toFixed(1)}s / ${(m.avgTtftSec || 0).toFixed(1)}s</td>
           <td data-col="speed" class="num"><strong>${(m.effectiveOutTokPerSec || 0).toFixed(1)}</strong></td>

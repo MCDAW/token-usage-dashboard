@@ -17373,17 +17373,32 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       steps = withReadOnlyDb(
         dbPath,
         (db) => db.prepare(
-          "SELECT idx, step_type, status, metadata FROM steps WHERE step_type = 15 ORDER BY idx"
+          "SELECT idx, step_type, status, metadata FROM steps WHERE step_type IN (15, 23) ORDER BY idx"
         ).all()
       );
     }
     const calls = [];
+    const checkpoints = [];
     let hasInFlight = false;
     let totalTokens = 0;
+    let stepRows = 0;
     let firstCreatedTs = null;
+    let firstCallInputTokens = 0;
     for (const s of steps) {
       if (!s.metadata) continue;
       const meta2 = parseStepMetadata(Buffer.from(s.metadata));
+      if (s.step_type === 23) {
+        if (s.status === 3) {
+          const summaryTokens = meta2.usage ? meta2.usage.nonThinking || Math.max(0, meta2.usage.output - meta2.usage.thinking) : 0;
+          checkpoints.push({
+            step: s.idx,
+            ts: meta2.completed ?? meta2.created,
+            summaryTokens
+          });
+        }
+        continue;
+      }
+      stepRows++;
       const tr = stepMap.get(s.idx);
       const enumId = meta2.usage?.modelEnum || meta2.modelEnum || null;
       if (enumId && tr?.model) {
@@ -17398,6 +17413,9 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       const output = meta2.usage ? meta2.usage.output : tr?.output_tokens || 0;
       const thinking = meta2.usage ? meta2.usage.thinking : 0;
       const nonThinking = meta2.usage ? meta2.usage.nonThinking : 0;
+      if (!inFlight && firstCallInputTokens === 0 && input + cacheRead > 0) {
+        firstCallInputTokens = input + cacheRead;
+      }
       const created = meta2.created;
       if (created && (!firstCreatedTs || created < firstCreatedTs)) {
         firstCreatedTs = created;
@@ -17443,8 +17461,10 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       events,
       dbBytes,
       totalTokens,
-      stepRows: steps.length,
-      firstCreatedTs
+      stepRows,
+      firstCreatedTs,
+      firstCallInputTokens,
+      checkpoints
     };
     convCallCache.set(convId, entry);
     return entry;
@@ -17718,6 +17738,27 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       };
     }).sort((a, b) => (a.firstTs || 0) - (b.firstTs || 0));
   }
+  function applyPostCompactEstimate(stats, filteredCalls, convData, win) {
+    if (convData.checkpoints.length === 0) return stats;
+    let latestCp = null;
+    for (const cp of convData.checkpoints) {
+      if (win && cp.ts != null && (cp.ts < win.startTs || cp.ts > win.endTs)) continue;
+      if (!latestCp || cp.step > latestCp.step) latestCp = cp;
+    }
+    if (!latestCp) return stats;
+    let lastCompletedStep = -1;
+    for (const c of filteredCalls) {
+      if (!c.inFlight && c.step > lastCompletedStep) lastCompletedStep = c.step;
+    }
+    if (latestCp.step <= lastCompletedStep) return stats;
+    const estTokens = convData.firstCallInputTokens + latestCp.summaryTokens;
+    if (estTokens <= 0) return stats;
+    return {
+      ...stats,
+      lastContextTokens: estTokens,
+      contextEstimated: true
+    };
+  }
   function listRootSessions(options = {}) {
     const nowSec = Date.now() / 1e3;
     const includeSubagents = options?.includeSubagents !== false;
@@ -17759,9 +17800,19 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
           ...c,
           elapsedSec: c.inFlight && c.created ? Math.max(0, nowSec - c.created) : c.elapsedSec
         }));
-        const allStats = summarizeCalls(memberAllCalls, nowSec);
+        const allStats = applyPostCompactEstimate(
+          summarizeCalls(memberAllCalls, nowSec),
+          memberAllCalls,
+          convData,
+          null
+        );
         const filteredCalls = filterCallsByWindow(memberAllCalls, win, nowSec);
-        const winStats = summarizeCalls(filteredCalls, nowSec);
+        const winStats = applyPostCompactEstimate(
+          summarizeCalls(filteredCalls, nowSec),
+          filteredCalls,
+          convData,
+          win
+        );
         const inFlight = filteredCalls.find((c) => c.inFlight) || null;
         const modelBreakdown = summarizeCompactModels(filteredCalls, nowSec);
         const includedInScope = includeSubagents || roleType !== "subagent";
@@ -17804,10 +17855,12 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
       const rootModelBreakdown = summarizeCompactModels(rootCallsInWin, nowSec);
       const rootInFlight = rootCallsInWin.find((c) => c.inFlight) || null;
       let maxMemberContextTokens = 0;
+      let contextEstimated = false;
       for (const mem of members2) {
         if (includeSubagents || mem.roleType !== "subagent") {
           if ((mem.lastContextTokens || 0) > maxMemberContextTokens) {
             maxMemberContextTokens = mem.lastContextTokens || 0;
+            contextEstimated = Boolean(mem.contextEstimated);
           }
         }
       }
@@ -17825,6 +17878,7 @@ function createTelemetryContext({ antigravityDir, dataDir } = {}) {
         familyTokens: rootWinStats.totalTokens,
         allTimeTokens,
         contextTokens,
+        contextEstimated,
         dbBytes,
         createdTs,
         createdTime: createdTs ? new Date(createdTs * 1e3).toISOString() : null,

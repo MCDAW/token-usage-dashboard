@@ -120,6 +120,7 @@ export interface CallStatsSummary {
   cacheHitRate: number;
   lastContextTokens: number;
   maxContextTokens: number;
+  contextEstimated?: boolean;
   firstTs: number | null;
   lastTs: number | null;
   wallSec: number;
@@ -170,6 +171,7 @@ export interface SessionSummary extends CallStatsSummary {
   familyTokens: number;
   allTimeTokens: number;
   contextTokens: number;
+  contextEstimated?: boolean;
   dbBytes: number;
   createdTs: number | null;
   createdTime: string | null;
